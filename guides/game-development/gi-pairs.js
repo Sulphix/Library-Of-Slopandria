@@ -1,0 +1,3 @@
+compare(1,[2],['gi-stale','gi-fresh'],['Old warm bounce','Updated cool bounce'],'The pendant already shines blue in both views. Look for lingering orange under the chair. These offline renders stage the color change to show what a live update should fix.')
+compare(1,[3],['gi-oldmap','gi-512'],['Old bounce baked in','Floor rebaked'],'Look under the table. The first floor lightmap deliberately stores an outdated orange bounce. Rebaking replaces that tint while the direct light stays fixed.')
+compare(1,[4],['gi-32','gi-512'],['32 × 32 floor map','512 × 512 floor map'],'Trace the round table shadow and the dark contacts at the feet. Both maps cover the same floor. The finer grid records smaller details at the cost of more texture memory.')

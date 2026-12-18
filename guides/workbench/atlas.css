@@ -1,0 +1,40 @@
+#frame .view canvas {cursor:default;touch-action:pan-y}
+#frame .view canvas.turntable {cursor:grab}
+#frame .view canvas.turntable:active {cursor:grabbing}
+#extra {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#extra button[aria-pressed=true]{color:white;background:var(--teal)}
+#extra output{font-size:14px;color:var(--grey)}
+#extra:empty{display:none}
+#families .questions{padding-bottom:4px}
+.questions summary{justify-content:flex-start;background:#e6f0eb;color:var(--teal);border-radius:8px}
+.questions button{display:block;width:100%;text-align:left;background:transparent;border:0;padding:10px 12px;line-height:1.45;font-weight:450;font-size:14px}
+.questions button+button{border-top:1px dotted var(--line);border-radius:0}
+.questions button:is(:hover,:focus-visible){background:var(--pale);color:var(--teal)}
+.questions summary:hover{background:#d8eae2}
+/* Let the tallest HTML example determine the wipe height. Keep the labels
+   in their own band so neither a live readout nor a score is obscured. */
+#frame:not(.stacked):has(#before:not([hidden])){padding-bottom:42px}
+#frame:not(.stacked):has(#before:not([hidden])) #wipe span{max-height:37px;overflow:auto;bottom:3px}
+#frame:not(.stacked):has(.fs-page){display:grid;grid-template-columns:minmax(0,1fr)}
+#frame:not(.stacked):has(.fs-page)>.view{position:relative;grid-area:1/1;min-width:0;background:#e6eeed}
+#frame .fs-read{font:600 14px/1.5 system-ui;color:#fff;padding:12px 15px;background:#192e39;overflow-wrap:anywhere}
+#frame .fs-page{font-size:16px;box-sizing:border-box;overflow-wrap:anywhere}
+#frame .fs-page :is(button,input,select):focus-visible{outline-offset:3px}
+#frame .fs-page button:disabled{cursor:not-allowed}
+#frame .fs-page :where(button,select){min-width:0;white-space:normal;max-width:100%;height:auto}
+#frame .fs-page input:where([type=email],[type=text]){min-width:0;max-width:100%}
+@media(max-width:580px){#frame:not(.stacked):has(#before:not([hidden])){padding-bottom:48px}
+#frame:not(.stacked):has(#before:not([hidden])) #wipe span{max-height:45px}}
+#frame.stacked .view>canvas{width:100%;height:auto}
+#frame.stacked #before[data-caption]::before,#frame.stacked #after[data-caption]::before{content:attr(data-caption)}
+.study-delta:not([hidden]){display:flex;flex-wrap:wrap;gap:4px 18px;font:500 14px/1.5 system-ui;color:var(--ink);border-left:3px solid var(--teal);margin-top:9px;padding:4px 12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.study-delta strong{color:var(--teal);font-weight:650}
+.control .hint{display:block;color:var(--grey);line-height:1.45}
+#bar:has(#play[hidden]) #speed[hidden]{display:none}
+body.large #intro{display:none}
+.control.inactive label,.control.inactive output{color:var(--grey)}
+.control.inactive input,.control.inactive select{cursor:not-allowed;opacity:.5}
+.time-strip{display:flex;align-items:center;gap:12px;padding:8px 0 0;font-size:14px;font-weight:600}
+.time-strip[hidden]{display:none}
+.time-strip input{min-width:40px;flex:1;accent-color:var(--teal)}
+.time-strip output{font-variant-numeric:tabular-nums;min-width:80px;text-align:right;color:var(--teal)}

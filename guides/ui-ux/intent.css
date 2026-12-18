@@ -1,0 +1,58 @@
+/* Keep the instrumentation outside the activation surfaces being studied. */
+#ix-actions{display:flex;align-items:center;gap:4px}
+#bar #ix-overlay[aria-pressed=true]{color:#5139bc;background:#edeaff}
+#bar #ix-replay{color:#215e50;background:#e6f4ec}
+#bar #ix-actions button:hover{box-shadow:inset 0 0 0 1px currentColor}
+#fields .control:has(select[aria-label="Debug overlay"]){display:none}
+.ix-stage{container-type:inline-size;overflow:auto;scrollbar-width:thin;min-height:425px;
+  height:clamp(455px,calc(100dvh - 260px),584px);background:#f2f6f2;color:#193d36;
+  border:1px solid #d5e0dc;border-radius:10px;font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+.ix-head{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;
+  padding:12px clamp(12px,4cqw,26px);background:#163f3b;color:white}
+.ix-head b{display:flex;gap:7px;align-items:center;font:700 21px/1.2 Georgia,serif;letter-spacing:-.6px}
+.ix-head span{font-size:12px;color:#cae2db;font-weight:600;letter-spacing:.025em}
+.ix-head svg{width:24px}
+.ix-demo{min-width:0;padding:clamp(9px,3cqw,22px);accent-color:#155747}
+.ix-demo.ix-clean .ix-debug{display:none!important}
+.ix-debug{pointer-events:none}
+.ix-board{position:relative;container-type:inline-size;border-radius:12px;background:white;
+  border:1px solid #cadbd5;box-shadow:0 2px 6px #143f3808}
+.ix-demo :where(button){font:600 13px/1.4 "Segoe UI",system-ui,sans-serif;color:#155747;
+  background:white;border:1px solid #9bb9ae;padding:7px 10px;min-height:34px;border-radius:7px}
+.ix-demo :where(button:enabled:hover){background:#e2eee8}
+.ix-demo :where(button[aria-pressed=true]){background:#155747;color:white}
+.ix-demo button:disabled{opacity:.55;cursor:default}
+.ix-demo :focus-visible{outline:3px solid #6451d8;outline-offset:3px}
+.ix-readout{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-top:12px;
+  font:500 13px/1.5 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#385751}
+.ix-readout b{color:#183d35}
+.ix-demo p{margin:8px 0}
+.ix-demo small{font-size:12px;line-height:1.45}
+#frame.stacked .view>.ix-stage{overflow:auto}
+/* Keep the two moving examples in sight at ordinary laptop widths. */
+@media(min-width:1390px),(min-width:1060px) and (max-width:1110px){
+  #frame.stacked:has(#before>.ix-stage):has(#after>.ix-stage){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #frame.stacked:has(#before>.ix-stage) #after:has(>.ix-stage){grid-row:1;grid-column:2}
+}
+body.large .ix-stage{height:calc(100dvh - 170px)}
+@container (max-width:380px){
+  .ix-head{padding:9px 10px}
+  .ix-head b{font-size:17px}
+  .ix-head svg{width:20px;height:20px}
+  .ix-head span{font-size:11px}
+  .ix-readout{gap:4px 11px;font-size:12px}
+}
+@media(max-width:900px),(min-width:1111px) and (max-width:1230px){
+  #bar:has(#ix-actions:not([hidden])) #home,#bar:has(#ix-actions:not([hidden])) #full{font-size:0;gap:0;min-width:32px}
+}
+@media(max-width:760px){
+  .ix-stage{height:clamp(373px,56dvh,520px);min-height:0}
+  #bar #ix-actions button{font-size:12px;gap:4px;padding-inline:7px}
+  #bar:has(#ix-actions:not([hidden])){gap:3px}
+  #bar:has(#ix-actions:not([hidden])) h2{font-size:13px}
+  #bench .stage:has(.ix-stage) ~ .panel :is(input,button,select){scroll-margin-top:calc(56dvh + 100px)}
+}
+@media(max-width:403px){
+  #bar:has(#ix-actions:not([hidden])) h2{display:none}
+  #ix-actions{margin-right:auto}
+}

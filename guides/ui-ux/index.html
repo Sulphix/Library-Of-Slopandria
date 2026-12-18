@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UI &amp; UX design · Library Of Slopandria</title>
+<link rel="stylesheet" href="../art-direction/style.css">
+<link rel="stylesheet" href="../workbench/style.css">
+<link rel="stylesheet" href="topic.css?v=2">
+<script src="../state.js?v=2" defer></script>
+<script src="../skill.js?v=2" defer></script>
+<script defer src="topic.js?v=3"></script>
+<script defer src="research.js"></script>
+<script defer src="labs.js?v=2"></script>
+<script defer src="intent.js"></script>
+<script defer src="intent-menus.js"></script>
+<script defer src="intent-targets.js"></script>
+<script defer src="intent-drag.js"></script>
+<script defer src="intent-motion.js"></script>
+<script defer src="intent-suggestions.js"></script>
+<script defer src="../workbench/guide.js?v=7"></script>
+<link rel="stylesheet" href="../library.css?v=7">
+<script src="../library-data.js?v=8" defer></script>
+<script src="../library.js?v=6" defer></script>
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="intent.css">
+<script src="guide.js?v=5" defer></script>
+<link rel="stylesheet" href="../takeaways.css">
+</head>
+<body>
+<header id="vr-bar" data-guide="ui-ux">
+<a class="vr-brand" href="../../index.html" aria-label="Library Of Slopandria home"><svg aria-hidden="true" width="31" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M2 5L16 11 30 5M2 11L16 17 30 11M2 17L16 23 30 17"/></svg><span>Library Of Slopandria</span></a>
+<button id="browse" aria-controls="library" aria-expanded="false">Browse topics ▾</button>
+</header>
+<div id="layout">
+<aside id="library">
+<div class="search">
+<label for="query">UI &amp; UX design <span id="count" aria-live="polite"></span></label>
+<div class="find-topic"><input type="search" id="query" placeholder="Search topics…" aria-label="Search UI and UX topics"></div>
+<div class="row"><button id="all" aria-pressed="true">All topics</button><button id="saved" aria-pressed="false">Starred</button></div>
+</div>
+<div id="families"></div>
+</aside>
+<main>
+
+<div class="heading">
+<div id="group" class="eyebrow"></div>
+<div class="title-line"><h1 id="title"></h1><button id="star" aria-label="Star topic" title="Star topic">☆</button></div>
+<div class="lesson-actions"><div class="pager"><button id="prev" aria-label="Previous topic" title="Previous topic">←</button><button id="next" aria-label="Next topic" title="Next topic">→</button></div>
+<button id="quick-skill" class="primary" aria-haspopup="dialog">Use this skill</button></div>
+</div>
+<section class="takeaways" aria-label="At a glance">
+<div><h2>Why it works</h2><p id="why"></p></div>
+<div><h2>Where it breaks down</h2><p id="limit"></p></div>
+</section>
+<p class="cue" id="watch"></p>
+<div id="bench">
+<div class="stage">
+<div class="preview-shell">
+<div id="bar" class="tools row">
+<h2>Live preview</h2>
+<div id="ix-actions" hidden>
+  <button id="ix-replay" title="Play the example path in both visible views"><svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3 17 10 5 17Z"/></svg>Replay</button>
+  <button id="ix-overlay" aria-pressed="true" title="Toggle the debug overlay for the After view"><svg viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M10 1v6m0 6v6M1 10h6m6 0h6"/></svg>Debug</button>
+</div>
+<button id="play">Ⅱ Pause</button>
+<button id="advance" title="Pause and advance one tick">Step</button>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option value="1" selected>1× speed</option><option value="2">2× speed</option></select>
+<button id="home">Restart</button><button id="full">Enlarge</button><button id="download" hidden>↓ PNG</button>
+</div>
+<div id="frame">
+<div id="after" class="view"></div>
+<div id="before" class="view" inert hidden></div>
+<div id="wipe" hidden>
+<span id="left"></span><span id="right"></span>
+<div id="grip" role="slider" aria-label="Before visible" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><b>‹ ›</b></div>
+</div>
+<div id="error" role="alert" hidden></div>
+</div>
+</div>
+<div id="extra" class="tools row"></div>
+</div>
+<section class="panel">
+<div class="settings">
+<div class="row"><h2>Adjustments</h2><button id="reset">Reset</button></div>
+<div id="fields"></div>
+</div>
+<div class="compare">
+<h2>Comparison</h2>
+<select id="pairs" aria-label="Choose a guided comparison"><option value="">Choose a guided comparison</option></select>
+<div class="row"><button id="compare" class="primary" aria-pressed="false">Compare</button><button id="pin">Set as Before</button></div>
+<div class="row"><span id="baseline"></span><button id="restore">Use defaults</button></div>
+</div>
+</section>
+</div>
+<article>
+<section class="explanation">
+<h2>Explore the sources</h2><div id="sources"></div></section>
+<section class="prompt"><h2><label for="request">Skill instructions</label></h2>
+<p class="skill-hint">Edit the instructions, then preview the skill and install it in your project.</p>
+<textarea id="request" rows="6"></textarea>
+<label><input id="include" type="checkbox" checked> Include live settings in the skill</label>
+<div class="row"><button class="primary" id="copy" aria-haspopup="dialog">Use this skill</button><button id="revert">Restore text</button><small id="status" role="status"></small></div>
+</section>
+</article>
+<details class="notes" id="help"><summary>How to use this guide</summary>
+<p class="help" id="intro"></p>
+<p>In <a href="#safety-cones">Interaction &amp; intent</a>, try a live example or choose <b>Replay</b> for a scripted sequence. <b>Debug</b> reveals the geometry, timing or predictions behind the response. Pin your settings with <b>Set as Before</b>, adjust one variable and replay both views. Your pointer movements stay in the preview.</p>
+<p>Follow a pointer into a <a href="#safety-cones">flyout menu</a>, try a <a href="#forgiving-hitboxes">near miss</a>, <a href="#smart-snapping">snap a pin</a> or <a href="#predictive-ink">draw a stroke</a>. Then see how a <a href="#adaptive-shortcuts">shortcut learns from choices</a> and <a href="#suggestion-threshold">when to withhold a suggestion</a>.</p>
+<p>Change an example and choose <b>Set as Before</b>. Tune another version or switch topics, then drag the divider or use its arrow keys. Home and End reveal an entire view. The saved comparison keeps the settings. It does not record actions inside the example. Reset restores this topic’s settings. This browser saves your topic, stars, settings, comparisons and instruction edits automatically.</p>
+<p>The examples use fictional data. Each research note links to the original guidance and suggests a test. Use Show both views to read the entire comparison. Only the After view accepts input.</p>
+<p>The page design draws on Adam Wathan and Steve Schoger’s <cite>Refactoring UI</cite>, especially the examples on emphasis, spacing and shadows on pages 39–40, 83–86 and 163–166.</p>
+</details>
+<div id="others"></div>
+</main></div>
+</body></html>

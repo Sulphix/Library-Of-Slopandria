@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Art direction · Render checks</title>
+<style>
+  body { max-width: 56rem; margin: 2rem auto; padding: 0 1rem; font: 16px/1.5 system-ui; color: #152539 }
+  h1 { font-size: 1.3rem }
+  canvas, progress { display: block; width: min(384px,100%); margin: 1rem 0 }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; color: #992a1c }
+</style>
+<nav><a href="../../index.html">← Library home</a> · <a href="index.html">Art direction</a></nav>
+<h1>Art direction · Render checks</h1>
+<p id="status" role="status">Loading the scene…</p>
+<progress id="progress" aria-label="Styles checked"></progress>
+<canvas width="384" height="248" aria-label="Most recent test render"></canvas>
+<pre id="failures"></pre>
+<script>
+  const issues = document.getElementById('failures');
+  let failures = 0;
+  function report(label, error) {
+    failures++;
+    issues.textContent += label + ' — ' + (error?.message || error) + '\n';
+  }
+  window.addEventListener('error', event => {
+    report(event.filename || event.target.src || 'Load', event.message || 'Script unavailable');
+  }, true);
+</script>
+<script src="../game-development/vendor/three.min.js"></script>
+<script src="catalog.js"></script>
+<script src="looks.js"></script>
+<script src="paint.js"></script>
+<script src="print.js"></script>
+<script src="scene.js"></script>
+<script src="studio.js"></script>
+<script>
+  const summary = document.getElementById('status');
+  async function check() {
+    const meter = document.getElementById('progress');
+    const canvas = document.querySelector('canvas');
+    const render = makeStudio(canvas, true);
+    const gl = canvas.getContext('webgl2');
+    const copy = document.createElement('canvas');
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    const ctx = copy.getContext('2d', {willReadFrequently:true});
+    let frames = 0, sliders = 0;
+    function capture(style) {
+      render(style, 0, [0,0,1,0]);
+      ctx.drawImage(canvas, 0, 0);
+      const pixels = ctx.getImageData(0,0,copy.width,copy.height).data;
+      const error = gl.getError();
+      if (error) throw Error('WebGL error 0x' + error.toString(16));
+      frames++;
+      return new Uint32Array(pixels.buffer);
+    }
+    if (!styles.length) throw Error('No styles loaded');
+    meter.max = styles.length;
+    function update(message) {
+      summary.textContent = message + ' · ' + meter.value + '/' + meter.max + ' styles · ' +
+        sliders + ' sliders · ' + frames + ' renders · ' + failures + ' failures';
+    }
+    for (const style of styles) {
+      update(style.id);
+      await new Promise(resolve => setTimeout(resolve, 0));
+      let label = 'default';
+      try {
+        const base = capture(style);
+        if (base.every(p => p === base[0])) throw Error('Solid color output');
+        if (style.fields.length !== 3) throw Error('Expected three sliders');
+        for (let i=0; i<3; i++) {
+          const sample = n => {
+            const values = style.values.slice();
+            values[i] = n;
+            label = style.fields[i][0] + ' at ' + n;
+            return capture({...style, values});
+          };
+          const a = sample(0), b = sample(100);
+          if (!a.some((pixel,j) => pixel !== b[j])) {
+            report(style.id + ' / ' + style.fields[i][0], 'No pixels changed from 0 to 100');
+          }
+          sliders++;
+        }
+      } catch (error) {
+        report(style.id + ' / ' + label, error);
+        if (gl.isContextLost()) throw Error('WebGL context lost');
+      }
+      meter.value++;
+    }
+    update(failures ? 'Finished with failures' : 'Passed');
+  }
+  check().catch(error => {
+    report('Stopped', error);
+    summary.textContent = 'Could not finish the render checks';
+  });
+</script>
+</html>

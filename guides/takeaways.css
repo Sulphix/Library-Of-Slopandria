@@ -1,0 +1,46 @@
+/* Show the decision before the experiment, using each guide's own palette. */
+main > .takeaways {
+  --divider:var(--line,var(--rule,#d8dbd2));
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  margin:0 0 22px;
+  padding:15px 0 17px;
+  border-block:1px solid var(--divider);
+  overflow-wrap:anywhere;
+}
+.takeaways > div:first-child { padding-right:clamp(16px,2vw,34px) }
+.takeaways > div + div { border-left:1px solid var(--divider); padding-left:clamp(16px,2vw,34px) }
+.takeaways h2 {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--teal,#155b51);
+  margin:0 0 5px;
+  font:700 14px/1.35 "Segoe UI",system-ui,sans-serif;
+  letter-spacing:.005em;
+  text-transform:none;
+}
+.takeaways > div + div h2 { color:#a03e1d }
+.takeaways p {
+  margin:0;
+  color:var(--ink,#172f32);
+  font-size:clamp(15px,1.1vw,17px);
+  line-height:1.5;
+  max-width:68ch;
+  text-wrap:pretty;
+}
+main > .takeaways + #watch { margin:0 0 13px }
+main:has(> .takeaways) .heading { margin-bottom:15px }
+body.large main > .takeaways {display:none}
+/* The original diagrams and their source link now occupy separate rows. */
+main:has(> .takeaways) > .spread:has(#source) {display:block;border:0;margin:0;padding:0}
+main > .spread #notes:has(#source) {display:block;margin:0}
+main > .spread:has(#source) :is(#visual,#pair) {max-width:920px;margin-inline:auto}
+main > .spread #notes:has(#sources) {display:block;margin-top:16px;padding-top:8px}
+@media(max-width:720px){
+  main > .takeaways {grid-template-columns:1fr;gap:12px;padding:12px 0 14px;margin-bottom:15px}
+  .takeaways > div:first-child {padding-right:0}
+  .takeaways > div + div {border:0;padding-left:0}
+  .takeaways h2 {margin-bottom:3px}
+  .takeaways p {font-size:15px;line-height:1.45}
+}

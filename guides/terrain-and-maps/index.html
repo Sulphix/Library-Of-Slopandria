@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terrain &amp; map generation · Library Of Slopandria</title>
+<link rel="stylesheet" href="style.css">
+<script src="../state.js?v=2" defer></script>
+<script src="../skill.js?v=2" defer></script>
+<script defer src="sources.js"></script>
+<script defer src="relief.js"></script>
+<script defer src="layouts.js"></script>
+<script defer src="dungeons.js"></script>
+<script defer src="pairs.js"></script>
+<script defer src="topics.js"></script>
+<script defer src="relief-controls.js"></script>
+<script defer src="layout-controls.js"></script>
+<script defer src="dungeon-controls.js"></script>
+<script defer src="renderer.js"></script>
+<script defer src="guide.js?v=5"></script>
+<link rel="stylesheet" href="../library.css?v=7">
+<script src="../library-data.js?v=8" defer></script>
+<script src="../library.js?v=6" defer></script>
+<link rel="stylesheet" href="../takeaways.css">
+</head>
+<body>
+<header id="vr-bar" data-guide="terrain-and-maps">
+<a class="vr-brand" href="../../index.html" aria-label="Library Of Slopandria home"><svg aria-hidden="true" width="31" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M2 5L16 11 30 5M2 11L16 17 30 11M2 17L16 23 30 17"/></svg><span>Library Of Slopandria</span></a>
+<button id="browse" aria-controls="library" aria-expanded="false">Browse topics ▾</button>
+</header>
+<div class="layout">
+<aside id="library">
+<div class="search"><label for="query">Find a technique</label>
+<input id="query" type="search" placeholder="Try “rivers” or “caves”" autocomplete="off">
+<div class="summary"><span id="count" aria-live="polite"></span><button id="clear">All chapters</button></div></div>
+<nav id="topics" aria-label="Chapters"></nav><nav id="results" aria-label="Results" hidden></nav></aside>
+<main>
+<div class="meta"><span id="area"></span><div class="pager"><button aria-label="Previous topic" id="prev">←</button><span id="counter"></span><button aria-label="Next topic" id="next">→</button></div></div>
+<h1 id="heading" tabindex="-1"></h1>
+<p id="question"></p>
+<section class="takeaways" aria-label="At a glance">
+<div><h2>Why it works</h2><p id="why"></p></div>
+<div><h2>Where it breaks down</h2><p id="watch"></p></div>
+</section>
+<div class="spread">
+<div id="frame" class="lab">
+<figure id="visual">
+<div id="scene">
+<canvas id="a" width="960" height="648" role="img"></canvas><canvas id="b" width="960" height="648" role="img"></canvas>
+<div id="divider"><span>↔</span></div>
+<input type="range" min="0" max="100" value="50" id="split" aria-label="Portion of before image visible">
+<span id="busy" hidden>Rendering…</span>
+</div>
+<div id="legend"><span></span><span></span></div>
+<div class="controls">
+<div class="modes" role="group" aria-label="View"><button id="before">Before</button><button id="compare">Compare</button><button id="after">After</button></div>
+<button id="expand" aria-haspopup="dialog">Enlarge ↗</button></div>
+<figcaption id="cue"></figcaption>
+</figure>
+<section id="controls" aria-label="Adjust the example">
+<div class="control-head">
+<h2>Adjust the map</h2>
+<button id="defaults" type="button">Reset controls</button>
+</div>
+<div id="sliders"></div>
+<div class="sample">
+<label for="seed">Seed</label>
+<input id="seed" type="number" step="1" min="0" max="999999" value="17" inputmode="numeric">
+<button id="shuffle" type="button">New seed ↻</button>
+<button id="restart" type="button" title="Return to seed 17" hidden>Reset seed</button>
+</div>
+<div class="pinbar"><button id="pin" type="button">Set as Before</button><span id="compareHint">Only After changes as you adjust.</span></div>
+</section>
+</div>
+<dialog id="viewer" aria-label="Enlarged map comparison"><div class="lab"></div></dialog>
+<section id="notes"><div id="sources"></div></section>
+</div>
+<section class="prompt"><div class="intro"><label for="request">Skill instructions</label><span>Adjust the constraints to fit your world.</span></div>
+<p class="skill-hint">Edit the instructions, then preview the skill and install it in your project.</p>
+<textarea id="request" rows="3" spellcheck="false"></textarea>
+<label class="include"><input id="include" type="checkbox" checked> Include my map settings in the skill</label>
+<p id="settingsText" hidden></p>
+<div class="actions"><span id="status" role="status"></span><button id="restore">Reset</button><button id="copy" aria-haspopup="dialog">Use this skill</button></div></section>
+<section class="related"><h3>In this chapter</h3><div id="related"></div></section>
+<section class="paths"><h2>Build a map in stages</h2><div id="paths"></div></section>
+<div id="others"></div>
+<footer>Original synthetic examples, generated locally. The guide focuses on games, illustrated maps and terrain modeling. Sources open online. This browser saves your seed, settings, comparisons and instruction edits automatically. </footer>
+</main></div></body></html>

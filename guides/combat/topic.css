@@ -1,0 +1,22 @@
+.duel{background:#122c36;color:#fff4db;position:relative;container-type:inline-size}
+.duel canvas{width:100%;display:block;cursor:pointer}
+.duel .hud{position:absolute;top:3%;left:2%;right:2%;display:flex;justify-content:space-between;pointer-events:none}
+.duelist{width:44%;border-radius:7px;background:#102e36ed;padding:1% 1.65%;font-size:clamp(10px,2.1cqw,17px)}
+.duelist b{display:block;white-space:nowrap;letter-spacing:.015em}
+.duelist .health,.duelist .energy{height:1.04cqw;min-height:4px;margin-top:.5cqw;border-radius:4px;background:#45ded3}
+.duelist .energy{background:#f8cc6f;height:.59cqw;min-height:2px}
+.duelist+.duelist{text-align:right}
+.duelist+.duelist .health{background:#fc8362;margin-left:auto}
+.duelist+.duelist .energy{margin-left:auto}
+.reading{position:absolute;top:42cqw;left:50%;transform:translateX(-50%);white-space:nowrap;background:#102e36e8;padding:.35em .8em;border-radius:20px;font-size:clamp(11px,2cqw,17px);font-weight:600;pointer-events:none;font-variant-numeric:tabular-nums}
+.sequence{display:flex;position:relative;background:#30515b;height:1.9cqw}
+.sequence .wind{background:#f5ca78}.sequence .active{background:#ff7446}.sequence .recover{background:#579eb6}
+.sequence i{position:absolute;top:-3px;bottom:-3px;width:3px;background:#fff;box-shadow:0 0 3px #000}
+.duel .timing,.duel .events{font-size:clamp(10px,1.98cqw,15px);padding:1.1% 2.2% .45%;font-variant-numeric:tabular-nums}
+.duel .events{color:#b4dbd4;padding-top:0;padding-bottom:1.4%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fightpad{display:flex;gap:4px;flex-wrap:wrap}
+.fightpad button{touch-action:manipulation}
+.fightpad button:first-child{background:#115c51;color:white}
+.duelTip{font-size:13px;color:var(--grey)}
+#frame:has(.duel) #wipe span{top:26%;bottom:auto}
+@media(max-width:760px){.duelTip{font-size:12px}.fightpad button{padding:6px 7px}}

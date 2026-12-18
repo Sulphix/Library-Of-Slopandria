@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game guide · 3D rendering checks</title>
+<style>
+ body{font:16px/1.5 system-ui;background:#122d33;color:#d9ebe7;max-width:800px;margin:2em auto;padding:0 12px}
+ canvas{width:100%;height:auto}button{font:inherit;padding:.45em 1em}pre{white-space:pre-wrap}
+</style>
+<nav><a style="color:inherit" href="../../index.html">← Library home</a> · <a style="color:inherit" href="index.html">Game development</a></nav>
+<h1>3D rendering checks</h1>
+<p>Use a WebGL 2 browser. This checks pixels after rendering, including the overlays. A flagged control may need inspection at another instant or camera angle.</p>
+<button>Run checks</button>
+<p id="progress" role="status">Ready</p>
+<canvas width="800" height="540"></canvas>
+<pre></pre>
+<script src="labs.js"></script>
+<script src="lab-light.js"></script>
+<script src="lab-studio.js"></script>
+<script src="lab-environment.js"></script>
+<script src="lab-camera.js"></script>
+<script src="lab-motion.js"></script>
+<script src="lab-sound.js"></script>
+<script src="lab-budget.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="render3d.js"></script>
+<script src="three-studio.js"></script>
+<script src="three-motion.js"></script>
+<script src="three-world.js"></script>
+<script src="three-queries.js"></script>
+<script src="three-light.js"></script>
+<script src="three-camera.js"></script>
+<script src="three-sound.js"></script>
+<script>
+const viewport=createViewport(()=>{})
+const ctx=document.querySelector('canvas').getContext('2d',{willReadFrequently:true})
+const report=document.querySelector('pre'),progress=document.getElementById('progress')
+const button=document.querySelector('button')
+button.onclick=async()=>{
+ button.disabled=true
+ report.textContent=''
+ const list=[...labs].filter(([key,s])=>s.rayScene||models3D.has(key)).sort(([a],[b])=>a.localeCompare(b,'en',{numeric:true}))
+ let count=0,controls=0,movies=0,issues=0
+ for(const [id,spec] of list){
+   const [section,position]=id.split('-').map(Number)
+   const params=Object.fromEntries(spec.fields.map(f=>[f[0],f[5]]))
+   const t=(spec.duration||0)*.37
+   function flag(label){issues++;report.textContent+=id+' · '+label+'\n'}
+   function draw(p,time,yaw=0){
+     ctx.save();ctx.clearRect(0,0,800,540)
+     try{
+       const result=viewport.draw(ctx,p,time,{yaw,pitch:0})
+       if(models3D.has(id)&&result.kind!=='WebGL 3D')throw Error('Missing GPU output')
+     }finally{ctx.restore()}
+     const pixels=new Uint32Array(ctx.getImageData(0,0,800,540).data.buffer)
+     let hash=0
+     for(let i=0;i<pixels.length;i+=7)hash=Math.imul(hash^pixels[i],16777619)
+     if(pixels.every(value=>value===pixels[0]))throw Error('Blank frame')
+     return hash
+   }
+   try{
+     viewport.select({section,position,id},spec)
+     const a=draw(params,t)
+     if(draw(params,t,15)===a)flag('Orbit')
+     if(spec.duration){
+       movies++
+       if(draw(params,.19*spec.duration)===a&&draw(params,.68*spec.duration)===a)flag('Animation')
+     }
+     for(const [key,,lo,hi,,value] of spec.fields){
+       controls++
+       const end=value-lo>hi-value?lo:hi
+       const low={...params,[key]:lo},high={...params,[key]:hi}
+       if(draw({...params,[key]:end},t)!==a)continue
+       if(draw(low,t)!==draw(high,t))continue
+       if(spec.duration&&[.16,.46,.58,.72,.91].some(f=>draw(low,spec.duration*f)!==draw(high,spec.duration*f)))continue
+       flag('Inspect '+key)
+     }
+   }catch(e){flag(e.message)}
+   progress.textContent=(++count)+' / '+list.length+' pages · '+controls+' sliders · '+movies+' animations · '+issues+' flagged'
+   await new Promise(requestAnimationFrame)
+ }
+ viewport.release()
+ progress.textContent+=' · Finished'
+ button.disabled=false
+}
+</script>
+</html>

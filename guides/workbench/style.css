@@ -1,0 +1,68 @@
+.style{padding:9px 10px 9px 17px}
+.style::before{content:attr(data-n);font-size:11px;font-variant-numeric:tabular-nums;opacity:.72}
+#library{height:100dvh}
+#families{overscroll-behavior:contain}
+.view{position:relative;width:100%;isolation:isolate}
+#before{position:absolute;inset:0;pointer-events:none;clip-path:inset(0 50% 0 0)}
+#wipe{z-index:3}
+#wipe span{top:auto;bottom:7px;line-height:1.28;padding:4px 8px;font-size:12px}
+#error{z-index:5}
+#extra:empty{display:none}
+#bar select,.control select{font:inherit;border:1px solid #bec9c3;border-radius:6px;padding:6px;background:#fffef9;color:var(--ink);font-size:13px}
+.control select{width:100%;margin:4px 0}
+#bar button,#bar select{height:34px}
+#extra{flex-wrap:wrap}
+#others{display:flex;flex-wrap:wrap;gap:12px 24px;font-size:14px;border-top:1px solid var(--line);margin-top:16px;padding:18px 0}
+#fields details summary{border-top:1px solid var(--line);color:var(--teal);justify-content:flex-start;padding:9px 0}
+.control{margin:12px 0}
+#fields .control label{gap:7px}.control output{white-space:nowrap}
+#bench{align-items:start}
+#bench .stage{position:sticky;top:8px;min-width:0}
+main #title{font-size:clamp(28px,2.7vw,44px)}
+.compare .row button{flex:1}
+#restore{flex:0 0 auto}
+#bar{flex-wrap:wrap}
+#intro{margin:12px 0;font-size:14px;color:#425853}
+#frame:focus-within{outline:2px solid #bb592e;outline-offset:2px}
+#after canvas:focus-visible{outline:none}
+#fields .control input{width:100%}
+#before[hidden]{display:none}
+#status{max-width:100%}
+@media(min-width:1111px) and (max-width:1310px){header nav a:nth-child(2){display:none}}
+@media(max-width:1110px){#library{height:calc(100dvh - 64px)}}
+@media(max-width:760px){
+ .control{margin:14px 0}main #title{font-size:25px}
+ #bench .stage{top:0;width:100%}#bench .panel{width:100%}
+ #bar{gap:5px}#bar button,#bar select{font-size:12px;height:31px;padding:4px 6px}
+ #wipe span{font-size:10px}
+ #extra{gap:5px}
+}
+@media(max-height:675px),(min-width:510px) and (max-width:760px){
+ #bench .stage{position:relative}
+}
+#bench .stage.long{position:relative}
+#check{white-space:pre-wrap;background:white;color:#192f31;position:fixed;inset:0 0 auto 0;padding:16px;z-index:100;max-height:70vh;overflow:auto}
+/* Whole-frame comparison keeps text, timelines and simulation readouts intact. */
+#frame.stacked{display:grid;grid-template-columns:1fr;gap:8px;background:transparent}
+#frame.stacked #before{clip-path:none!important;position:relative;grid-row:1}
+#frame.stacked #after{grid-row:2}
+#frame.stacked .view::before{display:block;color:var(--teal);font-size:13px;font-weight:650;margin-bottom:4px}
+#frame.stacked #before::before{content:"Before"}
+#frame.stacked #after::before{content:"After"}
+#frame.stacked #wipe{display:none}
+#frame.stacked .view{min-width:0}
+#frame.stacked .view>:not(.wm-live){border-radius:8px;overflow:hidden}
+body.large #frame.stacked{grid-template-columns:1fr 1fr}
+body.large #frame.stacked #after{grid-row:1;grid-column:2}
+@media(min-width:1650px){#frame.stacked{grid-template-columns:1fr 1fr}#frame.stacked #after{grid-row:1;grid-column:2}}
+@media(max-width:760px){body.large #frame.stacked{grid-template-columns:1fr}body.large #frame.stacked #after{grid-row:2;grid-column:1}}
+.reading-note{border-left:3px solid #6d9986;background:#eef2e9;border-radius:0 10px 10px 0;margin-top:18px;padding:16px 18px;font-size:15px}
+.reading-note h3{font:600 19px/1.26 var(--serif);text-transform:none;color:var(--ink);letter-spacing:0}
+.reading-note p{margin:8px 0 11px}
+.study-links a{display:block;font-size:14px;margin:5px 0}
+.related{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.related:empty{display:none}
+.related button{font-size:13px;font-weight:500;padding:6px 9px}
+.study-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:7px;margin:14px 0}
+.study-index button{text-align:left}
+.studies p{color:var(--grey);max-width:84ch}

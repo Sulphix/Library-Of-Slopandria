@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game development · Library Of Slopandria</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="lab.css">
+<script src="../state.js?v=2" defer></script>
+<script src="../skill.js?v=2" defer></script>
+<script defer src="lessons.js"></script>
+<script defer src="diagrams.js"></script>
+<script defer src="catalog.js"></script>
+<script defer src="aliases.js"></script>
+<script defer src="library.js"></script>
+<script defer src="light.js"></script>
+<script defer src="surfaces.js"></script>
+<script defer src="motion.js"></script>
+<script defer src="play.js"></script>
+<script defer src="pictures.js"></script>
+<script defer src="light-art.js"></script>
+<script defer src="surfaces-art.js"></script>
+<script defer src="motion-art.js"></script>
+<script defer src="play-art.js"></script>
+<script defer src="comparisons.js"></script>
+<script defer src="material-pairs.js"></script>
+<script defer src="character-pairs.js"></script>
+<script defer src="environment-pairs.js"></script>
+<script defer src="gi-pairs.js"></script>
+<script defer src="gallery-pairs.js"></script>
+<script defer src="studio-pairs.js"></script>
+<script defer src="labs.js"></script>
+<script defer src="lab-light.js"></script>
+<script defer src="lab-studio.js"></script>
+<script defer src="lab-environment.js"></script>
+<script defer src="lab-camera.js"></script>
+<script defer src="lab-motion.js"></script>
+<script defer src="lab-sound.js"></script>
+<script defer src="lab-budget.js"></script>
+<script defer src="vendor/three.min.js"></script>
+<script defer src="render3d.js"></script>
+<script defer src="three-studio.js"></script>
+<script defer src="three-motion.js"></script>
+<script defer src="three-world.js"></script>
+<script defer src="three-queries.js"></script>
+<script defer src="three-light.js"></script>
+<script defer src="three-camera.js"></script>
+<script defer src="three-sound.js"></script>
+<script defer src="player.js?v=2"></script>
+<script defer src="guide.js?v=5"></script>
+<link rel="stylesheet" href="../library.css?v=7">
+<script src="../library-data.js?v=8" defer></script>
+<script src="../library.js?v=6" defer></script>
+<link rel="stylesheet" href="../takeaways.css">
+</head>
+<body>
+<header id="vr-bar" data-guide="game-development">
+<a class="vr-brand" href="../../index.html" aria-label="Library Of Slopandria home"><svg aria-hidden="true" width="29" height="28" viewBox="0 0 29 28" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M2 5L14.5 11 27 5M2 11L14.5 17 27 11M2 17L14.5 23 27 17"/></svg><span>Library Of Slopandria</span></a>
+<button id="browse" aria-controls="library" aria-expanded="false">Browse topics ▾</button>
+</header>
+<div class="layout">
+<aside id="library">
+  <div class="search">
+    <label for="query">Find a concept</label>
+    <input id="query" type="search" placeholder="Try “jump” or “shadows”" autocomplete="off">
+    <label class="renderFilter"><input type="checkbox" id="spatial"> Live 3D only</label>
+    <label class="renderFilter"><input type="checkbox" id="renders"> Original render pairs only</label>
+    <label class="renderFilter"><input type="checkbox" id="moving"> Animated examples only</label>
+    <div class="summary"><span id="count" aria-live="polite"></span><button id="allChapters">All chapters</button></div>
+  </div>
+  <nav aria-label="Chapters" id="topics"></nav>
+  <nav aria-label="Results" id="matches" hidden></nav>
+  <p id="empty" hidden>No matches. Try a shorter word or clear your search.</p>
+</aside>
+<main>
+ <div class="meta"><span id="area"></span><div class="pager"><button aria-label="Previous topic" id="prev">←</button><span id="counter"></span><button aria-label="Next topic" id="next">→</button></div></div>
+ <h1 id="question" tabindex="-1"></h1>
+<section class="takeaways" aria-label="At a glance">
+<div><h2 id="term">Why it works</h2><p id="why"></p></div>
+<div><h2 id="noteHeading">Where it breaks down</h2><p id="limit"></p></div>
+</section>
+ <div id="switch" class="modes" role="group" aria-label="Example type">
+   <button id="live">Live example</button><button id="original">Original comparison</button>
+ </div>
+ <div id="mount">
+  <div id="workbench" hidden>
+   <figure>
+    <div id="stage">
+      <canvas id="output" width="800" height="540" role="img"></canvas>
+      <canvas id="saved" width="800" height="540" aria-hidden="true" hidden></canvas>
+      <div id="wipe" hidden><span>↔</span></div>
+      <input id="portion" aria-label="Portion of saved example visible" type="range" min="0" max="100" value="50" hidden>
+    </div>
+    <div id="orbitbar" hidden>
+      <strong id="engine"></strong><span id="orbitHelp">Drag to orbit · Arrow keys</span>
+      <button id="homeCamera">Reset view</button>
+    </div>
+    <div id="transport">
+      <button id="playback">Pause</button>
+      <input id="scrub" aria-label="Animation time" type="range" min="0" step="0.001" value="0">
+      <span id="seconds"></span>
+      <select aria-label="Playback speed" id="speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+    </div>
+    <div class="lab-actions"><button id="pin">Set as Before</button><button id="arrange" hidden>Side by side</button><button id="audition" hidden>Play sound</button><button id="big">Enlarge ↗</button></div>
+    <figcaption id="watch"></figcaption>
+    <p id="snapshot" hidden></p>
+   </figure>
+   <section id="knobs" aria-label="Live controls">
+     <div><h2>Adjust the scene</h2><button id="defaults">Reset controls</button></div>
+     <div id="sliders"></div>
+   </section>
+  </div>
+ </div>
+ <dialog id="theater" aria-label="Enlarged live example"></dialog>
+ <div class="spread">
+  <figure id="visual">
+    <div id="scene">
+      <img id="baseline" alt="">
+      <img id="result" alt="">
+      <div id="divider" hidden><span>↔</span></div>
+      <input id="split" type="range" min="0" max="100" value="50" aria-label="Portion of before image visible" hidden>
+    </div>
+    <div id="legend"><span></span><span></span></div>
+    <div class="controls">
+      <div class="modes" role="group" aria-label="Image comparison"><button id="before">Before</button><button id="compare">Compare</button><button id="after">After</button></div>
+      <button id="listen" hidden>▷ Play sound</button>
+      <button id="expand" aria-haspopup="dialog">Enlarge ↗</button>
+      <span id="setting" aria-live="polite"></span>
+    </div>
+    <figcaption id="cue"></figcaption>
+  </figure>
+  <dialog id="viewer" aria-label="Enlarged comparison"></dialog>
+  <div id="pair" hidden></div>
+  <section id="notes">
+    <a id="source" target="_blank" rel="noopener"></a>
+  </section>
+ </div>
+ <section class="prompt">
+   <div class="intro"><label for="request">Skill instructions</label><span id="vague"></span></div>
+   <p class="skill-hint">Edit the instructions, then preview the skill and install it in your project.</p>
+<textarea id="request" rows="3" spellcheck="false"></textarea>
+   <label id="include"><input type="checkbox" id="attach" checked> Include my live settings in the skill</label>
+   <p id="settingsText" hidden></p>
+   <div class="actions"><span id="status" role="status"></span><button id="reset">Reset</button><button id="copy" aria-haspopup="dialog">Use this skill</button></div>
+ </section>
+ <section id="related">
+  <h3 id="relatedTitle"></h3>
+  <div id="relatedLinks"></div>
+ </section>
+ <div id="others"></div>
+<footer><span id="credit"></span>  <a href="https://x.com/ziwenxu_/status/2132028116604178724" target="_blank" rel="noopener">Original post ↗</a></footer>
+</main>
+</div>
+</body>
+</html>
