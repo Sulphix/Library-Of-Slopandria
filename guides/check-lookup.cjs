@@ -37,20 +37,7 @@ for(const g of all)for(const t of g.topics){
   }
 }
 assert.match(render(topics.find(t=>t.key==='frontend/auto-fit'),'code'),/repeat\(auto-fit,minmax/);
-for(const [query,key] of [
-  ['my player rubber bands','networking/reconciliation'],
-  ['menu closes when moving diagonally','ui-ux/safety-cones'],
-  ['the car keeps bouncing','vehicles/underdamped'],
-  ['ink dots form a pattern','illustration/moire'],
-  ['change the chords under a tune','music/reharmonization'],
-  ['only two cards should fill the whole row','frontend/auto-fit'],
-  ['where does the skirt get wider','fashion/panniers'],
-  ['winning player keeps getting stronger','mechanics/snowball'],
-  ['cartoon shadows','art-direction/cel'],
-  ['should I risk one more try','mechanics/break-even'],
-  ['why is my outline shaky','illustration/smoothing'],
-  ['how to make a site work inside a narrow column','frontend/container']
-])assert(search(query).some(t=>t.key===key),query);
+for(const [query,key] of require('../tests/search/regressions.cjs'))assert(search(query).some(t=>t.key===key),query);
 assert.deepEqual(search('zzz-nonexistent-xyz'),[]);
 assert.equal(search('selective color')[0].key,search('selective colour')[0].key);
 assert.equal(search('kerinng')[0].key,'typography/kerning');

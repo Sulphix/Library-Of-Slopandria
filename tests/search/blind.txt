@@ -1,0 +1,48 @@
+art-direction/plastic|How can I make the whole cast look like little figures fresh out of a toy box, with shiny rounded faces and molded hair?|shiny molded toy figures
+art-direction/paint-dry-brush|Can you give this landscape those broken streaks of paint where the paper still peeks through even in the middle of a stroke?|scratchy paint skips over paper
+architecture/greek|What should I ask for to make the front of the town hall look like an ancient temple with tall white columns and a triangle on top?|temple front columns triangular roof
+architecture/battlements|How do I describe the row of square teeth along the top of a castle wall where archers could duck behind the stone?|square gaps atop castle walls
+ui-ux/filter-counts|Can shoppers see how many coats would be left in each size before they choose one in the sidebar?|show matches beside filter options
+ui-ux/image-fit|How do I keep the dog's face in the square thumbnail when the original photo is wide and he's way off to one side?|thumbnail cuts off subject
+game-ai/orbit|Can the wolves circle my character at a steady distance while they wait for a chance to attack?|enemies circle around player
+game-ai/buildup|Why do the guards go straight to full alert when I peek out for a split second instead of getting more worried the longer they see me?|guards notice player too quickly
+combat/inner|Could I make it safe to stand right up against the giant because the head of his hammer swings past you there?|safe inside enemy swing
+combat/blockstun|Why can't I swing back for a few frames after catching a sword strike on my shield even though I took no damage?|briefly stuck after blocking attack
+character-design/grip|How should I draw the hand so the fingers actually wrap around the staff instead of all lying flat across it?|fingers wrapping around staff
+character-design/ears|When I sketch a face in profile, what features should the top and bottom of the ear line up with?|ear height on profile drawing
+economy/party|In our dungeon game the fastest teammate always grabs everything the boss drops. Can everyone get their own reward instead?|separate boss rewards per player
+economy/queue|Can players line up several recipes at the forge so the next sword starts as soon as the current one finishes?|craft multiple items in order
+typography/gutter|What should I adjust when my eyes keep reading straight across both columns of the newsletter as if they're one long line?|more space between text columns
+typography/registration|How can the poster lettering look like the red ink landed a little to the left of the blue when it went through the press?|printed letters colors slightly misaligned
+interiors/nested|What are those little living room tables where the lower one tucks partway under the bigger one until you need it?|coffee tables tuck under another
+interiors/accent|How can I make the painting over the sofa stand out at night without making the whole living room brighter?|light just the wall art
+narrative/voice|How can I make the innkeeper and the captain sound different enough that readers can tell who's speaking even without name tags?|characters all talk alike
+narrative/forecast|Can we hint that choosing this dialogue option will upset the crew before the player commits to saying it?|warn before dialogue choice consequences
+terrain-and-maps/clustered-scatter|How do I get mushrooms growing in little patches with empty ground between them instead of evenly sprinkled across my generated forest?|place plants in irregular groups
+terrain-and-maps/least-cost-paths|Can the roads between villages on my generated map wind around steep hills even when going straight over them would be shorter?|generated roads avoid steep slopes
+game-development/shadow-pcss-percentage-closer-soft-shadows|How do I get a sharp shadow right under the chair legs that gradually blurs farther away from the chair?|shadows soften with distance
+game-development/jump-haptics-rumble|Can the controller give a little buzz when I land from a hop and a bigger jolt when I fall off a ledge?|controller vibrates on landing
+fashion/crinoline|How did women in the 1860s get those huge bell shaped skirts to stand away from their legs without piling on layers of fabric?|1860s wide skirt support
+fashion/plate|How do I draw a knight's steel armor so the elbow can bend without leaving a big gap or the metal cutting into his arm?|overlapping armor at bending joints
+vehicles/light-bar|Can the rear lights read as one unbroken glowing strip all the way across the trunk lid?|connected taillights across car
+vehicles/downforce|How can I make a bigger wing on my race car help it stick through fast corners but cost it speed on the straights?|rear wing grip versus speed
+networking/sequenced|How do I stop a late packet from moving a remote player back to where they were two updates ago?|ignore outdated multiplayer position packets
+networking/dedicated|Can our online match keep going when the person who started the lobby quits, with nobody's PC having to run it?|multiplayer match without player host
+music/three-two|How do I make the right hand play three evenly spaced notes in the same time that the left hand plays two?|piano three notes over two
+music/motif-inversion|Can the next phrase keep the rhythm of my tune but go down wherever it used to go up and up wherever it went down?|mirror melody ups and downs
+mechanics/snowball|Why does whoever gets the first mine in my strategy game end up so far ahead that nobody else can catch up?|early advantage keeps growing
+mechanics/joint-goal|How can I set up our co-op board game so the whole team either wins together or loses together?|everyone wins together in coop
+frontend/fluid|How do I make a web headline grow smoothly as I widen the browser instead of jumping between three font sizes?|scale headline continuously with viewport
+frontend/skeleton|While my product cards are fetching data can we show pale shapes where the photo and lines of text will go?|gray card shapes while loading
+illustration/smoothing|My stylus picks up every little shake when I'm inking a long curve. How can I get a steadier line without drawing it over and over?|reduce pen wobble while drawing
+illustration/lifting|I painted over the white glint on the apple in watercolor. Can I get some of that light back with a damp brush?|remove watercolor to recover highlights
+-|How do I make a sourdough starter if my kitchen stays pretty cold overnight?|sourdough starter cold kitchen
+-|Can you help me split the groceries between three roommates when one of us was away for a week?|divide grocery bill among roommates
+-|Why does my washing machine smell musty even after a hot cycle?|washing machine musty smell
+-|What's a polite way to turn down an invitation to a reunion?|decline reunion invitation politely
+-|How can I get a spreadsheet to add up only the invoices that haven't been paid yet?|spreadsheet total unpaid invoices
+-|Can I grow basil on a windowsill that only gets sun early in the morning?|basil with morning sun
+-|How do I tell whether my train ticket includes a reserved seat?|train ticket seat reservation
+-|Could you explain why the moon is sometimes visible in the afternoon?|moon visible during daytime
+-|How can I get a coffee stain out of a cotton shirt after it's dried?|dried coffee stain removal
+-|Can you suggest some ways to keep my cat from waking me up an hour before breakfast?|cat wakes me early

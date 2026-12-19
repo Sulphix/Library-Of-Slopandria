@@ -1,0 +1,48 @@
+art-direction/clay|Could we preview the buildings like they were all sculpted out of one lump of putty so I can judge their shapes?|unpainted sculpted model
+art-direction/handheld|Can this look like an old pocket game played on a tiny green LCD with only a few shades?|green portable console display
+architecture/battlements|I need the alternating gaps along a castle wall where archers duck into cover. What are those called?|castle wall notches
+architecture/round|How do I describe a doorway where the top is a perfect half circle instead of coming to a point?|semicircular doorway
+ui-ux/redundant-entry|Why am I being asked to fill in my address twice during checkout? Let me reuse what I already typed.|avoid repeating address
+ui-ux/axis-lock|I'm trying to scroll down but this sideways carousel keeps hijacking the swipe. Can we commit to the direction I started in?|vertical horizontal gesture conflict
+game-ai/arrive|Make the robot brake as it gets close to the destination so it doesn't overshoot and wobble back and forth.|slow down near goal
+game-ai/flank|Can the second enemy circle round to attack from my side instead of joining the straight charge?|enemy attacks from side
+combat/cancel|I want the player to cut the end of one attack short by starting a special move.|interrupt recovery special move
+combat/failed-parry|Someone spams the defensive timing button. Give the other fighter an opening if they mistime it.|missed deflection penalty
+character-design/grip|The staff just floats next to his palm. Get his fingers to close around the handle.|hand holding pole
+character-design/twist|Let the shoulders turn toward the camera while the hips stay facing the other way.|opposing torso rotation
+economy/duplicates|Every time I open a pack I get a card I’ve already collected. Can we favor missing cards until my collection is complete?|avoid repeated collectible reward
+economy/fee|The player trading house should keep a percentage of every completed sale. Where do I set that up?|marketplace transaction commission
+typography/optical|At tiny sizes my fancy display font turns into a blur. Is there a font axis that adjusts the drawing for the size it will be printed at?|typeface adapts to print size
+typography/bleed|There's a white strip around the edges of my flyer when the printer trims it. Can I extend the photo past the cut line?|extra artwork outside trim
+interiors/slats|I want a wall finish made of evenly spaced narrow wooden strips behind the couch.|vertical wood strips
+interiors/temperature|Keep the room exactly the same but let me compare cozy yellow lamps to cold white ones.|warm cool light
+narrative/subtext|How do I write a line where the character sounds polite but you can tell they're furious underneath?|implied meaning dialogue
+narrative/hub|I want to ask the witness about several different things in any order and keep coming back to the same set of questions.|returning conversation menu
+terrain-and-maps/locks-keys-and-progression|My random dungeon can put the key on the far side of the door it opens. How can we stop that?|unreachable key behind door
+terrain-and-maps/biome-blending-and-ecotones|The grassland ends in a perfectly straight line where the desert starts. I'd like a mix of both across the border.|gradual biome boundary
+game-development/reflection-screen-space-reflections-ssr|When I pan up the building is still there but its reflection in the puddle disappears as soon as the building leaves the frame.|offscreen reflections disappear
+game-development/sound-occlusion-obstruction|As soon as a door closes I want music from the next room to get dull and muffled.|sound through closed door
+fashion/dart|What is the little triangle of fabric you sew out of a flat pattern to make it follow the waist?|wedge shaping waist
+fashion/plaid|Can the stripes on my checked shirt join up across the front opening without a visible jump?|match checks seam
+vehicles/critical|I want the wheel to return as quickly as possible after hitting a bump without bouncing past its normal position.|suspension fastest no overshoot
+vehicles/differential|Why can't both powered wheels turn at exactly the same speed when driving around a bend?|driven wheels different speeds
+networking/dormancy|My server wastes bandwidth updating hundreds of crates that haven't moved in ages. Wake them only when they change.|sleep inactive objects
+networking/extrapolation|When a movement packet is missing briefly can we keep the remote car going in its last direction until the next update?|continue motion missing packet
+music/suspension|Hold a note from the last chord so it clashes with the new one briefly and then settles down by a step.|held note resolves down
+music/retrograde|Can you play my little tune with the last note first all the way back to the opening note?|melody reverse order
+mechanics/firebreak|Can players clear a strip of ground to stop flames spreading to their village?|gap stops fire
+mechanics/compound-risk|Each room only has a tiny chance of killing me. Why are so few people making it through all thirty rooms?|survival across repeated risks
+frontend/auto-fill|My store only has two products in this category. Leave the unused columns empty so the two cards don't expand to fill the screen.|preserve empty grid tracks
+frontend/manual-tabs|Switching panels fetches a lot of data. Arrow keys should move focus but wait for Enter to load the panel.|tabs activate on enter
+illustration/lost-edge|Can I let part of the outline disappear into a background of similar brightness and still see the form?|broken outline matching values
+illustration/lifting|I made part of my watercolor too dark. Can I pull some pigment back out to recover the light?|remove wet pigment
+-|How do I keep basil fresh in the fridge without it going black?|basil fridge storage
+-|Why does my office chair keep sinking down while I'm sitting on it?|office chair hydraulic cylinder
+-|Can I use a luggage locker at Tokyo station overnight?|Tokyo station luggage locker
+-|How do I change the spark plugs in my lawn mower?|mower spark plugs
+-|Which telescope should I buy to see the rings of Saturn?|telescope Saturn rings
+-|Can I get a refund if my train was canceled yesterday?|canceled train ticket refund
+-|How do I pin an email in my inbox so I don't forget to respond?|pin email inbox
+-|Why does a dishwasher leave spots on glass even after I rinse it?|dishwasher glass spots
+-|What are some good vegetables to grow in a balcony garden this spring?|balcony garden vegetables
+-|Is there a trick to solving the last layer of a Rubik's cube?|cube puzzle last layer

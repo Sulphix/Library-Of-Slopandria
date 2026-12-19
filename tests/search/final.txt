@@ -1,0 +1,24 @@
+art-direction/terminal|Can you make my portrait look as though someone typed the whole thing with punctuation marks on an old computer screen?|portrait made from keyboard characters
+architecture/spanish-colonial-revival|What would I call the look of those old California houses with white stucco walls, red clay roof tiles and arched porches?|California white stucco red tiles
+ui-ux/drag-alternative|How could someone who has trouble holding down a mouse button move tasks between columns on my board with a couple of clicks?|move cards without dragging
+game-ai/flee|Can I get the rabbits to run directly away from the player as soon as they get too close?|animals run away from player
+combat/trade|If both fighters land a punch on the same frame can we have both take damage no matter which fighter the game checks first?|both punches land at once
+character-design/compact|How can I make my dwarf look short and stocky beside a human without scaling down every part of his body equally?|short stocky character body proportions
+economy/listing|Could the auction house in my game charge players a little gold to put something up for sale and keep it even if nobody buys?|auction fee even when unsold
+typography/slant|Why does leaning the regular letters sideways look so different from the way the book designer set the titles of novels within a paragraph?|artificially tilted letters look wrong
+interiors/book|I have an unused nook by the living room window. How do I turn it into a cozy spot to curl up with a novel?|cozy chair for reading novels
+narrative/dependency|How do I keep the rescue mission off the quest board until the player has finished both scouting missions?|unlock mission after two quests
+terrain-and-maps/wetness-and-riparian-zones|Can my generated desert map have a narrow strip of lush green plants following the riverbanks while the rest stays dry?|denser vegetation along rivers
+game-development/feet-retargeting|How can I reuse the walk animation from my tall character on one with much shorter legs and a different skeleton?|transfer walk cycle between skeletons
+fashion/bustle|What's making the back of this 1880s dress stick out so far behind the waist when the front is almost flat?|Victorian skirt fullness at back
+vehicles/overdamped|In my car simulator the suspension takes ages to rise back up after a bump but it never bounces. What's going on?|suspension returns slowly without bouncing
+networking/quantization|Could we send fewer bits for each player's coordinates if we only care where they are to the nearest centimeter?|round player positions save bandwidth
+music/pluck|How do I make the strings in this piece go ping and die away quickly like someone picking each note with a finger?|short picked string notes
+mechanics/risk|How can I give players a reason to stop rolling and bank their points when they could always roll again for a bigger prize?|risk losing points rolling again
+frontend/accordions|Can we make a FAQ where clicking a question reveals the answer right beneath it and clicking again hides it?|expand collapse FAQ answers
+illustration/hatching|How do I shade a pen drawing with little strokes all going the same way and make one side look darker?|shade with closely spaced lines
+-|Why does my homemade ice cream go rock hard after a night in the freezer?|homemade ice cream too hard
+-|How do I pack a suit jacket in a carry-on without wrinkling it?|pack jacket without wrinkles
+-|Can you translate a thank you note for my grandparents into Portuguese?|Portuguese thank you translation
+-|Do I need to soak dried chickpeas before cooking them in a pressure cooker?|pressure cooker chickpeas soaking
+-|How should I organize a neighborhood tool lending club so we know who has each drill?|track borrowed neighborhood tools

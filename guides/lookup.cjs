@@ -1,4 +1,5 @@
-// Read-only by design. Each invocation sees the current files, even before a browser rebuild.
+// Each invocation sees current lessons, even before a browser rebuild.
+// Only the derived search cache is written.
 'use strict';
 const path = require('node:path');
 const {catalog,loadGuide,skill} = require('./catalog.cjs');
@@ -27,7 +28,7 @@ function render(t, mode='read') {
   return parts.concat(t.link).join('\n\n')+'\n';
 }
 
-function main(args,root=__dirname){
+async function main(args,root=__dirname){
   const [command,...rest]=args;
   const query=rest.join(' ').trim();
   try {
@@ -40,8 +41,14 @@ function main(args,root=__dirname){
       for(const g of catalog(root)) for(const {key,title,group,tags,entry} of g.topics)
         console.log(JSON.stringify({key,title,group,tags,entry:entry||undefined}));
     }else if(command==='search'&&query){
-      const hits=makeSearch(catalog(root).flatMap(g=>g.topics))(query);
-      process.stdout.write(formatSearch(hits));
+      const split=rest.indexOf('--short');
+      const full=(split<0?rest:rest.slice(0,split)).join(' ').trim();
+      const short=split<0?'':rest.slice(split+1).join(' ').trim();
+      if(!full||split>=0&&!short)throw Error('Use search "question" [--short "brief phrase"].');
+      const {createHybrid}=require('./search/hybrid.cjs');
+      const engine=createHybrid(catalog(root).flatMap(g=>g.topics));
+      try{process.stdout.write(formatSearch(await engine.search(full,short)))}
+      finally{await engine.close()}
     }else if(['read','detail','evidence','sources','settings','code','skill','compare'].includes(command)){
       if(rest.length!==(command==='compare'?2:1))throw Error('Expected '+(command==='compare'?'two keys.':'one key.'));
       const guides=new Map();
@@ -57,7 +64,7 @@ function main(args,root=__dirname){
         for(const t of lessons)console.log('## '+t.title+'\n'+t.why+'\n\n**Limit** '+t.limit+'\n\n**Look for** '+(t.watch||t.check)+'\n\n'+t.link+'\n');
       }else process.stdout.write(render(lessons[0],command));
     }else{
-      console.log('node guides/lookup.cjs search "words" | list [guide] | read|detail|evidence|code|sources|settings|skill guide/topic | compare key1 key2 | root | index');
+      console.log('node guides/lookup.cjs search "question" [--short "phrase"] | list [guide] | read|detail|evidence|code|sources|settings|skill guide/topic | compare key1 key2 | root | index');
       if(command&&command!=='--help')process.exitCode=1;
     }
   }catch(e){console.error(e.message);process.exitCode=1}

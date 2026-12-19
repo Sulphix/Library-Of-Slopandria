@@ -1,0 +1,13 @@
+{
+  "name": "library-of-slopandria",
+  "private": true,
+  "scripts": {
+    "setup-search": "node guides/search/setup.cjs",
+    "test:search": "node guides/check-lookup.cjs && node tests/search/check-hybrid.cjs",
+    "benchmark": "node tests/search/benchmark.cjs"
+  },
+  "dependencies": {
+    "@huggingface/tokenizers": "0.2.0",
+    "onnxruntime-web": "1.31.1"
+  }
+}

@@ -8,10 +8,10 @@ Select the stacked pages icon or **Library Of Slopandria** to return home. On sm
 
 Use the [master skill](.agents/skills/slopandria/SKILL.md) with a rough description, for example “$slopandria My menu closes when I move diagonally toward a submenu. How can I fix it without slowing down intentional switches?” It searches this checkout on every request. It can compare techniques and fetch a single short Markdown card with the cause, limit, proposed change and check.
 
-The repository skill works from this project. For other projects, link the entire `.agents/skills/slopandria` directory into your personal Codex skills folder. Keep the link pointed at this checkout. Only link a trusted copy because the lookup runs local lesson scripts. No server, API key or package install is needed. With Node.js 20 or newer you can also use it directly.
+The repository skill works from this project. For other projects, link the entire `.agents/skills/slopandria` directory into your personal Codex skills folder. Keep the link pointed at this checkout. Only link a trusted copy because the lookup runs local lesson scripts. The browser and basic lookup work offline. For full hybrid search in a fresh checkout, use Node.js 20 or newer and run `npm ci --ignore-scripts` followed by `npm run setup-search` once. Setup downloads and verifies the local encoder and builds the topic index. Later lookups work offline without an API key.
 
 ```sh
-node guides/lookup.cjs search "cartoon shadows"
+node guides/lookup.cjs search "My squad falls apart when I turn" --short "squad formation turns"
 node guides/lookup.cjs read art-direction/cel
 node guides/lookup.cjs compare frontend/auto-fit frontend/auto-fill
 node guides/lookup.cjs code frontend/auto-fit
@@ -19,11 +19,11 @@ node guides/lookup.cjs evidence networking/reconciliation
 node guides/lookup.cjs detail networking/reconciliation
 ```
 
-Search blends words and phrases with local vector similarity. Results show a stable key, title and confidence. **High** indicates a direct or strongly supported match. **Possible** invites comparison. **Weak** suggests rephrasing before loading a lesson. These are ranking hints, not probabilities. Search retries uncertain queries with spelling corrections or partial matches and can return no result. A new search picks up new topics from disk.
+The master skill combines your original description and a short paraphrase in one lookup. It searches both with the lightweight and contextual models, then returns one list. The command can also select keywords automatically if you omit `--short`. Results show a stable key, title and confidence. **High** indicates a direct or strongly supported match. **Possible** invites comparison. **Weak** suggests rephrasing before loading a lesson. These are ranking hints, not probabilities. Search retries uncertain queries with spelling corrections or partial matches and can return no result. A new search picks up new topics from disk.
 
 `evidence` returns the research note alone when available. For lessons without a separate note it identifies that gap and returns the source links. `list` shows guides and `list <guide>` shows topic keys. `sources` and `settings` return just that part of a lesson. `detail` includes cues, defaults and research where available. `code` provides selected examples, including studio excerpts that may require local helpers. `skill` writes a standalone skill with demo defaults to standard output. `index` streams one JSON record per topic for other tools. Redirect output to a file if you want a snapshot. All keys use `guide/topic` because different subjects can share a topic name.
 
-The [search implementation](guides/search/README.md) includes an offline embedding table, normalization rules and optional reader vocabulary. Run `node tests/search/benchmark.cjs` to see results for full requests and short queries. Add `--no-vectors` to compare with the current keyword fallback.
+The [search implementation](guides/search/README.md) updates its local vector cache from the current lesson files. New topics need no manual aliases or rebuild. Run `npm run test:search` to test automatic updates and `npm run benchmark` to compare full, short and paired queries.
 
 ### Use this skill
 

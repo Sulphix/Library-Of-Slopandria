@@ -69,12 +69,16 @@ function makeSearch(topics,{vectors=true}={}){
         passage:embed([...heading,...words(body)])};
     });
   }
+  function lookupExact(query){
+    if(ids.has(query))return [hit(ids.get(query),'high')];
+    const direct=exact.get(normalize(query));
+    if(direct)return [...direct].slice(0,3).map(i=>hit(i,direct.size===1?'high':'possible'));
+  }
   function search(query,retry=true){
     const q=normalize(query);
     if(!q)return [];
-    if(ids.has(query))return [hit(ids.get(query),'high')];
-    const direct=exact.get(q);
-    if(direct)return [...direct].slice(0,3).map(i=>hit(i,direct.size===1?'high':'possible'));
+    const direct=lookupExact(query);
+    if(direct)return direct;
     if(!docs)index();
     const tokens=unique(words(q)).slice(0,96);
     if(!tokens.length)return [];
@@ -120,11 +124,11 @@ function makeSearch(topics,{vectors=true}={}){
       return hit(c.i,strong?'high':fallback||c.score<.98?'weak':'possible');
     });
   }
-  return query=>search(query);
+  return Object.assign(query=>search(query),{exact:lookupExact});
 }
 
 function formatSearch(hits){
   if(!hits.length)return 'No confident match. Try another term.\n';
   return hits.map(t=>t.key+' | '+t.title+' | '+t.confidence+'\n').join('');
 }
-module.exports={makeSearch,formatSearch};
+module.exports={makeSearch,formatSearch,normalize,words};

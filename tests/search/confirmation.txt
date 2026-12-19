@@ -1,0 +1,24 @@
+art-direction/psx|I want my scene to look like it belongs on a mid-90s 3D console with shaky textures and crunchy geometry.|retro console wobbly textures
+architecture/tudor-revival|What style is the English cottage with the exposed dark wooden beams making patterns over pale plaster?|English black white timber house
+ui-ux/inline-loading|After I press save I want the button itself to show the request is in flight so nobody presses twice.|busy save button
+game-ai/blackboard|Can the guard at the gate share the intruder's location with the other guards without each one seeing them?|shared team knowledge
+combat/armor|Let the boss keep winding up his big swing when the player lands a small hit. He should still take damage.|attack resists interruption
+character-design/profile|I need to judge how far the bridge and tip of the nose stick out when I see my character from the side.|side view facial proportions
+economy/price-growth|In my clicker each new machine should cost a bit more than the last even though it produces the same amount.|increasing purchase cost
+typography/drop-cap|I'd like the first letter of this chapter to be huge with several lines of normal text beside it like an old book.|oversized first letter
+interiors/bauhaus|I'm looking for simple modern furniture made from bent metal tubing with very little decoration. Can you suggest a design tradition?|tubular steel modern furniture
+narrative/intent|I clicked the friendly sounding option but my character said something rude instead. Help me make the choices clearer.|dialogue choice tone mismatch
+terrain-and-maps/world-wrapping-and-tiled-noise|Can we join the left edge of the generated map to the right without a visible seam?|seamless repeating terrain
+game-development/jump-camera-look-ahead|When the hero starts running to the right show more of the path in front of them so there's time to react.|camera shows ahead of player
+fashion/flat-felled|How can I sew the thick seams you see on jeans with two lines of visible stitching and the edges tucked away?|denim double stitched seam
+vehicles/greenhouse|Can we move the windshield forward to give the car a shorter hood and a roomier looking cabin?|car glass cabin proportions
+networking/listen-server|One player should run the match from their machine while also playing. What happens when they leave?|player hosts multiplayer game
+music/augmentation|Repeat that little musical idea but make every note last twice as long without lowering the song's tempo.|motif longer durations
+mechanics/positive-feedback,mechanics/snowball|Doing well early gives me extra resources and those resources make it even easier to win later. How do I explain the runaway effect?|success reinforces itself
+frontend/blur-errors|Stop telling me my email is invalid while I'm still typing. Check once I click into another field.|validate after leaving input
+illustration/halftone,illustration/screen-frequency|How do old newspapers make a gray photo out of nothing but little black dots?|newspaper photo dot shading
+-|Why does my cat scratch the sofa when she has a scratching post?|cat furniture scratching
+-|Can I propagate rosemary from a single cutting in water?|rosemary cutting roots
+-|How do I get my Bluetooth headphones to pair with my TV?|pair bluetooth headset
+-|What's the best way to get a coffee stain out of a wool rug?|remove coffee carpet
+-|How do I find my old boarding pass in the airline app?|airline boarding pass history
