@@ -1,0 +1,24 @@
+art-direction/voxel|Can I turn this seaside scene into something made of chunky little 3D cubes?|blocky cubes scene
+architecture/hip|My cottage needs a roof that slopes down toward the walls on all four sides.|roof four sloping sides
+ui-ux/undo|Can deleting a row be instant but let the user bring it back if they made a mistake?|reverse accidental deletion
+game-ai/hearing|The guard should investigate footsteps even when a box blocks its line of sight.|enemy hears noise
+combat/parry|Reward blocking right before impact by knocking the attacker off balance.|perfect timed block
+character-design/gaze|Make her look toward the shop without turning her entire head.|eye direction
+economy/salvage|Can I turn my unwanted gear into materials for crafting new items?|dismantle equipment materials
+typography/leading|The lines in this paragraph feel stacked on top of each other. Keep the font size fixed.|space between lines
+interiors/gallery|Help me arrange a cluster of framed prints on the wall over my sofa.|wall picture grouping
+narrative/locked,narrative/threshold|I want this dialogue option greyed out until the player earns enough trust.|conditional dialogue choice
+terrain-and-maps/terracing-and-strata|Give these rounded hills a staircase shape like stepped rice fields.|stepped hillside elevation
+game-development/focus-bloom|I want a soft halo of light spilling out from the brightest signs at night.|glow around bright highlights
+fashion/knife-pleat|I want evenly spaced folds on a school skirt all pointing the same way.|skirt fabric folds
+vehicles/overdrive|How can I lower engine revs at motorway speed by changing the top gear?|highway cruising rpm
+networking/rollback|The fighting game should replay the last few frames only if the remote button press was different from what we guessed.|replay wrong predicted input
+music/syncopation|Make the rhythm feel less square by putting accents between the main beats.|off beat accents
+mechanics/insurance|Can players pay a small amount up front to protect against losing everything if a run fails?|pay reduce loss
+frontend/reduced-motion|Skip the sliding animation when visitors have asked their device for less movement.|respect motion preference
+illustration/cross-hatching|Darken the shadows with a second layer of diagonal pen lines crossing the first.|intersecting ink lines
+-|My laptop fan goes full speed on startup. Is there a way to diagnose it?|laptop fan startup
+-|Can I substitute oat milk in a sponge cake recipe?|oat milk cake
+-|How do I make a pivot table in my spreadsheet to group sales by region?|spreadsheet pivot sales
+-|Which bus should I take from the airport to downtown?|airport bus route
+-|My washing machine won't drain after the spin cycle. What should I check?|washer spin cycle drain

@@ -18,6 +18,9 @@ for(const g of all)for(const t of g.topics){
   const card=render(t);
   for(const field of [t.title,t.why,t.limit,t.apply,t.check,t.link])assert(card.includes(field),t.key);
   assert(t.sources&&t.topic.refs.every(([name,url])=>name&&/^https?:\/\//.test(url)),t.key+' sources');
+  const evidence=render(t,'evidence');
+  if(t.note)assert.equal(evidence.trim(),t.note.trim(),t.key);
+  else assert(evidence.includes(t.sources),t.key);
   const detail=render(t,'detail');
   assert(!/\b(undefined|NaN|\[object Object\])\b/.test(detail),t.key);
   assert(detail.includes(t.sources),t.key);
@@ -49,6 +52,19 @@ for(const [query,key] of [
   ['how to make a site work inside a narrow column','frontend/container']
 ])assert(search(query).some(t=>t.key===key),query);
 assert.deepEqual(search('zzz-nonexistent-xyz'),[]);
+assert.equal(search('selective color')[0].key,search('selective colour')[0].key);
+assert.equal(search('kerinng')[0].key,'typography/kerning');
+assert.equal(search('chase hysteresis')[0].key,'game-ai/hysteresis');
+assert.equal(search('networking/interpolation')[0].confidence,'high');
+assert.deepEqual(search('Can I substitute oat milk in a sponge cake recipe?'),[]);
+const offline=makeSearch(topics,{vectors:false});
+assert.equal(offline('selective color')[0].key,'art-direction/accent');
+assert.equal(offline('kerinng')[0].key,'typography/kerning');
+const fixture=[{key:'test/car',title:'Car',id:'car',group:'Transport',why:'Driving a car'},
+  {key:'test/tree',title:'Oak tree',id:'tree',group:'Forest',why:'Plant a tree'}];
+assert.deepEqual(makeSearch(fixture,{vectors:false})('automobile'),[]);
+assert.equal(makeSearch(fixture)('automobile')[0]?.key,'test/car','Semantic-only retrieval');
+for(const key of Object.keys(require('./search/vocabulary.cjs').descriptions))assert(keys.has(key),key);
 console.log(all.length,'guides,',keys.size,'cards,',examples,'code examples,',questions,'starter phrases and 12 search regressions passed');
 
 async function changes(){

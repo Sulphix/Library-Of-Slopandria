@@ -1,0 +1,62 @@
+art-direction/miniature|Make this aerial view look like a tiny model railway without changing any buildings.|tiny model railway
+art-direction/one-bit|No shades of grey please. I only have pure black and white pixels to work with.|black white two colors
+architecture/mansard|I want a Parisian roof with very steep lower slopes and a nearly flat top. What do I call that?|roof steep lower slopes
+architecture/dormers|Get some daylight into the attic with little windows sticking out of the pitched roof.|attic roof windows
+ui-ux/drag-hysteresis|When I click a file my mouse moves a couple pixels and starts dragging it by accident.|accidental drag threshold
+ui-ux/sticky-focus|I tab through checkout and the highlighted field ends up hidden behind the fixed footer.|keyboard focus hidden footer
+game-ai/hysteresis|My guard keeps flipping between chasing and giving up when I stand right at the edge of detection.|guard switching chase thresholds
+game-ai/memory|The enemy knows exactly where I am behind a wall. It should head to the last spot it saw me.|enemy last known position
+combat/buffer,game-development/jump-input-buffering|If I press attack a hair before my sword finishes swinging, the next swing never happens.|early attack input
+combat/freeze,game-development/jump-hit-stop|Give the punch a few frozen frames on contact so the impact feels heavier.|freeze frames impact
+character-design/negative-space,character-design/silhouette|The hero's sword arm disappears against his torso when I zoom out. Keep the same outfit.|arm silhouette gap
+character-design/weight|My courier is carrying a heavy pack but looks like she's about to tip over. How should she stand?|balance weight stance
+economy/pity|Someone opened 80 chests without one rare drop. Can we guarantee one by the 60th try?|guaranteed rare drop
+economy/sink,economy/repair|Veterans are sitting on millions of coins. I need a recurring way to take currency out without nerfing quests.|remove currency recurring
+typography/kerning|Only the A and V in my logo look too far apart. Don't tighten the whole word.|letter pair spacing
+?|The digits in my countdown timer keep changing width and making the colon jump sideways.|equal width digits
+interiors/aisle,interiors/reach|People have to squeeze between the couch and coffee table to cross the room. Keep both pieces.|sofa table walking clearance
+interiors/task|My kitchen is bright but my hands cast a shadow on the chopping board. Where should lights go?|work surface lighting
+narrative/foldback|I need both dialogue choices to end up at the same next scene without writing two entire campaigns.|branches rejoin scene
+narrative/callback|Let the shopkeeper bring up the favor I did three chapters ago without opening a new quest.|remember earlier choice dialogue
+terrain-and-maps/rain-shadows|I want a forest on the ocean side of the mountains and a desert on the other side. Can that happen naturally?|mountains dry leeward
+terrain-and-maps/connectivity-repair|Our procedural caves sometimes spawn the exit in a sealed pocket. Can we connect it without rerolling everything?|connect isolated cave regions
+game-development/jump-coyote-time|Players swear they pressed jump right as they ran off the ledge. Give them a little grace after leaving the ground.|jump after ledge
+game-development/edges-taa-temporal-anti-aliasing,game-development/edges-temporal-reprojection|The image is stable until I pan the camera. Then the sword leaves a ghost trail from previous frames.|ghosting previous frames
+fashion/bias|How do I cut silk diagonally so the dress hangs closer to the body without adding stretch fabric?|diagonal fabric drape
+fashion/french-seam|The inside of this sheer blouse has fraying raw edges. Can we enclose them inside the seam?|enclosed seam raw edges
+vehicles/ackermann|When the car turns tightly shouldn't the inside front wheel point further into the bend than the outside one?|inner outer steering angles
+vehicles/cda,vehicles/drag|Two cars have the same drag coefficient but the taller one needs more force at the same speed. Why?|drag frontal area
+networking/interpolation|Other players move in little jumps even though my frame rate is solid. Can we smooth the gaps between server updates?|smooth remote movement snapshots
+networking/lag-compensation,networking/rewind-cap|I was already behind cover on my screen when their shot killed me. How does the server decide if that hit counts?|server rewind shot cover
+music/deceptive|My progression is about to land on the home chord. Can it surprise me by going somewhere else instead?|unexpected chord resolution
+music/voice-leading|The piano chords work but the top notes leap all over the place. Keep the harmony and move each finger less.|smooth chord movement
+mechanics/extract,mechanics/compound-risk|Give players a reason to leave a dungeon with their loot now instead of risking it all for another room.|bank loot risk
+mechanics/dominance|Everyone buys the same upgrade because it's better in every situation. How do we make the other choices viable?|one option always better
+frontend/min-width,frontend/long-text|One long unbroken product code pushes the entire flex row off the phone screen. I still need to see the code.|flex overflow long word
+frontend/pinned-price,frontend/subgrid|Some product cards have two lines of copy and some have five. Align the prices at the bottom of each row.|align card prices bottom
+illustration/contour-hatching|I want the pen strokes to wrap around the cylinder so it feels round without any shading gradients.|curved hatching volume
+illustration/trapping|My two ink colors leave thin white slivers between them when the print shifts a little. Can I overlap them slightly?|print ink overlap gaps
+art-direction/accent|Make the red umbrella the only colorful thing in an otherwise grey city.|single color accent
+architecture/butterfly|Sketch a roof shaped like a V so rainwater drains to a channel down the middle.|inverted roof middle
+ui-ux/press-retention|My finger drifts a few pixels off the button while pressing and the tap gets canceled. Can we tolerate that?|finger drifts outside button
+game-ai/separation,game-ai/boids|All the zombies are piling on top of each other. Keep them chasing the player but give them personal space.|crowd avoid bunching
+combat/whiff,combat/recovery,combat/punish|Missing with the big hammer should leave a long enough opening for the opponent to land a counter.|missed attack vulnerable recovery
+?|The character looks too mirrored. Put the armor on one shoulder to break it up.|uneven shoulders silhouette
+economy/prestige|In my idle game I want to let people start over in return for a permanent boost to future runs.|restart permanent multiplier
+typography/measure,ui-ux/measure|My blog posts run all the way across a wide monitor. I lose my place going back to the next line.|reading line length
+interiors/conversation|Arrange four seats so we can talk without everyone facing the television.|chairs face each other
+narrative/barks,narrative/visits|An NPC keeps shouting the same greeting every time I pass. How can I keep it from getting annoying?|repeat npc greeting
+terrain-and-maps/poisson-disk-and-minimum-distance|Scatter tree trunks randomly but don't let any two grow closer than three meters.|minimum distance trees
+game-development/bounce-color-bleeding|Why does the white wall next to my bright red floor look pink even though the material is white?|indirect light red wall
+fashion/nap|My velvet jacket sleeve looks lighter than the rest even though I cut it from the same roll.|velvet fabric direction
+vehicles/regeneration|Can my electric car put energy back into the battery while slowing down?|braking battery charging
+networking/interest|Our server sends every enemy to every client even across the map. Only send nearby ones to save bandwidth.|replicate nearby actors
+music/swing|Can every other eighth note arrive a bit late for a jazz feel without changing the tempo?|uneven eighth notes
+mechanics/opportunity-cost|If I spend wood on a wall now I won't have enough for a bridge later. How should I explain that tradeoff?|cost forgone alternative
+frontend/focal-point,frontend/contain|The crop on narrow profile photos cuts off the person's forehead. Keep the image box size fixed.|crop keep face visible
+illustration/dry-brush|How can I get the broken scratchy streaks left when a brush runs out of paint?|brush broken streaks
+-|My PostgreSQL query got slower after I added a join. How do I read the execution plan?|postgresql join execution plan
+-|Can you convert a sourdough bread recipe from cups to grams for me?|sourdough recipe cups grams
+-|Set up automatic email forwarding in Outlook when I go on vacation.|outlook email forwarding
+-|What are the best train connections between Amsterdam and Paris tomorrow morning?|train Amsterdam Paris timetable
+-|Why does my washing machine smell after I run a cold rinse cycle?|washing machine cold rinse

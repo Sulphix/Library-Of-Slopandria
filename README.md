@@ -15,10 +15,15 @@ node guides/lookup.cjs search "cartoon shadows"
 node guides/lookup.cjs read art-direction/cel
 node guides/lookup.cjs compare frontend/auto-fit frontend/auto-fill
 node guides/lookup.cjs code frontend/auto-fit
+node guides/lookup.cjs evidence networking/reconciliation
 node guides/lookup.cjs detail networking/reconciliation
 ```
 
-`list` shows guides and `list <guide>` shows topic keys. `sources` and `settings` return just that part of a lesson. `detail` includes cues, defaults and research where available. `code` provides selected examples, including studio excerpts that may require local helpers. `skill` writes a standalone skill with demo defaults to standard output. `index` streams one JSON record per topic for other tools. Redirect output to a file if you want a snapshot. All keys use `guide/topic` because different subjects can share a topic name.
+Search blends words and phrases with local vector similarity. Results show a stable key, title and confidence. **High** indicates a direct or strongly supported match. **Possible** invites comparison. **Weak** suggests rephrasing before loading a lesson. These are ranking hints, not probabilities. Search retries uncertain queries with spelling corrections or partial matches and can return no result. A new search picks up new topics from disk.
+
+`evidence` returns the research note alone when available. For lessons without a separate note it identifies that gap and returns the source links. `list` shows guides and `list <guide>` shows topic keys. `sources` and `settings` return just that part of a lesson. `detail` includes cues, defaults and research where available. `code` provides selected examples, including studio excerpts that may require local helpers. `skill` writes a standalone skill with demo defaults to standard output. `index` streams one JSON record per topic for other tools. Redirect output to a file if you want a snapshot. All keys use `guide/topic` because different subjects can share a topic name.
+
+The [search implementation](guides/search/README.md) includes an offline embedding table, normalization rules and optional reader vocabulary. Run `node tests/search/benchmark.cjs` to see results for full requests and short queries. Add `--no-vectors` to compare with the current keyword fallback.
 
 ### Use this skill
 

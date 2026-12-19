@@ -1,0 +1,24 @@
+art-direction/blue-hour|Can you make this landscape feel like the moment just after sunset with a cool deep blue sky?|blue twilight scene
+architecture/portico|I'd like a sheltered entrance held up by a row of classical columns. What is that called?|front porch columns
+ui-ux/skip-links|Every time I open a page I have to tab through the whole navigation before I can read the content. Can I jump past it?|bypass repeated navigation
+game-ai/formation|I want squadmates to keep their assigned spots in a wedge when the leader turns.|squad wedge positions
+combat/chip|Let the attack do a tiny bit of damage even if my opponent is holding block.|damage through block
+character-design/brows|Can I give this character a more angry expression just by tilting the eyebrows?|eyebrow angle expression
+economy/spoilage|Food piles up forever in the warehouse. Can a proportion of it go bad each day?|food decay storage
+typography/x-height|Why do two fonts at the exact same point size have lowercase letters that look much bigger in one font?|lowercase height font
+interiors/curtains|The afternoon glare is too strong. Let me pull fabric panels across the window to reduce it.|window fabric light
+narrative/epilogue|Show how each town ended up after the final battle based on what the player did earlier.|end story consequences
+terrain-and-maps/meanders-and-floodplains|My river on a flat plain looks like a straight ditch. I want broad winding bends.|winding river bends
+game-development/jump-squash-stretch|How do I make the bouncing ball look rubbery by flattening it when it hits the floor?|ball flatten bounce
+fashion/raglan|What do you call sleeves with seams that run diagonally from the neck down to the underarm?|sleeve neckline diagonal
+vehicles/solid-axle|What kind of suspension ties both wheels to a rigid beam so one side affects the other?|wheels rigid beam
+networking/delta|Every update sends the whole world. Can we send only the values that changed since the last confirmed state?|send changed values
+music/pentatonic|Can I improvise a melody using just five notes per octave?|five note scale
+mechanics/asymmetric-roles|I want one person navigating and another steering so that each depends on the other to succeed.|different cooperative roles
+frontend/empty-state,ui-ux/no-results,ui-ux/clear-filters|When search returns nothing, show how to clear filters and get results back instead of leaving a blank panel.|no results filters
+illustration/woodcut|I want an old fashioned print with chunky black shapes like it was carved into a block of wood.|carved wood print
+-|Help me book a dog grooming appointment in Seattle for this Saturday.|Seattle dog grooming
+-|Why does my printer say it needs more paper when the tray is full?|printer tray fault
+-|Can I replace yeast with baking powder in bread?|baking powder substitute
+-|Where can I get my passport renewed near me?|passport renewal office
+-|How do I sync my calendar between Google and Outlook?|sync calendar Outlook
