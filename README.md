@@ -1,12 +1,30 @@
 # Library Of Slopandria
 
-**[Open the searchable library](index.html)** · Jump to any of the 19 guides or search 1,371 topics and examples.
+**[Open the searchable library](index.html)** · Search all guides and jump straight to a topic.
 
 Select the stacked pages icon or **Library Of Slopandria** to return home. On smaller screens, tap the current guide name to switch guides and **Browse topics** to stay within the guide. The magnifying glass, **/** or **Ctrl+K** (**⌘K** on Mac) opens library search. Use the arrow keys and Enter to open a result, or Escape to close. Use your browser’s Back button to return. Open a guide in a new tab to keep a live comparison or skill draft in the original tab.
+
+### Ask Codex with $slopandria
+
+Use the [master skill](.agents/skills/slopandria/SKILL.md) with a rough description, for example “$slopandria My menu closes when I move diagonally toward a submenu. How can I fix it without slowing down intentional switches?” It searches this checkout on every request. It can compare techniques and fetch a single short Markdown card with the cause, limit, proposed change and check.
+
+The repository skill works from this project. For other projects, link the entire `.agents/skills/slopandria` directory into your personal Codex skills folder. Keep the link pointed at this checkout. Only link a trusted copy because the lookup runs local lesson scripts. No server, API key or package install is needed. With Node.js 20 or newer you can also use it directly.
+
+```sh
+node guides/lookup.cjs search "cartoon shadows"
+node guides/lookup.cjs read art-direction/cel
+node guides/lookup.cjs compare frontend/auto-fit frontend/auto-fill
+node guides/lookup.cjs code frontend/auto-fit
+node guides/lookup.cjs detail networking/reconciliation
+```
+
+`list` shows guides and `list <guide>` shows topic keys. `sources` and `settings` return just that part of a lesson. `detail` includes cues, defaults and research where available. `code` provides selected examples, including studio excerpts that may require local helpers. `skill` writes a standalone skill with demo defaults to standard output. `index` streams one JSON record per topic for other tools. Redirect output to a file if you want a snapshot. All keys use `guide/topic` because different subjects can share a topic name.
 
 ### Use this skill
 
 Tune a topic and edit **Skill instructions** to describe your project. Leave the settings option checked to include the current parameters. Select **Use this skill** to preview a reusable Codex skill with the technique, application instructions, verification steps, limits and sources. In desktop Chrome or Edge, select **Install in project**, choose the project root and allow the folder write. The guide creates the skill directory, writes the preview to `.agents/skills/<skill-name>/SKILL.md` and reads it back to verify the result. It asks before replacing a changed skill and skips an identical one. It runs locally. The guide does not retain access to your project.
+
+Choose **Compact skill** for a shorter installable version. On large control panels this keeps the main settings, active edits and differences from a pinned comparison. Use **Full skill** for exact active settings, control hints and sources. **Quick reference** copies or saves a Markdown card with your edited instructions, without settings or installation. Browser changes stay private until you share or install an export.
 
 For browsers without folder access, use **Copy SKILL.md** or **Download SKILL.md** and save the file at the path shown in the preview, such as `.agents/skills/art-direction-cel/SKILL.md` for [Cel shading](guides/art-direction/index.html#cel). In Codex, type `$art-direction-cel` and describe the target. For example, “Apply this to the harbor at dusk and keep the boat silhouettes legible.” The export is a snapshot. Install again to apply later changes. If a new skill does not appear in Codex, restart Codex. See [OpenAI’s guide to skills](https://developers.openai.com/codex/skills/).
 
@@ -162,7 +180,14 @@ For the optional browser suite, run `python guides/workbench/check-browser.py --
 
 ## Bring a new subject
 
-When adding or renaming topics, run `node guides/build-library.cjs` to refresh offline search. Check it with `node guides/build-library.cjs --check` and test saving and reopening parameters with `node guides/check-state.cjs`. For a new guide, add its catalogue to that script and a link on the [library home page](index.html). Reuse the shared header, stylesheet, autosave and library scripts from an existing guide.
+The master skill reads [the current guide definitions](guides/catalog.cjs) directly. Add an item to an existing lesson script, or include a new data script in the guide’s HTML. Use stable lowercase directory and topic IDs with digits, hyphens or underscores. No registration or Markdown mirror is needed.
+
+- For an interactive guide, follow an existing workbench page in `guides/<subject>/index.html`. Reuse its shared navigation, autosave, skill and workbench scripts. Register `window.guide.items`, fields and source links in local data scripts before the renderer. Keep browser-only setup in `guide.js` or `renderer.js`. Use `data-label` on the guide header for an optional short name.
+- For a Markdown-only subject, add `guides/<subject>/<topic>.md` following the [outline](guide-template.md). Include a title, Why, Limit, Apply, Check and linked sources. Optional sections include Group, Keywords, Watch and Code. Put a language-tagged fence inside Code. HTML takes precedence in an interactive guide folder.
+
+The offline browser cannot scan local folders. Run `node guides/build-library.cjs --watch` while editing to regenerate its search index on save, then reload open tabs. A one-time `node guides/build-library.cjs` also works. New guides receive a basic home tile automatically. Add an illustrated tile to [the home page](index.html) and describe the guide here.
+
+Check with `node guides/build-library.cjs --check`, `node guides/check-lookup.cjs`, `node guides/check-skills.cjs` and `node guides/check-state.cjs`. With Playwright and Edge, `python guides/check-formats.py --channel msedge` exercises the export dialog offline at phone width.
 
 Send a link, screenshot, question or description. For example, “Why does this room feel like a miniature? Show me which cues cause that and how to ask for a life-size look.”
 

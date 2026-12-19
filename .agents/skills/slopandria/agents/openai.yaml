@@ -1,0 +1,4 @@
+interface:
+  display_name: "Library Of Slopandria"
+  short_description: "Find a technique and turn it into a testable request"
+  default_prompt: "Use $slopandria to identify a technique from my description and explain how to apply and verify it."

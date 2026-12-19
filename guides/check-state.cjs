@@ -18,10 +18,11 @@ function open(name,store,hash='',search=''){
 }
 const store=new Map()
 let count=0,controls=0
-for(const name of ['art-direction','architecture','ui-ux','game-ai','combat','character-design','economy','typography','interiors','narrative',...require('./studios.cjs').map(row=>row[0])]){
+const guides=require('./catalog.cjs').catalog().filter(g=>g.html)
+for(const {id:name,topics} of guides){
+  if(name==='game-development'||name==='terrain-and-maps')continue
   const art=name==='art-direction'
-  const items=art?run(['catalog','looks','paint','print'].map(file=>name+'/'+file),'styles'):
-    run(require('./studio-files.cjs')(name) || ['game-development/vendor/three.min',name+'/topic',...(name==='ui-ux'?['research',...require('./ui-ux/scripts.cjs')].map(file=>name+'/'+file):[])],'window.guide.items')
+  const items=topics.map(t=>t.topic)
   const last=items.at(-1),first=items[0],stars=new Set([last.id]),drafts=new Map([[first.id,'Edited text']])
   const {api}=open(name,store)
   const expected=items.map(item=>item.fields.map((field,i)=>{
@@ -48,12 +49,7 @@ for(const name of ['art-direction','architecture','ui-ux','game-ai','combat','ch
   count+=items.length
 }
 for(const name of ['terrain-and-maps','game-development']){
-  const game=name==='game-development'
-  const files=game?['lessons','catalog','library','light','surfaces','motion','play','labs','lab-light','lab-studio','lab-environment','lab-camera','lab-motion','lab-sound','lab-budget']:
-    ['topics','relief-controls','layout-controls','dungeon-controls']
-  const rows=run(files.map(file=>name+'/'+file),game?
-    'assemble().map(p=>[p.id,labFor(p)?.fields||[]])':
-    'const reg={...reliefControls,...layoutControls,...dungeonControls};topics.map(t=>[t.id,reg[t.id]||reg[t.pair]])')
+  const rows=guides.find(g=>g.id===name).topics.map(t=>[t.id,t.controls])
   const records={}
   for(const [id,fields] of rows){
     const values={}
@@ -72,6 +68,6 @@ for(const name of ['terrain-and-maps','game-development']){
   }
   count+=rows.length
 }
-const library=run(['library-data'],'window.referenceGuides')
+const library=run(['library-data'],'window.referenceGuides').filter(g=>!g.files)
 assert.equal(count,library.reduce((n,g)=>n+g.items.length,0))
 console.log(count,'topics and',controls,'parameter values round-tripped across',library.length,'guides')

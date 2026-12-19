@@ -3,6 +3,7 @@ const title="Web design & frontend aesthetics",description="Resize a working sto
 const grid=['MDN · CSS grid layout','https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Grids'];
 const tokens=['USWDS · Design tokens','https://designsystem.digital.gov/design-tokens/'];
 const disclosure=['WAI · Disclosure pattern','https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/'];
+const tracks=(b,e)=>e===2?'repeat(2,minmax(0,1fr))':'repeat('+(e?'auto-fill':'auto-fit')+',minmax(min(100%,'+b+'px),1fr))';
 const width='Page width/280 900 10/ px/Simulated CSS width. Wide pages scale down to fit the preview.';
 window.atlas({title,description,html:true,scope:'A local storefront made with live HTML and CSS. Width is measured inside the sample page. Scaled previews help compare layouts. Check real text size, keyboard access and zoom in your target browser.',chapters:[
 ['Responsive composition',[width,'Stack below/340 720 10/ px','Headline minimum/18 34/ px','Fluid slope/2 8 0.5/ cqi'],
@@ -64,7 +65,7 @@ paint(root,s,[a,b,d,e,f],t,st){
  `<button ${disabled} ${j===3&&a===1?'aria-controls="'+uid+'-note" aria-expanded':'aria-pressed'}="${on}">${j===3&&a===1?'Care notes':'Save'}</button>
  <div id="${uid}-note" ${j===3&&a===1&&on?'':'hidden'}>Wash by hand and dry on a soft cloth.</div>`;
  const query=j===0?b:460;
- const cards=j===1?`<div class="fs-grid" style="gap:${d}px;grid-template-columns:${e===2?'repeat(2,minmax(0,1fr))':'repeat('+(e?'auto-fill':'auto-fit')+',minmax(min(100%,'+b+'px),1fr))'}">${Array.from({length:f},(_,i)=>`<div>${pic(i)}<strong>${['Dune','Grove','Mist'][i%3]} No. ${i+1}</strong></div>`).join('')}</div>`:
+ const cards=j===1?`<div class="fs-grid" style="gap:${d}px;grid-template-columns:${tracks(b,e)}">${Array.from({length:f},(_,i)=>`<div>${pic(i)}<strong>${['Dune','Grove','Mist'][i%3]} No. ${i+1}</strong></div>`).join('')}</div>`:
  `<div class="fs-hero">${pic()}<div class="fs-copy"><small>Stoneware · $42</small><h3>Quiet forms</h3><p>A hand-thrown vessel with a satin glaze.</p>${buttons}</div></div>`;
  root.innerHTML=`<style>
  #${uid}{width:${w}px;container-type:inline-size;margin:auto;color:${dark?'white':'#232921'};background:${dark?'#21272d':'#fffaf0'};font:16px/1.4 'Segoe UI',sans-serif;--unit:${unit}px;--radius:${r}px;--accent:${['#15574e','#92371e','#424491'][j===2?a:0]}}
@@ -109,4 +110,8 @@ paint(root,s,[a,b,d,e,f],t,st){
  st.measure=read;read();
 }
 });
+for(const item of window.guide.items.filter(t=>t.group==='Grid and flow')){
+ const [,b,d,e]=item.fields.map(f=>f[3]);
+ item.code='```css\n.cards {\n  display: grid;\n  gap: '+d+'px;\n  grid-template-columns: '+tracks(b,e)+';\n}\n```';
+}
 })();

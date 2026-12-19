@@ -2,6 +2,9 @@
 .prompt .skill-hint{margin:8px 0 12px;color:var(--vr-muted);font:14px/1.45 "Segoe UI",sans-serif}
 .prompt .actions{flex-wrap:wrap}
 dialog.vr-dialog.vr-skill{width:min(720px,94vw);margin:auto;max-height:92dvh;padding:clamp(14px,3vw,24px);gap:14px;overflow:auto;box-sizing:border-box}
+.vr-skill .skill-format{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font:600 15px "Segoe UI",sans-serif}
+.vr-skill .skill-format select{appearance:auto;width:auto;max-width:100%;padding:7px;border-radius:6px;border:1px solid var(--vr-border);background:white;color:var(--vr-ink);font:inherit}
+.vr-skill [hidden]{display:none!important}
 .vr-skill .skill-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
 .vr-skill h2,.vr-skill p{margin:0;color:var(--vr-ink)}
 .vr-skill h2{font:normal 25px/1.1 Georgia,serif}

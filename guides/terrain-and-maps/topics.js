@@ -1,3 +1,4 @@
+const firstSeed=17
 const chapters=[],topics=[]
 function slug(t){return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/-$/,'')}
 function chapterData(data){

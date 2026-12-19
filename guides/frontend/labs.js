@@ -590,6 +590,7 @@
     motionPair()
   ]);
   g.keywords([
+    ["container","site layout inside a narrow column component width"],
     ["container fluid stack","responsive layouts mobile CSS media queries container queries breakpoints adaptive design"],
     ["auto-fit auto-fill fixed-grid gutters subgrid","grids responsive CSS layout web design columns grid-template-columns"],
     ["tokens spacing shape theme-tokens","design systems semantic tokens components visual direction frontend aesthetics"],

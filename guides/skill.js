@@ -16,10 +16,24 @@
     'terrain-and-maps':'Compare the same extent and seed, then try another seed. Check whether the intended feature survives and whether routes and boundaries still work.',
     'game-development':'Reproduce the same scene or input sequence. Compare the result under the same conditions and measure any relevant runtime cost.'
   };
+  // Both the browser and the offline lookup use this definition of a lesson.
+  function reference(guide, topic, instructions=topic.prompt) {
+    return {
+      title:topic.title||topic.term, why:topic.why, limit:topic.limit||topic.watch,
+      apply:instructions.trim()||topic.prompt, check:topic.verify||checks[guide]||topic.watch,
+      watch:topic.cue||(topic.limit&&topic.watch)||'',
+      sources:(topic.refs||[]).map(([label,url])=>'- ['+label+'](<'+url+'>)').join('\n')
+    };
+  }
+  function card(item,link) {
+    return ['# '+item.title, '## Why\n'+item.why, '## Limit\n'+item.limit,
+      '## Apply\n'+item.apply, '## Check\n'+item.check, link].filter(Boolean).join('\n\n')+'\n';
+  }
   function build(guide, topic, instructions, settings) {
+    const ref=reference(guide,topic,instructions);
     const slug = (guide+'-'+topic.id).toLowerCase().replace(/[^a-z0-9]+/g,'-');
     const name = slug.slice(0,63).replace(/-$/,'');
-    const title = topic.title || topic.term;
+    const title = ref.title;
     const group = topic.group || topic.area || topic.chapter.title;
     const domain=guide.replaceAll('-',' ').replace('ui ux','UI/UX').replace('game ai','game AI');
     const description = ('Use for '+domain+' tasks that call for applying, tuning or reviewing '+title+
@@ -29,16 +43,15 @@
       '# '+title, '', '## Decide when to use it', '', topic.why, '',
       '## Apply it', '',
       'Identify the equivalent of the example in the user’s project and capture a baseline. Adapt the instructions to the actual subject, tools and constraints.',
-      '', instructions.trim() || topic.prompt
+      '', ref.apply
     ];
     if (settings) lines.push('', '## Reference settings', '',
       'Translate these guide values to the project’s units and available controls. Use the intended effect to judge the match.', '', settings);
-    lines.push('', '## Verify the result', '', topic.verify || checks[guide]);
-    const cue=topic.cue || (topic.limit && topic.watch);
+    lines.push('', '## Verify the result', '', ref.check);
+    const cue=ref.watch;
     if (cue) lines.push('', '### Comparison cue from the example', '', cue);
-    lines.push('', '## Limits and tradeoffs', '', topic.limit || topic.watch);
-    if (topic.refs?.length) lines.push('', '## Further reading', '',
-      ...topic.refs.map(([label,url])=>'- ['+label+'](<'+url+'>)'));
+    lines.push('', '## Limits and tradeoffs', '', ref.limit);
+    if (ref.sources) lines.push('', '## Further reading', '',ref.sources);
     return {name, text:lines.join('\n')+'\n'};
   }
   // Only install the reviewed Markdown snapshot. The user picks a project root
@@ -79,6 +92,14 @@
     dialog.setAttribute('aria-labelledby','skill-heading');
     dialog.innerHTML=`
       <div class="skill-row"><h2 id="skill-heading">Use this skill</h2><button autofocus>Close</button></div>
+      <label class="skill-format">Format
+        <select id="skill-format">
+          <option value="full">Full skill (SKILL.md)</option>
+          <option value="compact">Compact skill (SKILL.md)</option>
+          <option value="quick">Quick reference (.md)</option>
+        </select>
+      </label>
+      <p id="skill-note" hidden></p>
       <p id="skill-help">Choose your project’s root folder when prompted. The guide will create <code id="skill-path"></code>. In Codex, type <code id="skill-command"></code> and describe what to change.</p>
       <textarea aria-label="SKILL.md preview" readonly spellcheck="false"></textarea>
       <div class="skill-row"><button id="skill-install">Install in project</button><button id="skill-copy">Copy SKILL.md</button><button id="skill-save">Download SKILL.md</button></div>
@@ -86,7 +107,8 @@
     document.body.append(dialog);
     const preview=dialog.querySelector('textarea'), status=dialog.querySelector('[role=status]');
     const installButton=get('skill-install');
-    let selected;
+    const format=get('skill-format');
+    let selected,versions;
     if (typeof window.showDirectoryPicker!=='function') {
       installButton.hidden=true;
       get('skill-help').firstChild.textContent='Open this guide in desktop Chrome or Edge for direct installation. Alternatively, save the file at ';
@@ -94,20 +116,45 @@
     dialog.querySelector('button').onclick=()=>dialog.close();
     dialog.addEventListener('keydown',e=>e.stopPropagation());
     window.addEventListener('hashchange',()=>dialog.close());
+    function update(){
+      const quick=format.value==='quick';
+      selected=versions[format.value];
+      const label=quick?'reference':'SKILL.md';
+      get('skill-copy').textContent='Copy '+label;
+      get('skill-save').textContent='Download '+label;
+      get('skill-help').hidden=quick;
+      get('skill-note').hidden=format.value==='full';
+      get('skill-note').textContent=quick?'A short Markdown card for chat. Includes your draft and omits controls and sources.':
+        'Short instructions for Codex. When settings are included, long control lists keep key values and edits. Use Full skill for every active value and source.';
+      installButton.hidden=quick||typeof window.showDirectoryPicker!=='function';
+      preview.setAttribute('aria-label',label+' preview');
+      preview.value=selected.text;
+      preview.scrollTop=0;
+      status.textContent='';
+    }
+    format.onchange=update;
     get('copy').onclick=()=>{
-      const {topic,settings}=read();
+      const {topic,settings,brief}=read();
       const include=get('attach') || get('include');
       const withSettings=include.checked && !get('include').hidden;
-      const skill=build(get('vr-bar').dataset.guide,topic,get('request').value,withSettings ? settings : '');
-      selected=skill;
+      const guide=get('vr-bar').dataset.guide, draft=get('request').value;
+      const skill=build(guide,topic,draft,withSettings ? settings : '');
+      const ref=reference(guide,topic,draft);
+      const path='guides/'+guide+'/index.html#'+topic.id;
+      const quick=card(ref,path);
+      const values=withSettings&&(brief||settings);
+      const compact=skill.text.slice(0,skill.text.indexOf('\n# '))+'\n'+card(ref)+
+        (values?'\n## Reference settings\n'+values+'\n':'')+'\n'+path+'\n';
+      versions={full:skill,compact:{name:skill.name,text:compact},quick:{name:skill.name,text:quick}};
+      format.value='full';
+      update();
       get('skill-path').textContent='.agents/skills/'+skill.name+'/SKILL.md';
       get('skill-command').textContent='$'+skill.name;
-      preview.value=skill.text;
-      status.textContent='';
       dialog.showModal();
       preview.scrollTop=0;
     };
     installButton.onclick=async()=>{
+      if(format.value==='quick')return;
       const snapshot=selected;
       installButton.disabled=true;
       const report=msg=>{if(snapshot===selected)status.textContent=msg};
@@ -131,24 +178,26 @@
       } finally {installButton.disabled=false}
     };
     get('skill-copy').onclick=async()=>{
+      const copied=format.value==='quick'?'Reference copied':'Skill copied';
       try {
         await navigator.clipboard.writeText(preview.value);
-        status.textContent='Skill copied';
+        status.textContent=copied;
       } catch {
         preview.focus();
         preview.select();
-        status.textContent='Press Ctrl+C or ⌘C to copy the selected skill.';
-        try { if (document.execCommand('copy')) status.textContent='Skill copied'; } catch {}
+        status.textContent='Press Ctrl+C or ⌘C to copy the selected text.';
+        try { if (document.execCommand('copy')) status.textContent=copied; } catch {}
       }
     };
     get('skill-save').onclick=()=>{
       const link=document.createElement('a');
       link.href=URL.createObjectURL(new Blob([preview.value],{type:'text/markdown;charset=utf-8'}));
-      link.download='SKILL.md';
+      const quick=format.value==='quick';
+      link.download=quick?selected.name+'.md':'SKILL.md';
       link.click();
       setTimeout(()=>URL.revokeObjectURL(link.href),30000);
-      status.textContent='Keep the filename SKILL.md in the folder shown above.';
+      status.textContent=quick?'Markdown reference saved.':'Keep the filename SKILL.md in the folder shown above.';
     };
   }
-  window.guideSkill={bind,build};
+  window.guideSkill={bind,build,reference,card,checks};
 })();

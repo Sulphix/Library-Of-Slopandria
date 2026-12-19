@@ -15,6 +15,7 @@
   function link(label, guide, key, cls = '') {
     const a = make('a', cls, label);
     if (!guide) a.href = home;
+    else if (guide.files) a.href=(current?'../':'guides/')+guide.id+'/'+guide.files[key||guide.items[0][0]];
     else if (guide === current) a.href = key ? '#'+key : location.href;
     else a.href = (current ? '../' : 'guides/') + guide.id + '/index.html' + (key ? '#'+key : '');
     if (guide === current && !key) a.setAttribute('aria-current','page');
@@ -71,9 +72,20 @@
     footer.append(link('← Library home'));
     for (const guide of guides) if (guide !== current) footer.append(link(guide.label,guide));
   } else {
-    document.querySelectorAll('.vr-grid article').forEach((card,i) => {
-      card.querySelector('h2').before(make('span','vr-count',guides[i].items.length+' topics'));
-    });
+    const grid=document.querySelector('.vr-grid');
+    for(const guide of guides){
+      let card=grid.querySelector('article h2 a[href^="guides/'+guide.id+'/"]')?.closest('article');
+      // Keep newly discovered guides reachable before an illustrated tile is added.
+      if(!card){
+        card=make('article','');
+        const h=make('h2',''),links=make('div','');
+        h.append(link(guide.label,guide));
+        for(const [id,title] of guide.items.slice(0,2))links.append(link(title,guide,id));
+        card.append(h,make('p','',guide.title),links);
+        grid.append(card);
+      }
+      card.querySelector('h2').before(make('span','vr-count',guide.items.length+' topics'));
+    }
   }
 
   function normalize(s) {

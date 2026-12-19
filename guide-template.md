@@ -14,7 +14,11 @@
 
 ## Why it happens
 
-[Trace the cause to the visible or measurable result. Explain why it matters here and when the same choice might hurt. Link evidence where it supports the explanation.]
+[Trace the cause to the visible or measurable result. Explain why it matters here. Link evidence where it supports the explanation.]
+
+## Where it breaks down
+
+[Name a condition that changes the recommendation and the warning sign to look for.]
 
 ## How to ask for it
 
@@ -28,4 +32,6 @@
 
 [A quick prediction or test. Describe the expected result and one sign that the diagnosis was wrong.]
 
-[Link the starting reference and any further reading. Remove all placeholders and skip sections that add no value.]
+## Sources
+
+[Link the starting reference and further reading with descriptive Markdown links. Remove all placeholders. For Markdown-only guides keep the title, why, limit, request, test and sources. Add an optional Code section with a fenced example when useful.]

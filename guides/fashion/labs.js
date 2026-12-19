@@ -357,6 +357,7 @@
     ["uniform","costume-wear",[2],"New vs worn hem","Compare the hem edge while the cut, pockets and insignia stay fixed."]
   ]);
   g.keywords([
+    ["panniers","skirt gets wider at hips skirt width side hoops"],
     ["dart knife-pleat gathers","garment construction fabric cuts skirt dress textile fullness waist shaping"],
     ["straight bias crossgrain","fabric cuts cloth pattern cutting grainline warp weft drape"],
     ["panniers","historical clothing costume period dress fashion court hips side hoops"],

@@ -3,7 +3,7 @@
   const g=window.guide,models=g.models={};
   for(const s of g.items)s.variants=g.items.filter(r=>r.group===s.group).map(r=>r.id);
   g.items.find(s=>s.id==='input-delay').aliases='stall wait late turn blocking';
-  g.items.find(s=>s.id==='reconciliation').aliases='ACK acknowledgment correction rebase input replay';
+  g.items.find(s=>s.id==='reconciliation').aliases='ACK acknowledgment correction rebase input replay player rubber bands rubberbanding snaps back';
   g.items.find(s=>s.id==='snapshots').aliases='packet loss jitter packet drops';
   g.items.find(s=>s.id==='lag-compensation').aliases='server rewind hitscan hit validation';
   const delivery=['Gaffer on Games · Reliable ordered messages','https://gafferongames.com/post/reliable_ordered_messages/'];

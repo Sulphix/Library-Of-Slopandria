@@ -606,6 +606,7 @@
     ["halftone","moire",[0],"One vs two screens","Add only the second grid and examine the larger pattern inside the swatch."]
   ]);
   g.keywords([
+    ["smoothing","shaky outline wobbly lines jitter"],
     ["contour line-weight lost-edge","line weight thick thin contour drawing emphasis edge outline ink"],
     ["hatching cross-hatching contour-hatching","cross-hatching crosshatching shading pen and ink parallel strokes hatch"],
     ["stipple dot-size clusters","stippling pointillism dotwork tones ink texture"],

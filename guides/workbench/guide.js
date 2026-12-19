@@ -444,7 +444,35 @@ window.guideSkill.bind(()=>{
     settings.push('','Before · '+preview(before.item,before.values).title,'');
     settings.push(...active(before.item,before.values));
   }
-  return {topic:{...live,refs},settings:settings.join('\n')};
+  // Keep the main controls and every edited value. In a paired study the
+  // shared controls only need to appear once. Include activation changes too.
+  const paired=comparing&&before;
+  const same=paired&&current.chapter===before.item.chapter&&
+    current.fields.every((f,i)=>f[0]===before.item.fields[i]?.[0])&&current.fields.length===before.item.fields.length;
+  const summarize=(item,values,base)=>{
+    const inactive=g.inactive?.(item,values)||{};
+    const off=base?g.inactive?.(base.item,base.values)||{}:{};
+    const lines=[];
+    let omitted=0;
+    item.fields.forEach((f,i)=>{
+      const now=inactive[i]?'inactive':format(f,values[i]);
+      const old=base&&(off[i]?'inactive':format(base.item.fields[i],base.values[i]));
+      if(base&&old!==now)lines.push('- '+f[0]+' '+old+' → '+now);
+      else if(!inactive[i]){
+        if(lines.length<5||values[i]!==f[3]||(base&&base.values[i]!==base.item.fields[i][3]))
+          lines.push('- '+f[0]+' '+now);
+        else omitted++;
+      }
+    });
+    if(omitted)lines.push('Other active controls use the demo defaults.');
+    return lines.join('\n');
+  };
+  const brief=[];
+  if(same)brief.push(preview(before.item,before.values).title+' → '+live.title+'. Single values stay fixed.');
+  brief.push(summarize(current,current.values,same?before:null));
+  if(extra)brief.push(extra.trim());
+  if(paired&&!same)brief.push('Before · '+preview(before.item,before.values).title,summarize(before.item,before.values));
+  return {topic:{...live,refs},settings:settings.join('\n'),brief:brief.join('\n\n')};
 });
 
 function loop(ms){

@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id);
 const canvas=document.querySelector('canvas'),stars=new Set(),drafts=new Map();
 const initial=styles.find(s=>s.id==='original'),original={...initial,values:initial.values.slice()};
 let current,before=original,comparing=false,split=.5,starred=false,results=styles;
-let view=[0,0,1,0],time=0,last=0,dirty=true,render,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+let view=defaultView.slice(),time=0,last=0,dirty=true,render,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
 function el(tag,txt='',cls=''){
   const n=document.createElement(tag);n.textContent=txt;n.className=cls;return n;
@@ -55,7 +55,7 @@ function menu(){
   const expanded=[...document.querySelectorAll('details[open]')].map(e=>e.dataset.group);
   $('families').replaceChildren();results=[];
   for(const [name,list] of families){
-    const hits=list.filter(s=>(!starred||stars.has(s.id))&&query.every(q=>simplify([s.title,s.group,s.id,s.why,s.watch,s.prompt,...s.fields.flat()].join(' ')).includes(q)));
+    const hits=list.filter(s=>(!starred||stars.has(s.id))&&query.every(q=>simplify([s.title,s.group,s.id,s.aliases,s.why,s.watch,s.prompt,...s.fields.flat()].join(' ')).includes(q)));
     if(!hits.length)continue;
     const d=el('details'),head=el('summary',name);
     d.dataset.group=name;
@@ -129,7 +129,7 @@ function mark(){
   $('star').textContent=stars.has(current.id)?'★':'☆';$('star').setAttribute('aria-pressed',stars.has(current.id));
 }
 function textPrompt(){
-  return current.prompt+' Keep the camera, layout and animation unchanged.';
+  return artPrompt(current);
 }
 function browse(show){
   $('library').classList.toggle('open',show);
@@ -180,7 +180,7 @@ $('reset').onclick=()=>{current.values=current.fields.map(f=>f[1]);controls();di
 $('restore').onclick=()=>{before=original;comparison()};
 $('compare').onclick=()=>{comparing=!comparing;comparison()};
 $('pin').onclick=()=>{before={...current,values:current.values.slice()};comparing=true;divide(.5);comparison()};
-$('home').onclick=()=>{view=[0,0,1,0];controls();dirty=true};
+$('home').onclick=()=>{view=defaultView.slice();controls();dirty=true};
 $('full').onclick=()=>{$('full').textContent=document.body.classList.toggle('large')?'Exit large view':'Enlarge';window.scrollTo(0,0)};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){browse(false);if(document.body.classList.contains('large'))$('full').click()}});
 function divide(p){

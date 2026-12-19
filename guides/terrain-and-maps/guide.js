@@ -1,7 +1,6 @@
 const el=id=>document.getElementById(id)
 const drafts=new Map(),viewer=el('viewer')
 const byId=new Map(topics.map(t=>[t.id,t]))
-const firstSeed=17
 let active,seed=firstSeed,mode='compare'
 function link(item){
  const a=document.createElement('a')
