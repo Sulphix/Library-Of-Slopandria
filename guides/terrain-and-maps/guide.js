@@ -263,7 +263,7 @@ window.addEventListener('resize',resize)
 el('request').oninput=()=>{drafts.set(active.id,el('request').value);resize();el('status').textContent=''}
 el('restore').onclick=()=>{drafts.delete(active.id);el('request').value=active.prompt;resize();el('status').textContent='Instructions restored'}
 window.guideSkill.bind(()=>({
-  topic:{...active,cue:pairs[active.pair].cue,refs:active.links.map(key=>sources[key])},
+  topic:{...active,verify:active.verify||window.lessonNotes[active.id]?.verify,cue:pairs[active.pair].cue,refs:active.links.map(key=>sources[key])},
   settings:'- Seed '+seed+'\n- Target · '+settingsSummary(values)+(pinned?'\n- Before · '+settingsSummary(pinned):'')
 }))
 function show(){
@@ -282,6 +282,7 @@ function show(){
  el('area').textContent=number(c.number)+' / '+c.title
  el('counter').textContent=(c.items.indexOf(active)+1)+' / '+c.items.length
  el('why').textContent=active.why;el('watch').textContent=active.watch
+ window.showLessonNote(active.id);
  el('sources').replaceChildren(...active.links.map(key=>{
    const a=document.createElement('a')
    a.href=sources[key][1];a.target='_blank';a.rel='noopener';a.textContent=sources[key][0]+' ↗'
@@ -301,6 +302,20 @@ function show(){
  if(panel.offsetHeight&&(y<163||y>panel.clientHeight-70))panel.scrollTop+=y-197
 }
 const tours=[
+ ["Read a volcano","shield-volcano-profile","stratovolcano-profile","cinder-cone-rim","lava-dome","maar-crater","caldera-collapse"],
+ ["Read wind from sand","barchan-dunes","parabolic-dunes","transverse-dune-ridges","linear-dune-ridges","star-dunes"],
+ ["Follow old ice","glacial-cirque","tarn-lake","hanging-valley","lateral-moraines","terminal-moraine","esker-ridge","drumlin-field","kettle-ponds"],
+ ["Trace the sediment","alluvial-fan","bajada","braided-river-channels","point-bars","natural-levees","delta-distributaries","coastal-spit","barrier-island-and-lagoon","tidal-inlet"],
+ ["Survey to heightfield","inverse-distance-gridding","ordinary-kriging","kriging-prediction-uncertainty","interpolation-residual-map"],
+ ["Separate trees from ground","ground-return-density","first-return-surface-model","classified-bare-earth-gridding","canopy-height-model"],
+ ["Shape a mountain range","anisotropic-terrain-noise","ridged-multifractal-feedback","progressive-domain-warping","slope-guided-erosion-patterns"],
+ ["Control cell edges","second-nearest-cellular-distance","f2-minus-f1-fracture-mask","exact-voronoi-edge-distance","power-diagram-territories"],
+ ['Read the slopes','horn-slope-estimate','compass-aspect-raster','profile-curvature','gaussian-curvature','vector-ruggedness-measure'],
+ ['Extract detail','gaussian-height-filtering','bilateral-height-smoothing','morphological-opening','black-top-hat-transform'],
+ ['Follow a river','d-infinity-flow-splitting','pour-point-snapping','shreve-stream-magnitude','height-above-nearest-drainage','stream-power-index'],
+ ['Place a lake','depression-depth-raster','seeded-lake-filling','connected-coastal-inundation'],
+ ['Watchtower','topographic-position-index','terrain-ruggedness-index','terrain-viewshed','directional-horizon','sky-view-factor'],
+ ['Maze shapes','binary-tree-maze','sidewinder-maze','recursive-division-maze','braided-mazes'],
  ['Island world','island-falloff','mountain-belts','depression-filling','flow-accumulation','temperature-and-moisture-biomes','settlement-suitability','least-cost-paths'],
  ['Dungeon','mission-graphs-and-spatial-grammars','binary-space-partitioning','loops-and-shortcuts','locks-keys-and-progression','agent-clearance-and-navigation-meshes','generate-and-test'],
  ['Real landscape','heightmaps-and-dems','coordinate-systems-and-scale','slope-and-material-masks','hillshade-and-shaded-relief','contours-and-elevation-tints','label-placement']
@@ -311,8 +326,8 @@ for(const [title,...ids] of tours){
  ids.forEach((id,i)=>{if(i)row.append(' → ');row.append(link(byId.get(id)))})
  el('paths').append(row)
 }
-el('next').onclick=()=>location.hash=topics[(active.index+1)%topics.length].id
-el('prev').onclick=()=>location.hash=topics[(active.index+topics.length-1)%topics.length].id
+el('next').onclick=()=>location.replace('#'+topics[(active.index+1)%topics.length].id)
+el('prev').onclick=()=>location.replace('#'+topics[(active.index+topics.length-1)%topics.length].id)
 window.onhashchange=show
 show()
 el('include').onchange()

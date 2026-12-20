@@ -20,3 +20,35 @@
 .duelTip{font-size:13px;color:var(--grey)}
 #frame:has(.duel) #wipe span{top:26%;bottom:auto}
 @media(max-width:760px){.duelTip{font-size:12px}.fightpad button{padding:6px 7px}}
+
+/* The two tracks follow the same 240 simulation ticks as the scrub control. */
+.time-strip{display:flex;align-items:center;gap:12px;padding:8px 0 0;font-size:14px;font-weight:600}
+.time-strip input{min-width:40px;flex:1;accent-color:var(--teal)}
+.time-strip output{font-variant-numeric:tabular-nums;min-width:85px;text-align:right;color:var(--teal)}
+.duel-rails{display:grid;position:relative;gap:3px;margin:0 2.2%}
+.duel-rails div{height:max(6px,.92cqw);border-radius:1px}
+.duel-rails i{position:absolute;inset:-2px auto -2px 0;width:2px;background:#fff;box-shadow:0 0 3px #000}
+.duel.guided .duelist b{white-space:normal;line-height:1.28;overflow-wrap:anywhere}
+.duel.guided .events{white-space:normal;line-height:1.28;overflow:visible}
+.duel.guided .reading{top:43.3cqw;font-size:clamp(10px,1.9cqw,16px);max-width:98%;line-height:1.25}
+.duel.guided .timing,.duel.guided .events{font-size:clamp(12px,1.98cqw,15px);line-height:1.42}
+.duel.guided .timing{padding-top:1.5%}
+.coach,.coach-marks,.coach-log div{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-width:0}
+.coach{flex:1 1 420px}
+.coach-marks{display:contents}
+.coach-log summary{font-size:13px;font-weight:600;color:var(--teal);cursor:pointer;padding:6px;gap:6px}
+.coach-log[open]{flex-basis:100%}
+.coach-log div{align-items:stretch}
+.coach-log button{font-weight:500;max-width:100%;text-align:left}
+.coach .tap-input{background:var(--teal);color:white;border-color:var(--teal)}
+.coach button,.boxes-toggle{font-size:13px;padding:6px 8px;min-height:32px;font-variant-numeric:tabular-nums}
+.coach-result{font-size:14px;color:var(--teal);font-weight:600}
+.coach-result:empty{display:none}
+.duelTip{flex-basis:100%}
+.fightpad{flex:1 1 395px}
+.time-strip[hidden],.sequence[hidden],.duel-rails[hidden],.coach[hidden],.fightpad[hidden],.tap-input[hidden]{display:none}
+@container(max-width:420px){
+  .duel.guided .duelist{width:48%}
+  .duel.guided .reading{white-space:normal;text-align:center;min-width:78%}
+}
+@media(max-width:760px){.time-strip{font-size:12px;gap:7px}.coach button,.boxes-toggle{padding:5px 7px;font-size:12px}}

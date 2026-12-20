@@ -15,7 +15,7 @@ async function main(){
   const vectors=!argv.includes('--no-vectors');
   const simple=makeSearch(topics,{vectors});
   const engine=createHybrid(topics,{warn:message=>{throw Error(message)}});
-  const groups=['original','fresh','sealed','exploration','confirmation','blind','final'];
+  const groups=['original','fresh','sealed','exploration','confirmation','blind','final','expansion'];
   const searches={
     full:(q,k)=>simple(q),
     short:(q,k)=>simple(k)

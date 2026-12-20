@@ -1,0 +1,10 @@
+#extra .pz-actions,#extra .pz-extra{display:flex;gap:.45rem;flex-wrap:wrap;width:100%}
+#extra .pz-actions button{background:#e2eee6;color:#173c42;font-weight:650;min-width:42px}
+#extra .pz-actions button:disabled{opacity:.55}
+#extra .pz-actions button:hover:enabled{background:#c9e7d8}
+#extra button:focus-visible,#extra summary:focus-visible{outline:3px solid #006557;outline-offset:2px}
+#extra .pz-status,#extra .pz-hint,#extra .pz-notes{font-size:.92rem;line-height:1.55;color:#183743;overflow-wrap:anywhere;width:100%;margin:0;text-align:left}
+#extra .pz-hint{background:#fff0ce;padding:.6rem;border-radius:.45rem}
+#extra .pz-notes summary{cursor:pointer;color:#196052;font-weight:600}
+#extra .pz-notes p{margin:.5rem 0}
+#extra .pz-actions button,#extra .pz-extra button{min-height:40px;line-height:1.3;white-space:normal}

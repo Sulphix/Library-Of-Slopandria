@@ -129,3 +129,28 @@ const reliefControls=(()=>{
    watershed:[['watershedTint','Region tint (%)',0,100,5,100,'Emphasize cells that share an outlet.'],density]
  }
 })()
+
+{
+ const radius=(d,hi=14)=>['radius','Window radius (cells)',1,hi,1,d,'Use all samples in a square extending this many cells from the center.']
+ const blend=['filtered','Filter strength (%)',0,100,5,100,'Blend the original heights toward the filtered result.']
+ const scale=['contrastScale','Map contrast (%)',10,200,5,100,'Amplify the displayed differences without changing the source heights.']
+ const vision=['lookRange','Search radius (cells)',4,80,4,36,'Stop each ray here or where it leaves the map. A height of 1 in the DEM spans 70 cell widths.']
+ Object.assign(reliefControls,{
+   tpi:[radius(6,24),scale],
+   tri:[['stride','Neighbor stride (cells)',1,9,1,1,'One samples immediate neighbors. Larger strides separate the eight samples from the center.'],scale],
+   localRange:[radius(5),scale],
+   localMean:[radius(2,5),blend],
+   localMedian:[radius(2,5),blend],
+   localMin:[radius(2,8),blend],
+   viewpoint:[
+     ['eyeX','Tower east (%)',5,95,1,50,'Move the ring along the horizontal extent of the map.'],
+     ['eyeY','Tower south (%)',5,95,1,48,'Move the ring down the terrain. North is up.'],
+     ['eyeHeight','Eye height (cells)',0,60,1,15,'A height of 1 in the DEM spans 70 cell widths. Raise the eye without changing the surface.']
+   ],
+   horizonAngle:[
+     ['azimuth','Light bearing (°)',0,345,15,45,'Clockwise from north. This is the direction from the land to the light.'],
+     ['altitude','Light altitude (°)',1,89,1,30,'Count only obstructions above this angle.'],vision
+   ],
+   skyOpenness:[vision,['rays','Directions',4,24,4,12,'Sample more evenly spaced bearings to reduce directional bias.']]
+ })
+}

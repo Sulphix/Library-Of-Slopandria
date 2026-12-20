@@ -1,5 +1,5 @@
 (() => {
-const title="Fashion & costume design",description="Compare pattern cuts, sleeve seams and historical garments. Inspect how four types of armor are joined.";
+const title="Fashion & costume design",description="Compare flat patterns, shirt construction, sleeve shapes and historical dress. Trace fabric folds and armor joins.";
 window.atlas({title,description,scope:'Costume sketches for visual direction. These diagrams exaggerate shaping and adapt selected museum references. The alternate dimensions are illustrative. They are neither graded sewing patterns nor protective equipment specifications.',chapters:[
 ['Shaping cloth',['Treatment/Darts,Knife pleats,Gathers','Intake/4 30/ mm/Width removed at each mark in this sketch.','Repeats/2 8','Depth/30 140/ mm'],
 [['Sewing.org · Easing, gathering and shirring','https://www.sewing.org/files/guidelines/11_215_easing_gathering_shirring.pdf'],['NMSU · Construction standards','https://pubs.nmsu.edu/_c/C214/index.html'],['Sewing.org · Sewing darts','https://www.sewing.org/html/darts.html']],

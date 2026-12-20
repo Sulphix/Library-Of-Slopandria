@@ -1,0 +1,19 @@
+#frame .view canvas {cursor:crosshair}
+#extra {font-size:14px;align-items:flex-start}
+#extra .probe {flex-basis:100%;font-size:14px;font-weight:600;line-height:1.38;color:var(--ink);font-variant-numeric:tabular-nums;overflow:auto;block-size:2.9em}
+#extra .summary {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#extra .intervals {width:auto;max-width:100%;margin:0;padding:0}
+#extra .intervals[open] {flex-basis:100%}
+#extra .intervals summary {min-height:32px;padding:4px 8px;cursor:pointer;color:var(--teal);font-size:14px}
+#extra .intervals>div {box-sizing:border-box;overflow:auto;max-height:230px;border:1px solid var(--line);border-radius:8px}
+#extra .intervals p {margin:9px 0;color:var(--grey);line-height:1.35}
+#extra table {width:100%;font-size:14px;font-variant-numeric:tabular-nums;border-spacing:0;border-collapse:collapse;line-height:1.38}
+#extra th,#extra td {padding:6px;border-bottom:1px solid var(--line);text-align:left}
+#extra :is(td,th):nth-child(n+3) {text-align:right}
+#extra th {background:#d9ece2;position:sticky;top:0}
+#extra caption {padding:6px;text-align:left;color:var(--teal);font-weight:600}
+@media (max-width:760px) {
+  #extra .summary {position:static;clip-path:none;width:100%;height:auto;overflow:visible;margin:0;color:var(--teal);line-height:1.45}
+  #extra .probe {block-size:4.15em}
+  #extra>button {font-size:13px}
+}

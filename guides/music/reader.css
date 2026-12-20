@@ -1,0 +1,13 @@
+#score-reader{margin:8px 0 0;max-width:100%;border:1px solid var(--line);border-radius:8px;background:#fffef9;font:400 14px/1.5 "Segoe UI",system-ui,sans-serif}
+#score-reader summary{color:var(--teal);justify-content:flex-start;padding:9px 12px;border-radius:8px}
+#score-reader .score-card{padding:0 12px 12px;overflow-wrap:anywhere;min-width:0}
+#score-reader .score-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-weight:650;margin-top:8px}
+#score-reader button,#score-part{font:600 13px/1.45 "Segoe UI",system-ui,sans-serif;padding:6px 9px}
+#score-reader button:disabled{opacity:.55;cursor:default}
+#score-reader button[aria-pressed=true]{background:var(--rust);border-color:var(--rust);color:white}
+#score-part{max-width:100%;color:var(--ink);border:1px solid var(--line);background:#fffef9;border-radius:6px}
+#score-readout{font-variant-numeric:tabular-nums;margin:10px 0;padding:9px 12px;border-radius:6px;background:#edf3ee}
+#score-readout strong{display:block;color:var(--teal)}
+#score-reader .hint{font-size:13px}
+@media(max-width:760px){.stage:has(#score-reader[open]){position:relative}}
+@media(max-width:390px){#score-reader button{font-size:12px;padding:6px 7px}}

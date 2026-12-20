@@ -378,7 +378,66 @@
     'A soft penalty is risky for a mandatory requirement.',
     'Make clear sight a hard filter before scoring distance. Preserve the samples and check that an ideal but blocked point cannot win.');
 
+  section('steer','Steering around limits');
+  entry('offset-pass','Offset pursuit','steer',[speed(130),length('Side offset',10,136,68,'The aim point stays to one side of the projected target.'),sec('Lead',.4,'Seconds to extrapolate current velocity.',1.4)],
+    'Aiming beside a projected target creates a passing route instead of a collision course.',
+    'Watch the amber offset mark next to the rover’s projected position.',
+    'A tight turn can shift the chosen point abruptly. This local rule has no route planner.',
+    'Steer beside a moving target at a fixed offset. Preserve speed. Plot the projected point and check the passing distance.');
+  entry('containment','Predictive containment','steer',[speed(128),length('Home radius',56,204,122,'Allowed distance from the home marker.'),sec('Look ahead',.6,'Predict the next position from current velocity.',1.5)],
+    'Looking ahead lets a scout steer inward before momentum carries it beyond its home radius.',
+    'Park the rover beyond the home ring. The small dot predicts where the scout will be.',
+    'A steering correction can overshoot. A hard leash needs a separate constraint.',
+    'Keep a pursuing scout near its home zone. Preserve acceleration limits. Measure the largest excursion while varying prediction time.');
+  entry('corridor','Path corridor','steer',[speed(132),length('Half width',6,82,32,'Distance permitted on either side of the guide segment.'),sec('Look ahead',.5,'Project the current velocity.',1.6)],
+    'A scout can use the whole path width until a predicted point leaves the corridor. It then steers back toward the guide line.',
+    'Drag the endpoint off the center lane. Compare the projected dot with the two dashed edges.',
+    'The corridor does not route around obstacles. Try the open center lane first.',
+    'Follow a path tube with a look-ahead correction. Keep speed and path fixed. Verify lateral error against the half width.');
+
+  section('fields','Movement maps');
+  const budget=field('Travel budget',3,45,19,1,'','Total cost available to the wave.');
+  const sandStep=field('Sand cost',1,12,4,1,'×','Cost to enter a yellow cell.');
+  const diagonalStep=choice('Grid moves',0,'Diagonal steps cost the square root of two times the destination cost.','Four neighbors','Eight neighbors');
+  entry('movement-budget','Movement range','early cost',[budget,sandStep,diagonalStep],
+    'Stopping a cost search at a travel budget reveals every destination affordable this turn.',
+    'Move the coral goal across the shaded boundary. Inspect cost through the sand.',
+    'An affordable cell can be tactically poor. The map only counts walking cost.',
+    'Draw the reachable cells for one turn on a weighted grid. Preserve obstacles. Verify the last affordable and first unaffordable step.');
+  entry('nearest-source','Nearest-source regions','multi cost',[budget,sandStep,diagonalStep],
+    'Each tile belongs to the base that can reach it at the lowest travel cost. Computing a cost map from each base reveals how walls and slow ground shift the border away from the midpoint.',
+    'Move the rover and watch teal and purple territory compete around the walls.',
+    'Ties go to the first source here. A different tie rule can move the seam.',
+    'Seed a cost flood from two competing bases. Preserve destination costs and inspect the ownership seam at equal travel times.');
+  entry('race-margin','Arrival time margin','early multi',[budget,sandStep,diagonalStep],
+    'Subtracting two travel costs reveals where either actor can arrive first and where their times are close.',
+    'Move the rover toward the scout. Gold cells are within two cost units when both actors can reach them.',
+    'This assumes equal movement rates and independent paths. The two actors cannot block each other in the estimate.',
+    'Compare two travel-time fields on the same map. Hold speed fixed and highlight reachable tiles where the arrival gap is at most two cost units.');
+
+  section('decorators','Behavior tree decorators');
+  const scanTime=field('Scan time',.2,3,1.2,.1,' s','How long a child task needs to finish.');
+  const checkRange=range(360);
+  entry('time-limit','Time limit decorator','guard tree',[scanTime,sec('Limit',.8,'Fail a scan that would exceed this duration.',3),checkRange],
+    'A deadline prevents a slow child task from occupying its branch indefinitely.',
+    'Compare the elapsed bar to the limit. A completed scan still needs the target in range.',
+    'A deadline shorter than a required animation can make success impossible.',
+    'Add a timeout to the scan task. Preserve its normal completion result. Log timeout versus failure to find a target.');
+  entry('repeat-task','Loop decorator','guard tree',[scanTime,field('Passes',1,5,3,1,'','Number of scans before returning.'),checkRange],
+    'A loop keeps a branch busy for a fixed number of child executions before the parent resumes.',
+    'Count the sweeps. The pass index increments before the parent reports completion.',
+    'A long uninterruptible loop can starve another branch. This example repeats scans regardless of detection.',
+    'Repeat the scan a bounded number of times. Preserve the child duration and log each pass and the parent return time.');
+  entry('force-success','Force success decorator','guard tree',[scanTime,choice('On failure',1,'Choose what the parent receives.','Propagate','Force success'),checkRange],
+    'An optional task can fail while its parent sequence is allowed to continue.',
+    'Park the rover outside the circle. Compare the child result with the result returned to the parent.',
+    'Forcing success on required work can conceal a real failure.',
+    'Make an optional scan return success to its parent on failure. Preserve the actual detection flag. Verify the parent advances without inventing a sighting.');
+
   const pairs=[
+    ['pursue','offset-pass','Intercept or pass by?','Inspect where the aim mark sits relative to the predicted target.'],
+    ['nearest-source','race-margin','Who wins or by how much?','Compare the region boundary with the gold close-arrival band.'],
+    ['time-limit','force-success','Two different failure policies','Move the rover out of reach, then compare the parent results.'],
     ['reaction','buildup','Delay or accumulating suspicion?','Move in and out of the cone in short bursts. A delay resets on each exit while suspicion decays.'],
     ['memory','prediction','Memory or prediction?','When the rover leaves the cone, compare a frozen position with one projected from the last velocity.'],
     ['utility','inertia','Why does it keep switching?','Move the rover near the threshold where the bars are close. The stay bonus resists small changes.'],
@@ -452,10 +511,14 @@
   }
   function frame(s,item,k,dt){
     const id=item.id,t=s.t;
-    const parked=input.park||(item.mode==='path'?fixedGoal:null);
+    const parked=input.park||(['path','fields','yard-lab'].includes(item.mode)?fixedGoal:null);
     const target=parked||roverAt(t),vel=parked?zero:mult(minus(roverAt(t+STEP),roverAt(t-STEP)),.5/STEP);
     const o={s,t,dt,id,k,target,vel,a:s.a,agents:[s.a],marks:[],lines:[],rings:[],fans:[],tags:[],arrows:[],bars:[],overlay:[],meter:0};
-    engines[item.mode](o);
+    if(item.lab){
+      // These experiments replay a recorded decision. Unlike the 60 Hz
+      // movement engine, an arbitrary frame needs no intermediate steps.
+      if(!dt)window.guide.playLab(o,item);
+    }else engines[item.mode](o);
     return o;
   }
   function status(o,action,reason,meter,color=green){
@@ -730,6 +793,32 @@
       }
       label=rate?'Patrol':'Waiting';why='Stop '+(s.waypoint+1)+' · dwell '+fmt(z)+' · ';
     }
+    if(id==='offset-pass'){
+      const predicted=plus(p,mult(vel,z)),axis=unit(minus(predicted,a.p));
+      goal=legal(plus(predicted,V(-axis.y*y,axis.x*y)));
+      o.marks.push([goal,amber]);o.lines.push([predicted,goal,amber],[p,predicted,cyan]);
+      label='Pass beside';why='Offset '+y+' · lead '+fmt(z)+' · ';
+    }
+    if(id==='containment'||id==='corridor'){
+      if(id==='corridor'&&!s.corridor){a.p=V(204,180);s.corridor=true}
+      const next=plus(a.p,mult(a.vel,z));
+      o.marks.push([next,amber,6]);
+      if(id==='containment'){
+        const outside=dist(base,next)>y;
+        o.rings.push([base,y,cyan]);o.marks.push([base,cyan,5]);
+        if(outside)goal=base;
+        label=outside?'Turn inward':'Pursue';
+      }else{
+        const axis=unit(minus(p,base)),edge=V(axis.y*y,-axis.x*y);
+        const delta=minus(next,base),along=clamp(delta.x*axis.x+delta.y*axis.y,0,dist(p,base));
+        const projection=plus(base,mult(axis,along));
+        o.lines.push([plus(base,edge),plus(p,edge),cyan],[minus(base,edge),minus(p,edge),cyan],[projection,next,amber]);
+        if(dist(projection,next)>y)goal=plus(base,mult(axis,min(along+55,dist(p,base))));
+        rate=min(x,dist(a.p,p)*2);
+        label=goal===p?'Inside tube':'Rejoin path';
+      }
+      why='Limit '+y+' · lead '+fmt(z)+' · ';
+    }
     if(!v)v=go(a.p,goal,rate);
     move(a,v,acc,dt);
     if(!['orbit','wander'].includes(id))o.lines.push([a.p,goal,green]);
@@ -959,7 +1048,70 @@
     status(o,!best?'No point':id==='influence'?'Best point':best.wall?'Blocked ray':'Clear ray',
       passed+'/'+points.length+' valid · '+extra+(best?' · '+best.score.toFixed(2)+' pts':''),passed/(points.length||1));
   }
-  const engines={senses,decide,utility,steer,flock,path,query};
+  // One bounded Dijkstra search per source. Reuse it until the target changes tile.
+  function flood(source,budget,sand,diagonal){
+    const costs=Array(N).fill(Infinity),queue=[source];
+    costs[source]=0;
+    while(queue.length){
+      let j=0;
+      for(let i=1;i<queue.length;i++)if(costs[queue[i]]<costs[queue[j]])j=i;
+      const i=queue.splice(j,1)[0],x=i%nx,y=floor(i/nx);
+      for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+        if(!(a||b)||x+a<0||x+a>=nx||y+b<0||y+b>=ny)continue;
+        if(a&&b&&(!diagonal||!valid(cells[i+a])||!valid(cells[i+b*nx])))continue;
+        const n=i+a+b*nx;
+        if(!valid(cells[n]))continue;
+        const cost=costs[i]+(a&&b?Math.SQRT2:1)*(gold(cells[n])?sand:1);
+        if(cost<=budget+1e-8&&cost<costs[n]-1e-8){
+          costs[n]=cost;
+          if(!queue.includes(n))queue.push(n);
+        }
+      }
+    }
+    return costs;
+  }
+  function fields(o){
+    const {id,k,s,target}=o,end=index(target),key=[...k,end].join('/');
+    const home=index(base);
+    if(s.fieldKey!==key){
+      s.fieldKey=key;s.home=flood(home,...k);s.other=flood(end,...k);
+    }
+    if(o.dt)return;
+    const solo=id==='movement-budget',wave=min(k[0],(o.t*15)%(k[0]+22));
+    o.a.p=cells[home];o.target=cells[end];o.areas=[];
+    let close=0;
+    for(let i=0;i<N;i++){
+      const a=s.home[i],b=solo?Infinity:s.other[i];
+      if(min(a,b)>k[0])continue;
+      const contested=id==='race-margin'&&abs(a-b)<=2;
+      if(contested)close++;
+      o.areas.push([i,contested?amber:a<=b?green:purple,min(a,b)<=wave]);
+    }
+    const label=solo?(s.home[end]<Infinity?'Reachable':'Beyond range'):id==='race-margin'?close+' close':'Two bases';
+    status(o,label,o.areas.length+' cells · budget '+k[0]+' · sand ×'+k[1]+' · '+(k[2]?8:4)+' ways'+
+      (solo&&isFinite(s.home[end])?' · cost '+s.home[end].toFixed(1):''),wave/k[0]);
+  }
+  function decorators(o){
+    const {id,t,k:[duration,policy,range],a,target}=o;
+    const loops=id==='repeat-task'?policy:1;
+    const timeout=id==='time-limit'&&duration>policy;
+    const end=timeout?policy:duration*loops,elapsed=t%(end+1.25);
+    const age=min(elapsed,end),pass=min(loops-1,floor(age/duration));
+    const progress=clamp((age-pass*duration)/duration);
+    a.angle=(progress-.5)*PI;
+    const inside=dist(a.p,target)<=range;
+    if(elapsed<end)o.s.detected=null;
+    else if(o.s.detected==null)o.s.detected=inside;
+    const ok=o.s.detected&&!timeout;
+    const parent=ok||id==='repeat-task'||(id==='force-success'&&policy);
+    o.rings.push([a.p,range,cyan]);o.arrows.push([a.p,plus(a.p,polar(a.angle,range)),green]);
+    o.lines.push([a.p,target,inside?green:red]);
+    o.tags.push([plus(a.p,V(0,49)),'Pass '+(pass+1)+' of '+loops,ink]);
+    const phase=elapsed<end?'Scanning':timeout?'Timed out':ok?'Detected':'No target';
+    const result=elapsed<end?'Running':parent?'Success':'Failure';
+    status(o,result,phase+' · '+fmt(age)+' / '+fmt(end)+' · radius '+range+' · '+(id==='force-success'?(policy?'force':'propagate'):id==='time-limit'?'limit '+fmt(policy):loops+' passes'),progress);
+  }
+  const engines={senses,decide,utility,steer,flock,path,query,fields,decorators};
 
   // The garden is painted once at 1.5×. Physics and visibility share the
   // same four planter footprints drawn below.
@@ -1101,8 +1253,19 @@
   function render(c,o){
     const {box,dot,line,polygon,arrow,pill,stroke}=paint(c);
     const {t,s,id,k,target:p}=o;
-    c.drawImage(background(),0,0,W,H);
     const debug=input.overlays;
+    if(o.board){
+      c.save();o.board(c,debug);c.restore();
+      return;
+    }
+    c.drawImage(background(),0,0,W,H);
+    if(o.underlay){
+      c.save();o.underlay(c,debug);c.restore();
+    }
+    if(o.areas&&debug)for(const [i,tone,lit] of o.areas){
+      const q=cells[i];
+      box(q.x-11,q.y-11,22,22,3,tone+(lit?'ac':'53'));
+    }
     if(o.grid){
       const g=o.grid;
       for(let i=0;i<N;i++){
@@ -1198,9 +1361,9 @@
       }
       c.globalAlpha=1;
     }
-    const showRover=!['planning','patrol','wander'].includes(id);
+    const showRover=o.showRover??!['planning','patrol','wander'].includes(id);
     if(showRover)robot(p,mag(o.vel)>.1?heading(o.vel):s.facing,red,1.08,-1);
-    for(const a of o.agents.slice().reverse())robot(a.p,a.angle,a.i?purple:green,o.agents.length>2 ? .77 : 1.13,a.i);
+    for(const a of o.agents.slice().reverse())robot(a.p,a.angle,a.i?purple:green,o.agentScale??(o.agents.length>2 ? .77 : 1.13),a.i);
     if(debug)for(const [q,name,color] of o.tags)pill(q,name,color);
     if(o.bars.length){
       const x=22,y=29;
@@ -1242,7 +1405,8 @@
     const trails=button('Trails',()=>input.tracks=!input.tracks);
     const overlay=button('Overlays',()=>input.overlays=!input.overlays);
     const hint=element(tools,'span','ai-hint');
-    const wantsRover=()=>!['planning','patrol','wander'].includes(item.id);
+    const wantsRover=()=>item.mode!=='board-lab'&&!['planning','patrol','wander'].includes(item.id);
+    const isGoal=()=>['path','fields','yard-lab'].includes(item.mode);
     function control(e){
       if(!wantsRover())return;
       const r=canvas.getBoundingClientRect();
@@ -1255,6 +1419,7 @@
     };
     canvas.onpointermove=e=>{if(canvas.hasPointerCapture(e.pointerId))control(e)};
     canvas.onkeydown=e=>{
+      if(!wantsRover())return;
       const dir={ArrowRight:east,ArrowLeft:west,ArrowUp:V(0,-1),ArrowDown:V(0,1)}[e.key];
       if(dir)input.park=legal(plus(input.park||shown?.target||roverAt(0),mult(dir,e.shiftKey?48:24)));
       else if(e.key.toLowerCase()==='a')input.park=null;
@@ -1268,14 +1433,16 @@
       auto.hidden=!wantsRover();
       canvas.tabIndex=wantsRover()?0:-1;
       canvas.classList.toggle('ai-passive',!wantsRover());
-      hint.textContent=wantsRover()?item.mode==='path'?'Click or use arrows to move goal':'Drag or use arrows to park rover':'Teal scout · fixed exercise';
-      if(!wantsRover())canvas.setAttribute('aria-label','Fixed overhead simulation of '+item.title);
+      hint.textContent=item.hint||(wantsRover()?isGoal()?'Click or use arrows to move goal':'Drag or use arrows to park rover':'Teal scout · fixed exercise');
+      if(!wantsRover())canvas.setAttribute('aria-label',item.lab?item.title+'. '+item.watch:'Fixed overhead simulation of '+item.title);
       else canvas.setAttribute('aria-label','Overhead garden. Click, drag or press arrow keys to move the coral rover. Press A to restore its default route.');
     }
     function draw(seconds){
       if(seconds<s.t-STEP)s=reset();
       const lastStep=floor(seconds*60+1e-6);
-      while(s.step<lastStep){
+      if(item.lab){
+        s.step=lastStep;s.t=seconds;
+      }else while(s.step<lastStep){
         s.step++;s.t=s.step*STEP;
         frame(s,item,k,STEP);
       }
@@ -1285,7 +1452,7 @@
       if(reason.textContent!==shown.reason)reason.textContent=shown.reason;
       hud.style.setProperty('--reading',shown.color);
       bar.style.transform='scaleX('+shown.meter+')';
-      const autoLabel=item.mode==='path'?'Default goal':'Auto rover';
+      const autoLabel=isGoal()?'Default goal':'Auto rover';
       if(auto.textContent!==autoLabel)auto.textContent=autoLabel;
       for(const [b,on] of [[auto,!input.park],[trails,input.tracks],[overlay,input.overlays]]){
         if(b.getAttribute('aria-pressed')!==String(on))b.setAttribute('aria-pressed',String(on));
@@ -1295,7 +1462,7 @@
     return {
       set(next,v){
         const changed=item!==next;
-        item=next;k=v;
+        item=next;k=v;if(next.mode==='decorators')s.detected=null;
         if(changed){s=reset();configure()}
         // An edited interval applies from the next update.
         if(['sampling','blackboard','weighted-choice','decision-rate','wander'].includes(next.id))s.next=s.t;
@@ -1317,7 +1484,9 @@
   }
   window.guide={
     title:'Game AI & NPC behavior',noun:'behaviors',animated:true,sources,items,pairs,mount,
-    intro:'Original overhead simulation. The teal scout reacts to the coral rover. Click or drag in the yard, or focus it and use arrows. A restores the rover. The readout shows the scout’s decision and evidence. Units (u) measure distance in this yard. Some studies use fixed tasks. Colored guides show calculations, not extra sensors.',
-    description:'An overhead botanical yard with two planters, crates and a sandy crossing. Teal scouts react to a moving coral rover. The top strip explains their current choice.'
+    yard:{V,W,H,clamp,toward,dir,dist,polar,plus,minus,mult,unit,mag,seeded,paint,scout,status,hit,valid,
+      green,cyan,lemon,red,ink,purple,amber,walls,base,pad,shop,parts,bench,tile,nx,ny,N,index,cells,gold},
+    intro:'Original simulations. In the garden, drag the coral rover or use the arrow keys to move it. A restores its route or goal. Units (u) measure distance in this yard. In the decision diagrams, scrub to inspect a step. Overlays reveal calculations the scouts use. The top strip reports the current result.',
+    description:'Scouts in an overhead garden and diagrams of the decisions behind their actions. The top strip explains the current choice.'
   };
 })();

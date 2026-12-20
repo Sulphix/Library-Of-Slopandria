@@ -21,7 +21,7 @@ Give the original request and a short paraphrase in one command. The master skil
 1. An exact key, title, starter question or entry phrase takes priority. A confident single query or unambiguous single-word correction can skip the contextual pass.
 2. The lightweight engine combines keyword weights, spelling variants, existing tags and local Potion word vectors. The contextual engine embeds the text of each question and retrieves the ten nearest lesson vectors by cosine similarity. It uses [BGE’s retrieval instruction](https://huggingface.co/BAAI/bge-small-en-v1.5) on queries and normalized first-token vectors. Inputs are truncated to 256 tokens.
 3. [Reciprocal rank fusion](https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf) sums 1 / (10 + rank) for each appearance of a key across the lists. A strong lightweight match supported by both phrasings keeps first place. Return at most three candidates. The confidence labels are heuristic. Inspect the titles before using a result.
-4. A provisional cutoff near 0.659 comes from unrelated examples in the earlier sealed test. Below that level, require agreement between engines or strong agreement across both lightweight searches. Retest on new questions whenever changing the cutoff.
+4. A provisional cutoff near 0.659 comes from unrelated examples in the earlier sealed test. Below that level, require agreement between engines or strong agreement across both lightweight searches. In a close tie just below the cutoff, a top lightweight result rated possible or high can also qualify when the same query places it in the encoder’s ten nearest results, within 0.01 of the best score and 0.02 of the cutoff. This fallback returns just that one possible match. Retest on new questions whenever changing the cutoff.
 
 ## Live updates
 
@@ -31,7 +31,7 @@ New and changed topics get new vectors. Removed keys are discarded. Vector recor
 
 ## Checks
 
-`npm run test:search` covers both engines, cache reuse, changes, removal, corruption recovery and fallback. `npm run benchmark` compares the previous lightweight engine with the paired search. Use `npm run benchmark -- --auto` to include automatic term extraction, or `node tests/search/benchmark.cjs --json` for machine-readable output. The original, fresh, sealed, exploration and confirmation sets have informed earlier development. Blind and final were separately authored for this release. Subsequent changes should reserve fresh tests.
+`npm run test:search` covers both engines, cache reuse, changes, removal, corruption recovery and fallback. `npm run benchmark` compares the previous lightweight engine with the paired search. Use `npm run benchmark -- --auto` to include automatic term extraction, or `node tests/search/benchmark.cjs --json` for machine-readable output. The original, fresh, sealed, exploration and confirmation sets have informed earlier development. Blind and final were separately authored for the original search release. [Expansion](../../tests/search/expansion.txt) adds 43 practice prompts covering all 21 guides. These prompts helped clarify lesson copy, so their scores track regressions. Use a fresh set to estimate performance on unseen questions.
 
 ## Model provenance and rebuild
 

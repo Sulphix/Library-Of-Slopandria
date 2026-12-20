@@ -117,7 +117,7 @@ $('reset').onclick=()=>{
  resizePrompt()
 }
 window.guideSkill.bind(()=>({
-  topic:{...pages[index],cue:labFor(pages[index])?.cue||pages[index].cue,refs:[pages[index].source]},
+  topic:{...pages[index],verify:pages[index].verify||window.lessonNotes[pages[index].id]?.verify,cue:labFor(pages[index])?.cue||pages[index].cue,refs:[pages[index].source]},
   settings:$('settingsText').textContent
 }))
 function slide(){
@@ -189,7 +189,7 @@ function showLesson(i,initial=false){
  comparison=comparisonFor(page)
  menu(false)
  document.title=page.term+' · Game development'
- $('area').textContent=number(section)+'  /  '+chapter.area
+ $('area').textContent=number(section)+'  /  '+chapter.area+(chapter.extension?' · Library extension':'')
  $('question').textContent=isTerm?page.term:page.question
  $('counter').textContent=isTerm?page.position+' / '+chapter.entries.length:'Example'
  $('term').textContent=isTerm?'Why it works':page.term+' · Why it works'
@@ -199,6 +199,7 @@ function showLesson(i,initial=false){
  $('vague').textContent=isTerm?'Adapt the instructions to your project.':'Starting point — “'+page.vague+'”'
  $('request').value=drafts.get(page.id)??page.prompt
  $('status').textContent=''
+ window.showLessonNote(page.id);
  $('source').href=page.source[1]
  $('source').textContent=page.source[0]+' ↗'
  $('visual').hidden=!comparison
@@ -250,7 +251,7 @@ function step(direction){
  let i=index
  do i=(i+direction+pages.length)%pages.length
  while(!allowed(i)&&pages.some((p,j)=>allowed(j)))
- location.hash=pages[i].id
+ location.replace('#'+pages[i].id)
 }
 $('prev').onclick=()=>step(-1)
 $('next').onclick=()=>step(1)

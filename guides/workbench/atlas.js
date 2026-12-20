@@ -1,4 +1,4 @@
-// Compact topic format shared by the seven illustrated studios. This module
+// Compact topic format shared by the illustrated studios. This module
 // also runs without a DOM for search indexing, field validation and skill export.
 (() => {
   function field(spec,value){
@@ -79,6 +79,20 @@
       g.studies.push([ids.join(' '),heading,refs,evidence,experiment]);
       if(variants)for(const topic of topics)topic.variants=ids;
       if(pair!==false&&topics.length>1)g.pairs.push(pair||[ids[0],ids.at(-1),topics[0].title+' vs '+topics.at(-1).title,experiment]);
+      return topics;
+    };
+    // A series compares techniques on the same fixture. Keep the question,
+    // settings, source note and experiment together when extending a studio.
+    g.series=({question,selector='Technique',defaults,rows,start,choices,...study})=>{
+      const options=choices||rows.map(row=>row[1]);
+      if(options.length!==rows.length||options.some(label=>/[,/]/.test(label)))
+        throw Error('Invalid selector labels in '+study.group);
+      const topics=g.add({...study,variants:true,
+        controls:[selector+'/'+options.join(','),...study.controls],
+        rows:rows.map(([id,title,...copy],i)=>[id,title,[i,...defaults],...copy])});
+      const item=start?topics.find(t=>t.id===start):topics[0];
+      item.aliases=[item.aliases,question].filter(Boolean).join(' ');
+      (g.problems??=[]).push({item,question});
       return topics;
     };
     chapters.forEach(([group,controls,links,heading,evidence,experiment,rows])=>{

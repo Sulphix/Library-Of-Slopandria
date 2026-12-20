@@ -59,3 +59,17 @@ guide.studies=[
   ["influence filters","When must a bad candidate be rejected?","eqs influence","A hard filter removes a point before ranking. A penalty leaves the point eligible if its other scores compensate. An influence field instead adds contributions over space. High value does not guarantee line of sight.","Compare a required sightline with a visibility penalty. Look for an obstructed sample that wins only when the constraint becomes a preference."]
 ];
 })();
+
+// Further readings tied to the interactive studies below.
+(() => {
+  const g=window.guide;
+  Object.assign(g.sources,{
+    "multi":["Red Blob Games · Many starting points","https://www.redblobgames.com/pathfinding/distance-to-any/"],
+    "early":["Red Blob Games · Early exits and movement budgets","https://www.redblobgames.com/pathfinding/early-exit/"]
+  });
+  g.studies.push(
+    ["offset-pass containment corridor","Steer toward a point or stay inside a region?","steer chase","Reynolds distinguishes offset pursuit, path following and containment. The scout extrapolates velocity for a short interval. It either aims beside the target, turns back toward a home center or corrects a predicted departure from a straight corridor. These are local controls with bounded acceleration.","Move the rover to the far end of the center lane. Increase look ahead and compare the predicted mark with the boundary. Inspect overshoots using Trails."],
+    ["movement-budget nearest-source race-margin","Where can an actor arrive first?","early multi cost","The model computes one cost-limited Dijkstra field per source. Comparing two fields gives the least cost owner or a near-tie band. The full region appears faintly and the moving fill reveals cost in ascending order. Diagonal corner cutting is forbidden.","Set sand cost to one and compare four and eight neighbors. Increase the cost and inspect the boundary around the yellow strip. Move the rover and watch the region change."],
+    ["time-limit repeat-task force-success","How does the parent see a failed task?","tree guard","A decorator modifies how a behavior tree executes or reports a task. The exercise tests range at the end of a scan. The rotating line shows progress and the circle defines detection. The loop completes a fixed count of scans. The optional scan can report success without claiming it detected the target.","Keep the rover outside the radius for a full cycle. Compare the child result, the parent state and the elapsed time. Move the rover inside for the next cycle."]
+  );
+})();

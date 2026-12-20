@@ -3,7 +3,8 @@
 #bar #ix-overlay[aria-pressed=true]{color:#5139bc;background:#edeaff}
 #bar #ix-replay{color:#215e50;background:#e6f4ec}
 #bar #ix-actions button:hover{box-shadow:inset 0 0 0 1px currentColor}
-#fields .control:has(select[aria-label="Debug overlay"]){display:none}
+/* Only pointer labs duplicate the debug switch in the replay toolbar. */
+#bench:has(#ix-actions:not([hidden])) #fields .control:has(select[aria-label="Debug overlay"]){display:none}
 .ix-stage{container-type:inline-size;overflow:auto;scrollbar-width:thin;min-height:425px;
   height:clamp(455px,calc(100dvh - 260px),584px);background:#f2f6f2;color:#193d36;
   border:1px solid #d5e0dc;border-radius:10px;font:14px/1.45 "Segoe UI",system-ui,sans-serif}

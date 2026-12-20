@@ -134,14 +134,57 @@ victory|Victory conditions|ending oath=1 flag|A player can reach home yet fail a
 epilogue|Stateful epilogues|epilogue personal trust|A short coda can reflect relationships and completed jobs after the main plot ends.|Compare the three closing treatments after a rescue.|A checklist of every variable can bury the closing image.|Reflect one relationship and one optional quest in the epilogue.
 testing|Reachability audit|limit=0 gate=8 fuel=0|Following every legal option reveals how a new gate changes ending coverage.|Open Routes and lower the trust requirement one point at a time.|Exhaustive enumeration only works here because every loop is bounded.|Check every legal route, count outcomes and keep a fallback reachable.
 `);
-const settings=(item,v)=>({...Object.fromEntries(Object.entries(rules).map(([k,f])=>[k,f[3]])),...Object.fromEntries(item.keys.map((k,i)=>[k,v[i]]))});
+choose('lens','Whose knowledge','Visible actions|Mara’s thoughts|Across the bay',1);
+choose('secret','Hidden danger','Fraying rope|Cracked lens|Leaking hull');
+choose('reveal','Audience learns','At the pier|At the quay|At departure');
+choose('witness','Mara knows','In the dark|Suspects|Certain');
+choose('claim','Pilot’s account','Accurate|Evasive|Contradicted',2);
+choose('proof','Evidence','Hidden|Physical clue|Signed report',1);
+choose('sound','Cue','Bell|Gulls|Water');
+slider('heard','Previous cues',0,5,2);
+slider('lines','Available lines',2,4,3);
+choose('result','Salvage outcome','Miss|Costly success|Clean success',1);
+slider('strain','Cost in trust',1,5,2);
+slider('danger','Alarm segments',2,8,4);
+slider('ticks','Salvage noise',1,4,3);
+slider('alarm','Initial alarm',0,3,1);
+slider('cache','Tins hidden earlier',0,3,1);
+slider('effort','Recovery time',1,4,2);
+
+add('Information and viewpoint','perspective unreliable irony','Who knows about the damage?',
+ 'Focalization limits the information a narrative admits. Dramatic irony can arise from a gap between audience and character knowledge. A conflict with independent evidence can make a narrator suspect. The ferry examples change presentation without altering route permissions.',
+ 'Compare a visible clue with private thoughts. Then change when the audience gets proof while keeping the route fixed.',`
+focalization|Focalization|lens secret style=1|The same pier reads differently when we can see a hand move, hear Mara’s thoughts or learn what happened offshore. Focalization controls access to information.|Change whose knowledge is available. Compare the opening and the quay before changing the wording of your answer.|A viewpoint change does not require a change of pronouns. An external view can hide a cause the player needs.|Rewrite the same encounter through three information filters. Preserve all outcomes and list what the reader can infer.
+dramatic-irony|Dramatic irony|reveal witness secret=2|Knowing a danger that Mara cannot see changes how her confidence sounds. Move the reveal to turn anticipation into a late discovery.|Let the audience learn first, then answer Mara and go to departure. Compare her words when she already knows.|If the audience cannot infer what Mara believes, early disclosure alone may only explain the setting.|Stage an early disclosure before Mara’s decision. Track player and character knowledge separately through departure.
+unreliable|Unreliable account|claim proof secret=1|Mara narrates the inspection in her log. When the evidence conflicts with that account, players have a reason to question her version.|Read the log with the evidence hidden, then uncover the signed report. Check which statements still fit.|A discrepancy could be a mistake or a change over time. Give the records a common time and let the reader judge motive.|Give the pilot a disputable first-person account. Preserve the underlying facts and compare the log against independent evidence.
+`);
+add('Repeatable lines','manual','What plays after the last line?',
+ 'Ink defines sequences that settle on the final entry, cycles that start again and once-only alternatives that become empty. Here the cue advances once per accepted action, including departure. Undo returns to the previous cue.',
+ 'Try three available lines and two previous cues. Answer once and compare the next sound in every version.',`
+stopping-lines|Stopping sequence|heard lines sound|A list advances until its last line, which repeats on every later visit. A persistent status can settle into a short reminder.|Advance past the last cue. Undo a choice and check whether the earlier sound returns.|A permanent last line grows stale if it describes a one-time event.|Write a finite series of ambient cues that ends on a repeatable description. Preserve the counter in saves.
+cycling-lines|Cycling sequence|heard lines sound=1|A cycling sequence repeats a list of lines in order. With three NPC greetings, the fourth visit returns to the first greeting. The same rule controls the recurring sounds on this pier.|Match the cue type on both sides. Look for the first line after the last one.|A cycle makes time appear to run backwards if a line describes an irreversible event.|Cycle the ambience at each accepted action and verify the wrap from the final index to the first.
+once-lines|Once-only sequence|heard lines sound=2|After the final entry, the optional sentence disappears. A short detail can exhaust itself while the main conversation continues.|Advance one step past the final line, then undo. The cue should disappear and return without a blank dialogue turn.|A player can miss an essential instruction forever if it only appears once.|Exhaust a limited pool of descriptive lines, keeping the core dialogue and required information available.
+`);
+add('Consequences in play','actionroll clocks planning','How can the story absorb a setback?',
+ 'The Blades in the Dark rules separate gaining an effect from suffering a consequence, track developing threats with clocks and allow retrospective preparation. These are original deterministic ferry variants. The sliders replace dice and stress so you can isolate the tradeoff.',
+ 'Warn Mara, salvage the wreck and inspect departure. Compare immediate cost, accumulating noise and a prior cache as three distinct devices.',`
+mixed-success|Success with a cost|result strain bonus=2|The salvage can work while the pilot loses trust in your methods. A partial success changes the next decision even though you get the oil.|Warn, salvage, then continue. Compare oil, trust and both launch choices on a clean and a costly success.|If the cost quietly cancels the reward, success can feel indistinguishable from failure.|Resolve the salvage with a miss, a success with cost and a clean success. Charge trust only on the middle result.
+danger-clock|Danger clock|alarm ticks danger|Each errand draws attention. Salvage fills several alarm segments, other errands fill one. When the clock fills, the harbor closes to the ferry.|Compare a quiet repair with salvage. Look for the filled marks and test which departure option closes.|A clock should reflect a changing threat. Blindly ticking on every click would punish reading and undo.|Track the harbor alarm independently of elapsed time. Block only ferry launch at the threshold and preserve a safe ending.
+flashback|Flashback preparation|cache effort clock|A departure problem lets you reveal an earlier oil cache. The flashback changes available resources and collecting the tins still costs time.|Go straight to departure with one tin. Check the beacon option, then reduce the available hours and try again.|A flashback cannot undo a choice already witnessed. Here it can supply a shortage only if there is time to retrieve the cache.|Offer retrospective preparation when the beacon lacks oil. Verify timing, remaining tins and the outcome after undo.
+`);
+// Each additional short play uses the same replay, route and saving machinery.
+// Only the original crossing uses the full set of rules above.
+const plays=new Map();
+const settings=(item,v)=>({lesson:item.id,...(plays.has(item.id)?{}:Object.fromEntries(Object.entries(rules).map(([k,f])=>[k,f[3]]))),...Object.fromEntries(item.keys.map((k,i)=>[k,v[i]]))});
 const labels={warn:'Warn',bluff:'Bluff',ask:'Ask',offer:'Offer oil',wreck:'Salvage',repair:'Repair',rescue:'Rescue',go:'Departure',sail:'Ferry',light:'Beacon',wait:'Shelter',skiff:'Skiff',risk:'Reef'};
 const endings={sail:'The ferry reaches home. Behind you, one small boat is still out in the dark.',light:'Your beam cuts the fog. Both boats follow it home while you keep watch until dawn.',wait:'You tie off the ferry. At first light the pilot finds dry blankets for everyone.',skiff:'Your skiff reaches home by the inner channel. The ferry stays behind.',risk:'A broken keel scrapes the reef. Everyone reaches the beach, two miles from home.'};
 function begin(o){
+ if(plays.has(o.lesson))return {at:'start',turn:0,reply:'',...plays.get(o.lesson).start(o)};
  return {at:'start',trust:o.trust,respect:o.respect,oil:o.fuel,hours:o.clock,chart:!!o.evidence,jobs:[],approach:'',action:'',reply:'',change:''};
 }
 function options(s,o){
  if(s.at==='end')return [];
+ if(plays.has(o.lesson))return plays.get(o.lesson).scene(s,o).choices;
  const all=[];
  const add=(id,name,effect,reason='',price='')=>all.push({id,name,effect,reason,price});
  if(s.at==='start'){
@@ -157,6 +200,7 @@ function options(s,o){
    const available=order.filter(k=>remaining&&(!assigned||assigned===k)&&(o.repeat||!s.jobs.includes(k))&&(k!=='wreck'||s.hours>=o.threshold));
    if(o.hub===1)available.sort((a,b)=>(b==='wreck'?o.priority:3)-(a==='wreck'?o.priority:3));
    const jobs={wreck:['Salvage the wreck','Oil +'+o.bonus],repair:['Repair the lantern','Repair flag, respect +1'],rescue:['Rescue a stranded pilot','Trust +'+o.favor]};
+   if(o.lesson==='mixed-success')jobs.wreck[1]=['No oil','Oil +'+o.bonus+' · Trust −'+o.strain,'Oil +'+o.bonus][o.result];
    for(const k of available.slice(0,o.hub?1:3))add(k,jobs[k][0],jobs[k][1]+' · '+o.delay+' h','',o.delay+' h');
    add('go','Continue to departure','Finish errands');
  }else{
@@ -166,15 +210,18 @@ function options(s,o){
    const test='score ≥ '+o.gate;
    const reasons=[test,test+' and chart',test+' or chart','a chart',test+' and respect ≥ '+o.minimum];
    const late=s.hours<=0&&o.deadline===1;
-   const barred=(k)=>late?'Tide has turned':o.commit===1&&o.oath&&k!==o.oath?'Bound by promise':o.flag===k&&!s.jobs.includes('repair')?'Repair required':'';
+   const barred=(k)=>k===2&&o.lesson==='danger-clock'&&noise(s,o)===o.danger?'Harbor closed by alarm':late?'Tide has turned':o.commit===1&&o.oath&&k!==o.oath?'Bound by promise':o.flag===k&&!s.jobs.includes('repair')?'Repair required':'';
    const penalty=k=>o.commit===2&&o.oath&&k!==o.oath?' · trust −2':'';
    add('sail','Launch the ferry','Go home'+penalty(2),barred(2)||(!allow?'Needs '+reasons[o.logic]+' · score '+score:''));
-   add('light','Light the beacon','Guide both boats'+penalty(1),barred(1)||(s.oil<o.price?'Needs '+o.price+' oil':''),o.price+' oil');
+   const flash=o.lesson==='flashback'&&s.oil<o.price;
+   const stocked=flash&&s.oil+o.cache>=o.price;
+   add('light',stocked?'Collect cached oil and light the beacon':'Light the beacon','Guide both boats'+penalty(1),barred(1)||(stocked&&o.effort>s.hours?'Too late to reach cache':!stocked&&s.oil<o.price?'Needs '+o.price+' oil':''),o.price+' oil'+(stocked?' · '+o.effort+' h':''));
    add(['wait','skiff','risk'][o.fallback],['Wait ashore','Send a skiff','Risk the reef'][o.fallback],'Take fallback'+penalty(0));
  }
  return all;
 }
 function apply(s,o,act){
+ if(plays.has(o.lesson))return {...s,...act.change,turn:s.turn+1,action:act.outcome||act.id};
  const next={...s,action:act.id,change:act.effect},id=act.id;
  if(s.at==='start'){
    next.approach=id;next.at='quay';
@@ -191,12 +238,17 @@ function apply(s,o,act){
    else{
      next.jobs=s.jobs.concat(id);next.hours-=o.delay;
      if(id==='wreck'){next.oil+=o.bonus;next.reply=o.bonus?'The tins are still sealed.':'The hold is empty.'}
+     if(id==='wreck'&&o.lesson==='mixed-success'){
+       if(!o.result){next.oil=s.oil;next.reply='The hold is empty.'}
+       if(o.result===1){next.trust-=o.strain;next.reply='You take the tins. Mara turns away. Trust −'+o.strain+'.'}
+     }
      if(id==='repair'){next.respect++;next.reply='The jammed lens swings free.'}
      if(id==='rescue'){next.trust+=o.favor;next.reply='A soaked pilot climbs onto the pier.'}
    }
  }else{
    next.at='end';next.reply='';next.kept=o.oath===1?id==='light':o.oath===2?id==='sail':true;
    if(!next.kept&&o.commit===2)next.trust-=2;
+   if(id==='light'&&o.lesson==='flashback'&&s.oil<o.price){next.oil+=o.cache;next.hours-=o.effort;next.collected=true}
    if(id==='light')next.oil-=o.price;
    next.win=[id==='sail'||id==='skiff',id==='light',!!o.oath&&next.kept][o.ending];
  }
@@ -204,13 +256,13 @@ function apply(s,o,act){
 }
 function replay(o,path){
  let state=begin(o);
- const log=[];
+ const log=[],names=[];
  for(const id of path){
    const a=options(state,o).find(a=>a.id===id&&!a.reason);
    if(!a)break;
-   state=apply(state,o,a);log.push(id);
+   state=apply(state,o,a);log.push(id);names.push(a.short||labels[id]||a.name);
  }
- return {state,log};
+ return {state,log,names};
 }
 function routes(o){
  const found=[];
@@ -221,7 +273,46 @@ function routes(o){
  visit(begin(o),[]);
  return found;
 }
+// Descriptive beats are derived from accepted choices so replay and undo stay aligned.
 function say(s,o){
+ if(plays.has(o.lesson)){
+   const page=plays.get(o.lesson).scene(s,o);
+   return [page.place,page.text];
+ }
+ const [title,original]=scene(s,o);
+ const phase=s.at==='start'?0:s.at==='quay'?1:s.at==='departure'?2:3;
+ const fact=['the mooring rope is fraying','the lantern lens is cracked','the ferry is leaking'][o.secret];
+ const clue=['a strand of hemp on the bollard','a glass splinter by the lamp','water around the floorboards'][o.secret];
+ const beat=phase+s.jobs.length;
+ let extra='';
+ switch(o.lesson){
+  case 'focalization':
+    if(phase===3)break;
+    extra=['Mara stoops. There is '+clue+'.','Mara fears '+fact+'. She keeps her voice steady.','Across the bay the inspector already knows '+fact+'. Neither of you has seen his warning.'][o.lens];break;
+  case 'dramatic-irony':
+    if(phase===3)break;
+    extra=(phase>=o.reveal?'You learn '+fact+'. ':'')+['Mara, unaware, smiles. “All checked.”','“Something feels wrong,” Mara says.','Mara points out the fault. “I know what’s wrong.”'][o.witness];break;
+  case 'unreliable':
+    extra='Mara’s noon log. “'+['I saw that '+fact+'.','I finished my rounds.','I found no damage.'][o.claim]+'” '+['','Noon photograph — '+clue+'.','Signed noon inspection — '+fact+'.'][o.proof];break;
+  case 'stopping-lines':case 'cycling-lines':case 'once-lines':{
+    const n=o.heard+beat;
+    const i=o.lesson==='stopping-lines'?Math.min(n,o.lines-1):o.lesson==='cycling-lines'?n%o.lines:n;
+    const phrases=[['A bell rings out.','A second note follows.','The echo hangs.','A low chime persists.'],['Gulls wheel overhead.','A gull cries out.','Wings brush the mast.','Gulls ride the wind.'],['A wave taps the pier.','Water curls underfoot.','Foam rustles.','The tide murmurs.']];
+    if(i<o.lines)extra=phrases[o.sound][i];break;
+  }
+  case 'danger-clock':{
+    const n=noise(s,o);
+    extra='Harbor alarm '+('●'.repeat(n))+('○'.repeat(o.danger-n))+' '+n+'/'+o.danger+(n===o.danger?' · Ferry closed.':'.');break;
+  }
+  case 'mixed-success':if(phase===0)extra=['The wreck will yield nothing.','Mara objects to taking the oil. Success costs '+o.strain+' trust.','Mara approves of salvage.'][o.result];break;
+  case 'flashback':
+    if(s.collected)extra='Earlier you hid '+o.cache+' tins. You spent '+o.effort+' h collecting them.';
+    else if(phase<3)extra='You remember a cache of '+o.cache+' tins. Collecting it takes '+o.effort+' h.';break;
+ }
+ return [title,extra?extra+' '+original:original];
+}
+function noise(s,o){return Math.min(o.danger,s.jobs.reduce((n,k)=>n+(k==='wreck'?o.ticks:1),o.alarm))}
+function scene(s,o){
  const welcome=o.greet===2&&o.rumor?['','“You heard what they said about my crew?”','“The lantern’s out. We have one tide.”'][o.rumor]:
    !o.greet||!o.visits?'“Last ferry out. Are you coming?”':o.visits===1?'“Back already?”':'“Visit '+(o.visits+1)+'. You know these ropes by now.”';
  const trust=s.trust>=4,respect=s.respect>=2;
@@ -247,6 +338,7 @@ function picture(s){
  '<path fill="#0e2334" d="M0 107H146V118H131V150H122V118H52V150H42V118H0ZM102 108V75H109V108ZM98 78L105 66L113 78Z"/><circle cx="105" cy="81" r="5" fill="#ffb951"/></svg>';
 }
 function detail(a,o){
+ if(plays.has(o.lesson))return a.reason||a.hint||'';
  if(!a.reason)return o.hint===2?a.effect:o.hint===1?a.price:'';
  if(o.lock===1)return null;
  if(o.lock===2)return a.reason;
@@ -254,52 +346,78 @@ function detail(a,o){
  return 'Locked · '+a.reason;
 }
 const views=new Set();
-let history=[],ledger=false;
+let history=[],ledger=false,local=false;
 function refresh(){for(const draw of views)draw()}
+const routeLimit=12;
+function ribbon(path){
+ return path?.length?'<ol class="f-track" aria-label="Story trace">'+path.map(([label,mark])=>
+  '<li'+(mark==='now'?' aria-current="step"':'')+'>'+(mark==='done'?'✓ ':'')+label+'</li>').join('')+'</ol>':'';
+}
 function mount(root){
  const live=root.id==='after';
  const board=document.createElement('div');board.className='ferry';root.append(board);
- let current,o,all,accepted=[];
+ let current,o,all,accepted=[],steps=[],interpret;
  function update(){
    if(!current)return;
-   const {state:s,log}=replay(o,history);accepted=log;
-   const [place,dialogue]=say(s,o),opts=options(s,o);
+   const {state:s,log,names}=replay(o,history);accepted=log;steps=names;
+   const play=plays.get(o.lesson),page=play?.scene(s,o);
+   const [place,dialogue]=page?[page.place,page.text]:say(s,o),opts=options(s,o);
+   const outcomes=play?.endings||Object.fromEntries(Object.keys(endings).map(k=>[k,labels[k]]));
+   interpret=page?.interpret;
    const distinct=new Set(all.map(x=>x.outcome));
-   const stats=[['Trust',s.trust],['Respect',s.respect],['Oil',s.oil],['Tide',s.hours+' h'],['Chart',s.chart?'Yes':'No']];
-   const win=['Get home','Guide both boats',o.oath?'Keep your promise':'Keep a promise (no oath taken)'][o.ending];
+   const stats=page?.stats||[['Trust',s.trust],['Respect',s.respect],['Oil',s.oil],['Tide',s.hours+' h'],['Chart',s.chart?'Yes':'No']];
+   const win=page?.goal||['Get home','Guide both boats',o.oath?'Keep your promise':'Keep a promise (no oath taken)'][o.ending];
    const button=(key,title,detail='',disabled=false)=>'<button data-key="'+key+'" '+(disabled?'disabled':'')+'>'+title+(detail?'<small>'+detail+'</small>':'')+'</button>';
-   const counts=all.length+' paths · '+distinct.size+' endings';
-   const path=log.map(k=>labels[k]).join(' → ');
-   let content='<div class="f-banner">'+picture(s)+'<strong>The Last Crossing</strong></div>'+
+   const counts=all.length+(all.length===1?' path · ':' paths · ')+distinct.size+(distinct.size===1?' ending':' endings');
+   const path=names.join(' → ');
+   let content='<div class="f-banner">'+picture(play?{...s,action:page.sceneIcon||'wait'}:s)+'<strong>The Last Crossing</strong></div>'+
      '<div class="f-stats">'+stats.map(([k,v])=>'<span>'+k+'<b>'+v+'</b></span>').join('')+'</div>'+
      '<div class="f-bar">'+button('undo','↶ Undo','',!history.length)+button('routes',ledger?'‹ Story':'Routes ↗')+'<span>'+counts+'</span></div>';
    const choices=opts.filter(a=>detail(a,o)!==null).map(a=>button(a.id,a.name,detail(a,o),!!a.reason)).join('');
    if(ledger){
-     content+='<div class="f-content"><b>All routes · '+all.filter(r=>r.win).length+' meet the goal</b><p>Choose an ending to play its shortest route. Counts include every legal sequence from the start.</p>';
-     for(const k of Object.keys(endings)){
-       const paths=all.filter(r=>r.outcome===k).sort((a,b)=>a.path.length-b.path.length);
-       content+=button('route-'+k,labels[k]+' · '+paths.length,paths.length?paths[0].path.map(k=>labels[k]).join(' → '):'Unreachable',!paths.length);
+     const pool=local?all.filter(r=>log.every((id,i)=>r.path[i]===id)):all;
+     content+='<div class="f-content"><b>'+(local?'From here':'From the start')+' · '+pool.filter(r=>r.win).length+' of '+pool.length+' meet the goal</b><p>Choose an ending to play its shortest route. Counts show possible sequences.</p>'+
+       button('scope',local?'Show all paths':'Keep my choices so far','',!local&&!log.length);
+     for(const [k,name] of Object.entries(outcomes)){
+       const paths=pool.filter(r=>r.outcome===k).sort((a,b)=>a.path.length-b.path.length);
+       content+=button('route-'+k,name+' · '+paths.length,paths.length?replay(o,paths[0].path).names.join(' → '):'Unreachable',!paths.length);
      }
      content+='</div>';
    }else{
-     content+='<div class="f-content"><div class="f-place">'+place+' · '+(s.at==='end'?(s.win?'Goal met':'Goal missed'):'Pilot Mara')+'</div><p aria-live="polite">'+dialogue+'</p>'+
+     content+='<div class="f-content"><div class="f-place">'+place+' · '+(s.at==='end'?(s.win?'Goal met':'Goal missed'):page?.speaker||'Pilot Mara')+'</div><p aria-live="polite">'+dialogue+'</p>'+
+       ribbon(page?.track)+(page?.aside?'<div class="f-aside">'+page.aside+'</div>':'')+
        (log.length!==history.length?'<div class="f-stop">Route stops here. The next choice is unavailable under these rules.</div>':'')+
+       (interpret?'<form class="f-command"><label>Type a command or choose below<input autocomplete="off" maxlength="60" placeholder="'+page.example+'"></label><button>Enter</button><small role="status"></small></form>':'')+
        (choices||button('again','Play again'))+'</div>';
    }
    const facts=['Goal · '+win,o.oath?['','Promise · Keep the light','Promise · Protect the pilot by ferry'][o.oath]:'',o.rumor?['','Pilots blamed','Broken beacon reported'][o.rumor]:'',path].filter(Boolean);
    content+='<div class="f-log">'+facts.join(' / ')+'</div>';
-   const conditions=current.keys.map(k=>rules[k][0]+' '+(rules[k][7]?.[o[k]]??o[k]));
-   content+='<div class="f-rule">'+conditions.join(' · ')+'<br>Ferry available on '+all.filter(r=>r.outcome==='sail').length+' paths · Beacon on '+all.filter(r=>r.outcome==='light').length+'</div>';
+   const conditions=current.keys.map((k,i)=>current.fields[i][0]+' '+(current.fields[i][7]?.[o[k]]??o[k]));
+   content+='<div class="f-rule">'+conditions.join(' · ')+'<br>'+(play?
+    all.filter(r=>r.win).length+' of '+all.length+' paths meet the goal.' :
+    'Ferry available on '+all.filter(r=>r.outcome==='sail').length+' paths · Beacon on '+all.filter(r=>r.outcome==='light').length)+'</div>';
    board.innerHTML=content;
  }
+ if(live)board.onsubmit=e=>{
+   e.preventDefault();
+   if(!interpret)return;
+   const input=e.target.querySelector('input'),result=interpret(input.value);
+   if(!result.id){
+     e.target.querySelector('small').textContent=result.error;
+     input.focus();input.select();return;
+   }
+   history=accepted.concat(result.id);refresh();
+   (board.querySelector('.f-command input')||board.querySelector('.f-content button:not(:disabled)'))?.focus({preventScroll:true});
+ };
  if(live)board.onclick=e=>{
    const key=e.target.closest('button')?.dataset.key;
    if(!key)return;
    if(key==='undo')history.pop();
-   else if(key==='routes')ledger=!ledger;
+   else if(key==='routes'){ledger=!ledger;local=false}
+   else if(key==='scope')local=!local;
    else if(key==='again')history=[];
    else if(key.startsWith('route-')){
-     history=all.filter(r=>r.outcome===key.slice(6)).sort((a,b)=>a.path.length-b.path.length)[0].path.slice();
+     history=all.filter(r=>r.outcome===key.slice(6)&&(!local||accepted.every((id,i)=>r.path[i]===id))).sort((a,b)=>a.path.length-b.path.length)[0].path.slice();
      ledger=false;
    }else history=accepted.concat(key);
    refresh();
@@ -313,19 +431,23 @@ function mount(root){
     if(live)for(const cb of views)if(cb!==update)cb();
   },
   reset(){if(live){history=[];ledger=false;refresh()}},draw(){},
-  saveView:()=>({history,ledger}),
+  saveView:()=>({history,ledger,local}),
   restoreView(data,here){
     if(!here||!Array.isArray(data?.history))return;
-    history=data.history.filter(id=>Object.hasOwn(labels,id)).slice(0,6);
-    ledger=data.ledger===true;refresh();
+    history=data.history.filter(id=>typeof id==='string'&&/^[a-z0-9-]{1,48}$/.test(id)).slice(0,routeLimit);
+    ledger=data.ledger===true;local=ledger&&data.local===true;refresh();
   },
-  promptSettings:()=>accepted.length?' Play these choices in order. '+accepted.map(id=>labels[id]).join(' → ')+'.':''
+  promptSettings:()=>steps.length?' Play these choices in order. '+steps.join(' → ')+'.':''
  };
 }
 window.guide={items,studies,sources:{},mount,title:'Narrative & dialogue systems',noun:'scenes',
  description:'The Last Crossing. Play a conversation at a fogbound harbour, then rewind or inspect the routes.',
  intro:'An original playable story. Choose a response, then try changing the rules mid-scene. The same choices replay until a gate blocks them. Undo takes back one action. Routes explores every legal path, including any repeated errands. A pinned comparison follows your choices with the earlier rules.',
  pairs:[
+ ['focalization','dramatic-irony','Restricted or privileged information?','Read the opening. Who knows more than the other people on the pier?'],
+ ['stopping-lines','cycling-lines','Hold or start again?','Set both cues to Bell, answer once and read the sound at the quay.'],
+ ['cycling-lines','once-lines','Repeat or go silent?','Set both to Water and advance beyond the last cue.'],
+ ['mixed-success','danger-clock','An immediate cost or a threshold?','Salvage after the warning and compare the reasons the ferry becomes unavailable.'],
  ['foldback','branching','Split or reunite?','Warn Mara and compare the next location.'],
  ['intent','voice','Intention or quotation?','Compare the labels before you answer.'],
  ['cosmetic','delayed','Attitude or consequence?','Warn Mara, then go to departure and compare launch access.'],
@@ -334,5 +456,5 @@ window.guide={items,studies,sources:{},mount,title:'Narrative & dialogue systems
  ['hub','salience','Offer jobs or select one?','Compare the job lists after the opening line.'],
  ['budget','deadline','Last hour','Try a repair before departure and compare the remaining options.'],
  ['outcomes','testing','Which endings survive?','Open Routes and compare the reachable endings.']
- ],model:{settings,begin,options,apply,replay,routes,say,detail}};
+ ],model:{settings,begin,options,apply,replay,routes,say,detail,plays,routeLimit}};
 })();

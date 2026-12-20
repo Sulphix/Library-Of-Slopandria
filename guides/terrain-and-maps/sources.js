@@ -300,3 +300,14 @@ const sources = {
   "https://courses.physics.illinois.edu/cs418/fa2025/text/faulting.html"
  ]
 }
+
+Object.assign(sources,{
+  terrainMetrics:['GDAL · TPI, TRI and roughness','https://gdal.org/en/stable/programs/gdaldem.html'],
+  localTerrain:['GRASS · Neighborhood statistics','https://grass.osgeo.org/grass-stable/manuals/r.neighbors.html'],
+  terrainAngle:['GRASS · Horizon angles','https://grass.osgeo.org/grass-stable/manuals/r.horizon.html'],
+  terrainSky:['GRASS · Sky-view visualization','https://grass.osgeo.org/grass-stable/manuals/addons/r.skyview.html'],
+  terrainSight:['GRASS · Terrain viewsheds','https://grass.osgeo.org/grass-stable/manuals/r.viewshed.html'],
+  mazeBinary:['Jamis Buck · Binary tree maze','https://weblog.jamisbuck.org/2011/2/1/maze-generation-binary-tree-algorithm'],
+  mazeSide:['Jamis Buck · Sidewinder maze','https://weblog.jamisbuck.org/2011/2/3/maze-generation-sidewinder-algorithm'],
+  mazeDivide:['Jamis Buck · Recursive division','https://weblog.jamisbuck.org/2011/1/12/maze-generation-recursive-division-algorithm']
+})

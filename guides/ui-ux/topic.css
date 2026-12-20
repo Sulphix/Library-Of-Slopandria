@@ -253,3 +253,40 @@
 .ux-stage .ux-tool button:focus-visible{outline-offset:1px}
 @media(max-width:760px){.ux-stage{height:clamp(320px,52dvh,470px)}}
 
+/* Waymark keyboard experiments. Keep the focus outline distinct from selection. */
+.wk .wk-main{margin-block:14px}
+body:not(.large) #frame:has(#before[hidden]) .wk>p{display:none}
+.wk .wk-main .wk-days th{padding:4px 0;font-size:clamp(11px,3.8cqw,14px);white-space:nowrap;letter-spacing:normal}
+.wk .wk-main :focus-visible{outline:3px solid #aa400d;outline-offset:1px;position:relative;z-index:1}
+.wk :is(.wk-row,[role=option],[role=menuitem]){display:block;width:100%;margin-block:4px;padding:8px 12px;border:1px solid #bbcfc5;border-radius:6px;cursor:pointer;background:white;text-align:left}
+.wk [role=group]{margin-inline-start:24px}
+.wk .wk-main [role=treeitem]:focus-visible{outline:none}
+.wk .wk-main [role=treeitem]:focus-visible>.wk-row{outline:3px solid #aa400d;outline-offset:1px}
+.wk .wk-main [aria-selected=true]>.wk-row,.wk .wk-main .wk-days [aria-selected=true]>button{background:#126154;color:white}
+.wk .wk-main [role=treeitem]:focus>.wk-row,.wk .wk-main [role=option]:focus{box-shadow:inset 4px 0 #ea9654}
+.wk .wk-echo{font-weight:650;margin-top:12px}
+.wk .wk-debug{font:13px/1.5 Consolas,monospace;padding:10px 12px;border-left:3px solid #f5bc75;border-radius:4px;color:#edfcde;background:#183c38;margin-block:8px}
+.wk .wk-main table{border-collapse:separate;table-layout:fixed;border-spacing:3px;width:100%;font-size:15px;text-align:center}
+.wk .wk-main td{background:white;border:1px solid #b1cac0;border-radius:5px;height:40px;padding:1px;cursor:pointer}
+.wk .wk-main td input[type=number]{margin:0;padding:4px}
+.wk .wk-main .wk-days{font-size:clamp(11px,3.8cqw,14px);border-spacing:2px}
+.wk .wk-main .wk-days td{height:30px;border:0;padding:0}
+.wk .wk-main .wk-days button{padding:0;width:100%;border:1px solid #b1cac0;font:inherit;min-height:32px}
+.wk .wk-main .wk-days .wk-adjacent button{background:#e2ede6;color:#415c53}
+.wk-month,.wk-pair{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.wk .wk-main fieldset{border:1px solid #adc5b9;padding:12px 20px}
+.wk .wk-main fieldset label{display:flex;gap:10px;align-items:center;margin:8px 0;cursor:pointer}
+.wk .wk-main fieldset label:first-of-type{font-weight:bold;padding-bottom:8px;border-bottom:1px solid #b1cac0}
+.wk .wk-track{position:relative;margin:50px 22px 35px;height:6px;border-radius:4px;background:#a4bcaf}
+.wk .wk-track span{position:absolute;height:100%;background:#116451}
+.wk .wk-main [role=slider]{position:absolute;display:grid;place-items:center;transform:translate(-50%,-95%);height:34px;width:34px;cursor:grab;touch-action:none;border-radius:50%;background:#125347;color:white;font-weight:650}
+.wk .wk-main [role=slider]:last-child{transform:translate(-50%,10%)}
+.wk .wk-main [role=slider]:focus-visible{outline-offset:3px}
+.wk .wk-pair label{flex:1}
+.wk-split{display:grid;grid-template-columns:var(--pos) 24px minmax(0,1fr);background:#fff;border:1px solid #acc6b9;border-radius:8px}
+.wk-split>div:not([role]){padding:8px;overflow:hidden;overflow-wrap:normal}
+.wk .wk-split [role=separator]{display:grid;place-items:center;cursor:col-resize;touch-action:none;color:white;background:#236257;font-size:26px}
+@media (forced-colors:active){
+  .wk [aria-selected=true]>.wk-row,.wk [role=option][aria-selected=true],.wk [aria-selected=true]>button{border:3px double Highlight}
+  .wk [role=slider],.wk [role=separator]{border:2px solid ButtonText}
+}

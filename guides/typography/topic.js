@@ -43,7 +43,7 @@ margin|Page margin|20|100|46|1| px
 heading|Headline size|85|168|133|1| px
 detail|Event size|14|42|24|1| px
 lines|Headline gap|75|174|118|1| px
-offset|Image position|-170|150|0|5| px
+offset|Image position|-170|150|0|1| px
 disc|Disc radius|45|242|143|1| px
 tilt|Headline angle|-22|22|0|1|°
 copies|Repetitions|1|12|5
@@ -168,10 +168,53 @@ outline|Outline lettering|stroke heading wght|An outline retains the contour but
 registration|Registration offset|ghost alpha tilt|Separating two impressions exposes a colored fringe along the letters.|Follow the edges of the second impression.|A strong offset creates a second competing word.|Offset one ink impression slightly down and right.
 bleed|Bleed and trim|bleed trim margin|Extra artwork past the planned cut protects against small shifts in the trim position.|Find where the white cut reaches bare edge stock.|Real bleed and safety margins depend on the print process.|Extend the background beyond the trim and keep text within the safe area.
 `);
+numbers(`
+hang|Quote outdent|0|75|48|1|% em
+proofsize|Proof size|26|42|34|1| px
+proofwidth|Text block|280|640|445|5| px
+jpSize|Letter size|24|42|35|1| px
+rubySize|Reading size|30|75|50|5|%
+jpGap|Line height|105|210|155|5|%
+screen|Dot spacing|6|44|24|1| px
+screenTurn|Screen angle|0|90|24|1|°
+coverage|Ink area|5|77|45|1|%
+trap|Edge overlap|0|20|9|1| px
+drift|Red plate shift|-24|24|7|1| px
+`);
+select('allowBreak','Soft hyphens','Ignore|Use marked breaks',1);
+select('nobreak','Time and units','Ordinary spaces|Keep together',1);
+select('orientation','Latin letters','Mixed|Upright|Sideways');
+select('combine','Two digits','Separate|Fit in one cell',1);
+select('ruby','Pronunciation','Off|Over|Under',1);
+select('printing','Red ink','Knockout|Overprint',1);
+select('viewPlate','Plate preview','Both|Teal only|Red only');
+add('Line edges','proof','cssBreaks linebreaks','Which characters belong together?',
+ 'CSS Text distinguishes optional hyphens from visible hyphens. The Unicode line breaking rules describe nonbreaking glue. The quotation example uses an explicit optical outdent to illustrate hanging punctuation across browsers.',
+ 'Compare the same width before and after the edit. Then narrow the column until the compromise becomes visible.',`
+soft-hyphens|Discretionary hyphens|allowBreak proofwidth=285 proofsize|A soft hyphen marks a possible break inside a long word. It stays invisible until the line breaks there.|Watch the end of the first line. Narrow the text block and check the same word at two widths.|Hand-picked points depend on language and spelling. They can still leave a long piece that overflows.|Mark optional hyphenation points in the festival copy. Verify that only chosen line endings show a hyphen.
+nonbreaking|Nonbreaking spaces|nobreak proofwidth=295 proofsize|A nonbreaking space keeps a number with its unit. The pair moves as a single piece if the line is short.|Look at 18 July and 500 m. Change the width until an ordinary space strands a number.|Too many joined words leave large gaps or force overflow when users enlarge the text.|Keep dates and distances together using nonbreaking spaces. Test the narrowest column and enlarged text.
+hanging-quotes|Hanging punctuation|hang proofwidth proofsize|A dark quotation mark can leave the first full letter looking indented. Moving just the first line toward the margin aligns that letter with the lines below.|Compare the E with the vertical rule. Stop when the left edge looks even with the next line.|The best offset depends on the glyph and face. Excessive outdent can clip the quote at a page edge.|Optically align an opening quote with the prose edge. Check the first letter against the rule and preserve the quote.
+`);
+add('Japanese typesetting','japan','vertical rubyGuide jpLayout','How do the columns and small characters read?',
+ 'The W3C explains vertical writing, sideways Latin runs, upright number combinations and ruby annotations. Echo Bay uses Japanese festival labels to compare these decisions. It uses a Japanese font on your device. The small reading for 港 is みなと, meaning harbor.',
+ 'Read the vertical version from the top of the rightmost column. Check Latin letters, the two date digits and the clearance around a reading.',`
+vertical-type|Vertical text orientation|orientation=1 jpSize jpGap|Vertical lines run top to bottom here and advance leftward. Mixed orientation keeps Japanese characters upright and turns Latin runs.|Find ECHO and compare its direction with 音楽. Adjust the space between columns.|Rotating an entire label also turns glyphs that normally stay upright. A language review and a suitable font still matter.|Set Japanese display text in vertical right-to-left columns. Verify the Latin name and reading order with a native reader.
+tate-chu-yoko|Tate-chu-yoko numerals|combine jpSize jpGap|Two digits can sit horizontally inside one upright cell in a vertical date. That shortens the date without turning the reader’s head.|Look for 18 before the day marker 日. Toggle the pair and compare the position of the next character.|Long runs will be squeezed. Restrict the treatment to short groups that remain readable at the intended size.|Combine the two date digits into one vertical cell and keep the other text in normal mixed orientation. Verify the result at label size.
+ruby|Ruby annotations|ruby rubySize jpGap|A small reading sits beside a base character. The relationship survives reflow because the markup links the two.|Watch the red みなと beside 港. Try the opposite side and reduce the distance between columns.|Very small readings or dense lines can become illegible. Pronunciation, grouping and placement depend on the language.|Attach a pronunciation with ruby and rt markup. Test over and under positions for collisions at the smallest size.
+`);
+add('Print separations','press','halftone trapping overprint','What is actually on each plate?',
+ 'Adobe describes screen frequency, trapping and overprint. This enlarged illustration uses circular dots and a two-ink multiply preview. The red shape moves independently of the opening in the teal plate. The distances are specimen pixels, with no press profile, absorbency or dot gain.',
+ 'Inspect each plate. Switch to both and displace the red plate to find exposed paper or an overlap.',`
+halftone-screen|Halftone screen|screen coverage screenTurn|A grid of small dots creates a lighter apparent tone. Changing the spacing also changes the dot radius here so the nominal ink area stays fixed.|Compare the dot field with the solid swatch on the right. Step back, then rotate the screen.|Display pixels can introduce patterns of their own. Screen spacing here is illustrative and cannot specify a press frequency.|Generate a halftone proof with constant fractional ink area. Verify spacing, dot size and angle at two magnifications.
+trap-ink|Trapping adjoining inks|trap drift viewPlate|A slightly smaller hole in the lower ink lets red overlap its edge. That overlap can close a paper-colored seam if a plate shifts.|At a seven-pixel shift, increase overlap from zero past seven. Inspect the shrinking hole in the teal plate.|Too much overlap creates a dark rim. Ask the printer for tolerances and which color should spread.|Preview a two-plate trap with controlled misalignment. Find the smallest overlap that closes the seam on both sides.
+overprint|Knockout and overprint|printing drift viewPlate|A knockout leaves a hole for the red shape. Overprinting keeps teal underneath, so the inks mix where they coincide.|Check teal only for a hole. Return to both and compare the center color and the edge at the same shift.|Real inks vary in opacity. A screen multiply blend is a teaching preview and cannot predict final color.|Show both ink separations for knockout and overprint. Keep plate positions fixed while verifying the shared area.
+`);
+
 const fonts=['Bay, sans-serif','Georgia, serif','Courier New, monospace','Arial, sans-serif'];
 const palettes=[['#f7e9c9','#16303a','#f3502e'],['#182d40','#fff3ce','#ffa13e'],['#d7e7ec','#14365f','#2973cc'],['#f5f4ed','#121318','#999892'],['#cbdebb','#432344','#ac5346']];
 const defaults=Object.fromEntries(Object.entries(fields).map(([k,f])=>[k,f[3]]));
-function render(item,v){
+function render(item,v,uid){
+ if(item.proof)return item.proof(item,v,uid);
  const o={...defaults},id=item.id;
  item.keys.forEach((k,i)=>o[k]=v[i]);
  const [paper,ink,accent]=palettes[o.palette],fg=id==='contrast'?'rgb('+[o.tone,o.tone,o.tone].join(',')+')':ink;
@@ -182,7 +225,42 @@ function render(item,v){
  const rect=(x,y,w,h,fill)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'"/>';
  const small='letter-spacing:2px;font-weight:650',footer=text(45,548,19,'ECHO BAY    /    TYPE LAB',small)+text(750,548,19,'EB—07','text-anchor:end');
  let content='';
- if(item.scene==='poster'){
+ if(item.scene==='proof'){
+   const quote=id==='hanging-quotes',soft=id==='soft-hyphens';
+   const copy=quote?'“Echo Bay belongs to us,” says Jo.':soft?'A night of im&shy;prov&shy;i&shy;sa&shy;tion at the pier.':'Doors open on 18 July, 500 m from the quay.';
+   const sample=live=>{
+     const block=live&&id==='nonbreaking'&&o.nobreak?copy.replace('18 July','18&nbsp;July').replace('500 m','500&nbsp;m'):copy;
+     const css='width:'+o.proofwidth/8+'cqw;font-size:'+o.proofsize/8+'cqw;line-height:1.13;hyphens:'+(live&&o.allowBreak?'manual':'none')+';text-indent:'+(live&&quote?-o.hang/100:0)+'em;';
+     return '<section style="height:25cqw"><b style="color:#a43620;font-size:2cqw;letter-spacing:.14em">'+(live?'LIVE SETTING':'REFERENCE')+'</b><div style="border-inline:1px dashed #bb5c45;margin-top:1.3cqw;'+css+'" lang="en">'+block+'</div></section>';
+   };
+   return '<div class="eb-paper"><div class="eb-label">ECHO BAY / '+item.title+'</div><div style="margin:3cqw 0 0 4cqw">'+sample(false)+sample(true)+'</div></div>';
+ }
+ if(item.scene==='japan'){
+   const jp=(live)=>{
+     const ruby=id==='ruby'&&live&&o.ruby;
+     const size=id==='ruby'?32:o.jpSize;
+     const css='writing-mode:vertical-rl; height:46cqw;line-height:'+o.jpGap/100+';font-size:'+size/8+'cqw;font-family:"Yu Gothic","Noto Sans CJK JP",sans-serif;text-orientation:'+(live&&id==='vertical-type'?['mixed','upright','sideways'][o.orientation]:'mixed')+';';
+     const port=ruby?'<ruby style="ruby-position:'+(o.ruby===2?'under':'over')+'">港<rt style="color:#a43620;font-size:'+o.rubySize+'%">みなと</rt></ruby>':'港';
+     const digits='<span style="color:#a43620;text-combine-upright:'+(id==='tate-chu-yoko'&&live&&o.combine?'all':'none')+'">18</span>';
+     return '<section style="width:49%;display:grid;justify-items:center;gap:2cqw"><b style="font-size:2cqw;letter-spacing:.14em">'+(live?'LIVE SETTING':'REFERENCE')+'</b><div lang="ja" style="'+css+'">ECHO BAY<br>'+port+'の音楽祭<br>七月'+digits+'日</div></section>';
+   };
+   return '<div class="eb-paper"><div class="eb-label">ECHO BAY / Harbor music festival · July 18</div><div style="display:flex;margin-top:3cqw">'+jp(false)+jp(true)+'</div></div>';
+ }
+ if(item.scene==='press'){
+   content=text(45,60,24,item.title,small)+line(45,84,755,84,2);
+   if(id==='halftone-screen'){
+     const d=o.screen,r=d*Math.sqrt(o.coverage/100/Math.PI);
+     content+='<defs><pattern id="'+uid+'-dots" width="'+d+'" height="'+d+'" patternTransform="rotate('+o.screenTurn+')" patternUnits="userSpaceOnUse"><circle cx="'+d/2+'" cy="'+d/2+'" r="'+r+'" fill="'+ink+'"/></pattern></defs>'+
+       rect(45,120,500,350,'url(#'+uid+'-dots)')+'<g opacity="'+o.coverage/100+'">'+rect(565,120,190,350,ink)+'</g>'+
+       text(45,518,19,'DOTS   /   '+o.screen+' px pitch    ·    '+o.screenTurn+'°',small)+text(565,518,19,o.coverage+'% TINT',small);
+   }else{
+     const clear=id==='overprint'&&o.printing,cutout=118-(id==='trap-ink'?o.trap:0);
+     const hole='M'+(400-cutout)+' 295a'+cutout+' '+cutout+' 0 1 0 '+cutout*2+' 0a'+cutout+' '+cutout+' 0 1 0 '+(-cutout*2)+' 0Z';
+     content+='<g style="isolation:isolate">'+(o.viewPlate!==2?'<path fill="#239b9b" fill-rule="evenodd" d="M45 115H755V475H45Z'+(clear?'':hole)+'"/>':'')+
+       (o.viewPlate!==1?'<circle cx="'+(400+o.drift)+'" cy="295" r="118" fill="#ee543a" style="mix-blend-mode:multiply"/>':'')+'</g>'+
+       text(45,523,20,['BOTH INKS','TEAL PLATE','RED PLATE'][o.viewPlate],small)+text(755,523,20,clear?'OVERPRINT':id==='trap-ink'?'TRAP   /   '+o.trap+' px':'KNOCKOUT','text-anchor:end');
+   }
+ }else if(item.scene==='poster'){
    const m=o.margin,x=585+o.offset,y=270,r=o.disc,reg=id==='registration';
    const image='<g opacity="'+(id==='blending'?o.alpha/100:1)+'" style="mix-blend-mode:'+['normal','multiply','screen','difference'][o.blend]+'">'+
      (o.mark===0?'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+accent+'"/>':'<g transform="rotate('+(o.mark===1?45:0)+' '+x+' '+y+')">'+rect(x-r*.85,y-r*.85,1.7*r,1.7*r,accent)+'</g>')+
@@ -232,12 +310,15 @@ function render(item,v){
 }
 function mount(root){
  const board=document.createElement('div');board.className='eb-board';root.append(board);
- return {set(item,v){board.innerHTML=render(item,v)},draw(){},reset(){}};
+ return {set(item,v){board.innerHTML=render(item,v,root.id||"type")},draw(){},reset(){}};
 }
 window.guide={items,studies,sources,mount,title:'Typography & graphic design',noun:'studies',
  description:'A print studio for an imaginary music festival. Live poster, type specimens and editorial page.',
  intro:'Study the same Echo Bay festival identity at three scales. The variable face is Roboto Flex. Serif, mono and Arial examples use fonts on your device. Distances are specimen units. Extreme settings intentionally expose collisions and clipping.',
  pairs:[
+ ['soft-hyphens','nonbreaking','Allow or prevent a break?','Narrow both blocks. Follow the marked word and the date.'],
+ ['vertical-type','tate-chu-yoko','A run or a cell?','Check the English name, then the short date.'],
+ ['trap-ink','overprint','Overlap the edge or the whole area?','Inspect each teal plate alone. Then compare the combined inks.'],
  ['weight','grade','Weight or grade?','Compare the right edge while you darken the letters.'],
  ['x-height','ascender','Body or stem?','Compare the top of x with the top of b.'],
  ['kerning','tracking','One gap or the whole run?','Check AV and the last M separately.'],

@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photography &amp; optics · Library Of Slopandria</title>
+<link rel="stylesheet" href="../art-direction/style.css">
+<link rel="stylesheet" href="../workbench/style.css">
+<script src="../state.js?v=2" defer></script>
+<script src="../skill.js?v=3" defer></script>
+<script defer src="../workbench/atlas.js?v=3"></script>
+<link rel="stylesheet" href="../workbench/atlas.css?v=3">
+<script defer src="set.js"></script>
+<script defer src="capture.js"></script>
+<script defer src="model.js"></script>
+<script defer src="focus.js"></script>
+<script defer src="exposure.js"></script>
+<script defer src="motion.js"></script>
+<script defer src="lenses.js"></script>
+<script defer src="instrument.js"></script>
+<script defer src="sensor.js"></script>
+<script defer src="macro.js"></script>
+<script defer src="lighting.js"></script>
+<script defer src="view.js"></script>
+<script defer src="../workbench/guide.js?v=8"></script>
+<link rel="stylesheet" href="../library.css?v=8">
+<script src="../library-data.js?v=9" defer></script>
+<script src="../library.js?v=7" defer></script>
+<link rel="stylesheet" href="../takeaways.css">
+<style>
+#extra .photo-detail,#photo-probe{font:600 14px/1.45 "Segoe UI",system-ui;color:var(--teal);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#extra .photo-detail{flex:1 1 270px;min-width:0}
+#photo-probe:not([hidden]){display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;width:100%;padding:10px 12px;border-radius:8px;background:#edf2eb}
+@media(min-width:1000px){#extra .photo-detail{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+#photo-probe label{color:inherit;display:flex;align-items:center;gap:10px;flex:1 1 148px}
+#photo-probe input{min-width:70px;flex:1;width:90px;padding:0}
+#photo-probe output{font:inherit;white-space:normal;overflow-wrap:anywhere}
+.stage:has(#play[hidden]) .time-strip{display:none}
+</style>
+</head>
+<body>
+<header id="vr-bar" data-guide="photography" data-label="Photography">
+<a class="vr-brand" href="../../index.html" aria-label="Library Of Slopandria home"><svg aria-hidden="true" width="31" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M2 5L16 11 30 5M2 11L16 17 30 11M2 17L16 23 30 17"/></svg><span>Library Of Slopandria</span></a>
+<button id="browse" aria-controls="library" aria-expanded="false">Browse topics ▾</button>
+</header>
+<div id="layout">
+<aside id="library">
+<div class="search">
+<label for="query">Find a topic <span id="count"></span></label>
+<input type="search" id="query" placeholder="Try shutter, bokeh, focus…">
+<div class="row"><button id="all" aria-pressed="true">All topics</button><button id="saved" aria-pressed="false">★ Starred</button></div>
+</div>
+<div id="families"></div>
+</aside>
+<main>
+
+<div class="heading">
+<div><div id="group" class="eyebrow"></div><h1 id="title"></h1></div>
+<div class="row"><button id="star" aria-label="Star topic" title="Star topic">☆</button><button id="prev" aria-label="Previous topic" title="Previous topic">←</button><button id="next" aria-label="Next topic" title="Next topic">→</button></div>
+</div>
+<section class="takeaways" aria-label="At a glance">
+<div><h2>Why it works</h2><p id="why"></p></div>
+<div><h2>Where it breaks down</h2><p id="limit"></p></div>
+</section>
+<div id="bench">
+<div class="stage">
+<div id="frame">
+<div id="after" class="view"></div>
+<div id="before" class="view" inert hidden></div>
+<div id="wipe" hidden>
+<span id="left"></span><span id="right"></span>
+<div id="grip" role="slider" aria-label="Before visible" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><b>‹ ›</b></div>
+</div>
+<div id="error" role="alert" hidden></div>
+</div>
+<div id="extra" class="tools row"></div>
+<div id="bar" class="tools row">
+<button id="play">Ⅱ Pause</button>
+<button id="advance" title="Pause and advance one tick">Step</button>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option value="1" selected>1× speed</option><option value="2">2× speed</option></select>
+<button id="home">Restart</button><button id="full">Enlarge</button><button id="download" hidden>↓ PNG</button>
+</div>
+<p class="cue"><b>Viewing tip</b> <span id="watch"></span></p>
+</div>
+<section class="panel">
+<div class="row"><h2>Experiment</h2><button id="reset">Reset</button></div>
+<div id="fields"></div>
+
+<div class="compare">
+<select id="pairs" aria-label="Try a guided comparison"><option value="">Try a guided comparison…</option></select>
+<div class="row"><button id="compare" class="primary" aria-pressed="false">Compare</button><button id="pin">Set as Before</button></div>
+<div class="row"><span id="baseline"></span><button id="restore">Use defaults</button></div>
+</div>
+</section>
+</div>
+<p class="help" id="intro"></p>
+<article>
+<section>
+<h2>Explore the sources</h2><div id="sources"></div></section>
+<section class="prompt"><h2><label for="request">Skill instructions</label></h2>
+<p class="skill-hint">Edit the instructions, then preview the skill and install it in your project.</p>
+<textarea id="request" rows="6"></textarea>
+<label><input id="include" type="checkbox" checked> Include live settings in the skill</label>
+<div class="row"><button class="primary" id="copy" aria-haspopup="dialog">Use this skill</button><button id="revert">Restore text</button><small id="status" role="status"></small></div>
+</section>
+</article>
+<details class="notes"><summary>How to use this guide</summary>
+<p>Choose <b>Set as Before</b>, then change a setting. Drag the divider or use its arrow keys. Home and End reveal an entire view. Choose <b>Show both views</b> to see both in full.</p>
+<p><b>Inspect pixels</b> adds a magnifier. Click a detail in the picture or move the Across and Down controls with the arrow keys to sample the displayed RGB values. The sampled colors include any exposure warnings.</p>
+<p>The cart crosses the scene in a repeated quarter-second pass. Play shows it at one sixteenth of its simulated speed. Pause, step or scrub to compare traces at the same instant. The camera re-centres between exposures in the panning study. All length readings in pixels refer to the 864-column synthetic photo before screen scaling.</p>
+<p>Except for the explicitly labeled camera exposure and lighting studies, exposure is kept comparable as the lens changes. The rendered set uses a rectilinear camera, a measured blur estimate and approximate softening. Use it to compare effects. For a real setup, check the exact lens, sensor, working distance and output size.</p>
+<p>This browser saves topics, settings, stars, comparisons and instruction edits when local storage is available. Reset restores the settings for this topic. <b>Use this skill</b> opens a preview with the current technique and your instructions.</p>
+<p>The examples are original studies designed to isolate a choice. Values are starting points for the demonstration. The sources open online.</p>
+</details>
+<div id="others"></div>
+</main></div>
+</body></html>

@@ -92,7 +92,7 @@ dialog.vr-dialog{position:fixed;width:min(610px,94vw);max-width:94vw;background:
 .vr-input:focus-within{box-shadow:inset 0 -2px var(--vr-green)}
 .vr-dialog .vr-input button{font:24px/1 Arial;padding:0;border:none;width:36px}
 .vr-results{overflow:auto;overscroll-behavior:contain;scroll-padding:6px;padding:8px}
-.vr-results strong,.vr-count{display:block;text-transform:uppercase;letter-spacing:1.55px;font:bold 11px/1.5 "Segoe UI",sans-serif;color:#8f4328}
+.vr-results strong,.vr-count,.vr-release-label{display:block;text-transform:uppercase;letter-spacing:1.55px;font:bold 11px/1.5 "Segoe UI",sans-serif;color:#8f4328}
 .vr-results strong{padding:10px 12px 5px}
 .vr-results p{margin:20px 12px}
 .vr-results a{display:flex;align-items:baseline;gap:6px 14px;justify-content:space-between;padding:11px 12px;font-weight:600;border-radius:7px}
@@ -150,4 +150,42 @@ dialog.vr-dialog{position:fixed;width:min(610px,94vw);max-width:94vw;background:
   #vr-bar .vr-strip{display:flex;flex:1;justify-content:center;overflow:hidden;min-width:0;gap:16px}
   #vr-bar .vr-switch{display:flex;flex-shrink:0}
   #vr-bar .vr-strip a{flex-shrink:0}
+}
+
+/* Release shelf sits above the unchanged guide grid. */
+.vr-home #whats-new{margin:0 0 22px;padding:14px 18px;background:#e6efe6;border-radius:12px;border:1px solid #c5d8ca;scroll-margin-top:74px}
+.vr-latest-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.vr-latest-head>div{display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}
+.vr-latest-head a{font-size:17px;font-weight:650}
+.vr-home #whats-new a:hover{text-decoration:underline;text-underline-offset:3px}
+.vr-latest-head button,#vr-new-guide{border:1px solid #8aafa0;padding:9px 14px;background:#fffef9;color:#1a544b;font:600 15px/1.35 "Segoe UI",sans-serif;border-radius:8px;cursor:pointer;max-width:100%}
+.vr-latest-head button:hover{background:#f8fffb;border-color:#1a544b}
+.vr-latest-head button::after{content:" ＋";margin-left:6px}
+.vr-latest-head button[aria-expanded=true]::after{content:" −"}
+#vr-additions{border-top:1px solid #bdd2c4;margin-top:14px;padding-top:12px}
+#vr-additions label{font-size:14px;font-weight:600;display:inline-block;margin:4px 10px 6px 0}
+#vr-new-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:16px;margin:17px 0 3px}
+#vr-new-list h3{margin:0 0 6px;font-size:15px;line-height:1.35}
+#vr-new-list a{display:block;width:fit-content;padding:3px 0;text-decoration:underline;text-decoration-color:#9bb9ae;text-underline-offset:3px}
+@media(max-width:600px){.vr-latest-head button,#vr-new-guide{width:100%}#vr-new-list a{padding:7px 0}}
+
+#lesson-note {grid-column:1/-1; margin:12px 0; border-block:1px solid var(--line,#d4d7cf); max-width:76ch}
+#lesson-note summary {cursor:pointer; justify-content:flex-start; min-height:44px; padding:10px 4px; font-size:15px}
+#lesson-note p {line-height:1.55; margin:4px 4px 14px; max-width:69ch}
+#lesson-note strong {font-size:14px; margin-inline:4px}
+
+/* Filters and release links use fragments so the Back button restores the shelf. */
+.vr-home #guides{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 20px;scroll-margin-top:calc(var(--vr-height) + 10px)}
+.vr-home #guides a,.vr-results .vr-more{display:flex;align-items:center;justify-content:center;gap:7px;font:600 14px/1.35 "Segoe UI",sans-serif;background:var(--vr-white);color:var(--vr-green);border:1px solid var(--vr-border);border-radius:8px;padding:8px 11px;cursor:pointer}
+.vr-home #guides a span{font-size:12px;font-weight:500;opacity:.85}
+.vr-home #guides a:hover,.vr-results .vr-more:hover{border-color:var(--vr-green)}
+.vr-home #guides a[aria-current]{background:var(--vr-green);border-color:var(--vr-green);color:white}
+.vr-grid article[hidden]{display:none!important}
+.vr-results .vr-more{width:100%;margin-block:8px}
+.vr-home #vr-other-release{display:inline-block;margin:7px 0 0 14px;text-decoration:underline;text-underline-offset:3px}
+#vr-new-list a,#vr-new-list h3,.vr-results a{overflow-wrap:anywhere;max-width:100%}
+@media(max-width:600px){
+  .vr-home #vr-other-release{margin:12px 0 2px}
+  .vr-home #guides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .vr-home #guides a{min-height:44px;text-align:center;padding:6px;line-height:1.2}
 }

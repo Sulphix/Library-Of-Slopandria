@@ -43,19 +43,19 @@
     sheet.textContent=css;
     document.head.append(sheet);
   };
-  g.intent=({id,title,why,watch,limit,prompt,fields,refs,note,mount,aliases=''})=>{
+  g.intent=({id,title,why,watch,limit,prompt,fields,refs,note,mount,aliases='',group='Interaction & intent',neighbors,check})=>{
     const keys=refs.map((pair,i)=>{
       const key='ix-'+id+'-'+i;
       g.sources[key]=pair;
       return key;
     });
     const [heading,evidence,task]=note;
-    const related=paths.find(path=>path.includes(id))?.filter(other=>other!==id);
+    const related=neighbors||paths.find(path=>path.includes(id))?.filter(other=>other!==id);
     g.items.push({
-      id,title,why,watch,limit,prompt,group:'Interaction & intent',intent:mount,related,
+      id,title,why,watch,limit,prompt,group,intent:mount,related,
       aliases:['interaction design predictive user intent debug overlay',synonyms[id],aliases].join(' '),
       fields:[...fields,['Debug overlay',0,1,1,1,'','Show geometry and measurements for inspection during development.',['Off','On']]],
-      refs:keys.join(' '), verify:task+' Test the intended action and a near miss. A predicted movement alone must never confirm an action.'
+      refs:keys.join(' '), verify:check||task+' Test the intended action and a near miss. A predicted movement alone must never confirm an action.'
     });
     g.studies.push([id,heading,keys.join(' '),evidence,task]);
   };

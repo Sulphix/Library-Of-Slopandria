@@ -1,7 +1,7 @@
 // Each note names its source keys separately from the proposed experiment.
 (()=>{
 const guide=window.guide;
-guide.scope="The presets study exterior form, mainly in US architecture. The comparisons below bring in buildings from other places and periods. A shared silhouette does not establish a shared history, use or method of construction. The model cannot test structural performance or climate comfort.";
+guide.scope="The garden presets focus on exterior form, mainly in US architecture. The other models isolate specific assemblies and regional precedents. They simplify details and use arbitrary units. A shared silhouette does not establish a shared history, use or construction method. These are visual studies only. They cannot establish stability, code compliance or climate performance.";
 Object.assign(guide.sources,{
   "case": [
     "Frank Lloyd Wright Trust · Robie House",
@@ -74,4 +74,25 @@ guide.studies=[
   ["butterfly chimney","Reading a roof in section","butterfly roof","The Library of Congress survey of the Breuer exhibition house records its butterfly roof. Its low line lies inside the outline. Two rooftop projections alone cannot tell you where a roof rises or falls.","Switch from gable to butterfly at the same rise. Locate the low point in each and request a section if the route of rainwater matters."],
   ["bars brick clapboard quoins","Real divisions and surface patterns","glass joints terms","A glazing bar separates lights. A mortar joint separates masonry units. A board lap creates an overlapping edge. Their shadows respond differently to viewing angle even when the front view looks like a grid.","Compare Front and Corner at close range. Name the parts that should project, the ones that only change color and the pattern that should turn the corner."]
 ];
+})();
+
+// Further readings tied to the interactive studies below.
+(() => {
+  const g=window.guide;
+  Object.assign(g.sources,{
+    "shade":["Level · Exterior shading","https://www.level.org.nz/passive-design/shading/external-shading/"],
+    "nrelShade":["US Department of Energy · Overhangs and fins at NREL (PDF)","https://www1.eere.energy.gov/buildings/publications/pdfs/commercial_initiative/sustainable_guide_ch4.pdf#page=10"],
+    "brise":["Virginia Tech · Geometry of external shading devices","https://vtechworks.lib.vt.edu/bitstream/handle/10919/109941/LD5655.V856_1985.M864.pdf?isAllowed=y&sequence=1#page=71"],
+    "bonds":["Historic England · Archaeological recording manual","https://historicengland.org.uk/content/docs/research/historic-england-archaeological-recording-manual-2018#page=58"],
+    "laurier":["Parks Canada · Château Laurier","https://parks.canada.ca/culture/designation/lieu-site/chateau-laurier"],
+    "regencyUK":["Historic England · Georgian and Victorian terraces","https://historicengland.org.uk/images-books/publications/conserving-georgian-victorian-terraced-housing/heag277-conserving-georgian-and-victorian-terraced-housing/#page=17"],
+    "hamilton":["Hamilton City Council · Villa forms","https://hamilton.govt.nz/assets/Uploads/Documents/Content-Documents/Property-Rates-and-Building/PC9-Historic-Heritage-and-Natural-Environments/PC9-Proposed-Changes/Appendices/Appendix-8-Built-Heritage-Part-4.pdf#page=162"]
+  });
+  g.studies.push(
+    ["louvers fins eggcrate","Which way should the sun screen face?","shade brise nrelShade","A brise-soleil is an external sun screen. Its depth and orientation determine the directions it obstructs. Horizontal members screen a high sun, while vertical fins can screen low light from the side. Look at the Thermal Test Facility in Golden, Colorado. Only the lower windows pair fins with overhangs. The example changes blade depth with the window trim. It does not simulate a climate.","Hold glazing and light fixed. Compare the three profiles in Corner view. Increase trim depth and inspect the glass between blades."],
+    ["english-bond flemish-bond header-bond","Read a wall one course at a time","bonds joints","A header shows the short end of a brick. A stretcher shows its long face. In English bond they occupy different courses. In Flemish bond they alternate in each course. End pieces are cropped here and do not model structural corners.","Zoom in at the doorway. Count the short ends in consecutive courses, then change only Wall pattern."],
+    ["canadian-hotel","A railway hotel silhouette","laurier","Parks Canada relates the steep roofs and pale masonry in Ottawa to a railway hotel tradition. A consistent silhouette gave widely separated hotels a recognizable identity.","Remove the turret, preserve the dormers and roof pitch, then compare the skyline from the same corner."],
+    ["regency","A frontage within a street","regencyUK","Historic England documents the increasing use of stucco in Regency terraces. Here the smooth surface and dark railings are cues to compare. They cannot date a building on their own.","Hide the balconies. Compare the resulting vertical emphasis with the same window dimensions."],
+    ["square-villa","A separate canopy","hamilton","Hamilton’s heritage study describes square villas and later adaptations. The frontal composition here uses a separate shallow veranda roof over a weatherboard wall.","Use the front camera. Remove the veranda and inspect the door and window symmetry without posts."]
+  );
 })();

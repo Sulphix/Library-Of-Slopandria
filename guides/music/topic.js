@@ -3,7 +3,7 @@ const title="Music composition",description="Hear the same phrase in different a
 const theory=['MusicTheory.net · Chord progressions','https://www.musictheory.net/lessons/57'];
 const tempo='Tempo/60 160 5/ BPM',root='Tonic/C,D,E,F,G,A,B',range='Register/Low,Middle,High';
 const chords=['I–IV–V–I','I–V–vi–IV','ii–V–I–I','I–IV–V–vi','I–IV–I–V'];
-window.atlas({title,description,scope:'Original loops use synthesized tones in equal temperament. They illustrate Western tonal conventions. Instrument families are approximated through spectrum, register and articulation. No acoustic samples are used. Select Listen to hear the score, or Compare to audition Before and After individually.',chapters:[
+window.atlas({title,description,scope:'The original loops use synthesized tones. Most examples use equal temperament. The tuning studies compare other ratios. The notes illustrate specific written, performed and game-music practices with simplified instruments. The rhythm and chord studies isolate one element of a style. Select Listen to hear the score, or Compare to audition Before and After individually.',chapters:[
 ['Chord progressions',['Sequence/'+chords.slice(0,3).join(','),root,tempo,range],
 [theory,['Music Theory for the 21st-Century Classroom · Progressions','https://musictheory.pugetsound.edu/mt21c/StandardChordProgressions.html'],['MusicTheory.net · Chords','https://www.musictheory.net/lessons/40']],
 'Read a chord as a vertical stack','Each column is a root-position triad. Uppercase numerals indicate major triads and lowercase indicate minor here. A new tonic transposes all voices together without changing interval patterns.','Follow the bass for four beats. Keep tempo fixed and compare the last two stacks.',[

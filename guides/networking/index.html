@@ -12,11 +12,25 @@
 <script defer src="topic.js?v=4"></script>
 <script defer src="labs.js?v=1"></script>
 <link rel="stylesheet" href="../workbench/atlas.css?v=3">
+<script defer src="timing.js?v=1"></script>
+<script defer src="playback.js"></script>
+<script defer src="matchmaking.js"></script>
+<script defer src="ratings.js"></script>
+<script defer src="sessions.js"></script>
+<script defer src="replication.js"></script>
+<script defer src="transport.js"></script>
+<script defer src="motion.js"></script>
+<script defer src="simulation.js"></script>
+<script defer src="fleet.js"></script>
+<script defer src="interest.js"></script>
 <script defer src="../workbench/guide.js?v=8"></script>
 <link rel="stylesheet" href="../library.css?v=8">
 <script src="../library-data.js?v=9" defer></script>
 <script src="../library.js?v=7" defer></script>
 <link rel="stylesheet" href="../takeaways.css">
+<style>
+#extra .net-summary{flex:1 0 100%;min-width:0;font:600 14px/1.45 "Segoe UI",system-ui;color:#15544e;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <header id="vr-bar" data-guide="networking">
@@ -27,7 +41,7 @@
 <aside id="library">
 <div class="search">
 <label for="query">Find a topic <span id="count"></span></label>
-<input type="search" id="query" placeholder="Try prediction, jitter, rollback…">
+<input type="search" id="query" placeholder="Try rollback, matchmaking, ping…">
 <div class="row"><button id="all" aria-pressed="true">All topics</button><button id="saved" aria-pressed="false">★ Starred</button></div>
 </div>
 <div id="families"></div>
@@ -86,7 +100,7 @@
 </article>
 <details class="notes"><summary>How to use this guide</summary>
 <p>Choose <b>Set as Before</b>, then change a setting. Drag the divider or use its arrow keys. Home and End reveal an entire view. Choose <b>Show both views</b> to see both in full.</p>
-<p>Use Scrub to pause at a particular event. Step advances one unit of the displayed clock. Set as Before preserves the settings and leaves the clock in place. Both sides advance together. When one version finishes first, its last frame stays visible until the longer run ends. Packet timing and player actions are simulated locally.</p>
+<p>Use Scrub to pause at a particular event. Step advances one unit of the displayed clock. Set as Before preserves the settings and leaves the clock in place. Both sides advance together. When one version finishes first, its last frame stays visible until the longer run ends. Inspect jumps to a useful comparison point. Final shows the last tick of a trace. Packet timing, ratings, room records and player actions are simulated locally.</p>
 <p>This browser saves topics, settings, stars, comparisons and instruction edits when local storage is available. Reset restores the settings for this topic. <b>Use this skill</b> opens a preview with the current technique and your instructions.</p>
 <p>The examples are original studies designed to isolate a choice. Values are starting points for the demonstration. The sources open online.</p>
 </details>

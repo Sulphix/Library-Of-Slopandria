@@ -1,0 +1,27 @@
+#extra .chart-reading {
+  flex: 1 1 22em; margin: 0; color: #234340; font: 520 15px/1.5 "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums; min-width: 0; overflow-wrap: anywhere;
+}
+#extra .chart-data { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+#extra .chart-data[open] { flex-basis: 100%; }
+#extra .chart-data summary {
+  display: list-item; cursor:pointer; padding: 8px 11px; border: 1px solid #a6bfb1;
+  background: #fffef9; border-radius: 6px; font: 600 14px/1.4 "Segoe UI",sans-serif; color: #12645c;
+}
+#extra .chart-data summary:focus-visible, #extra .chart-scroll:focus-visible { outline: 3px solid #b9552d; outline-offset: 2px; }
+.chart-scroll { overflow: auto; margin: 6px 0 8px; max-height: min(226px,33dvh); border: 1px solid #cbdbd4; border-radius: 7px; background: #fffefa; }
+.chart-scroll table { width: 100%; border-collapse: separate; border-spacing: 0; color: #183535; font: 14px/1.5 "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+.chart-scroll td,.chart-scroll th { padding: 5px 10px; white-space: nowrap; text-align: right; border-top: 1px solid #e3ebe5; }
+.chart-scroll caption { font-weight: 600; padding: 7px 10px; text-align: left; }
+.chart-scroll tr>:first-child { text-align: left; }
+.chart-scroll tbody tr:nth-child(even) {background:#f4f7f0}
+.chart-scroll tbody tr:hover {background:#e5f1e7}
+.chart-scroll thead th {position: sticky; top: 0; background: #e4efe8;}
+#extra:has(.chart-data[open]) {gap: 6px;}
+#bench .stage:has(.chart-data[open]) {position:relative; top:0;}
+@media (max-width:760px) {
+  #extra .chart-reading {flex-basis:100%; font-size:14px;}
+  #extra .chart-data summary {padding-block:10px;}
+}
+#frame .view canvas.chart-cursor {cursor:crosshair;touch-action:pan-y;}
+#frame .view canvas.chart-cursor:focus-visible {outline:3px solid #b9552d;outline-offset:-3px}

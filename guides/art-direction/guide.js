@@ -103,7 +103,13 @@ const pairs=[
  ['accent','complement','How can the roof stand out?','Compare two ways of directing attention. Mute everything except the red roof or give the sea a strong opposing colour.'],
  ['mist','dream','Mist or soft focus?','Check the close sail and the far ridge. Mist follows distance. Diffusion spreads bright detail even in front.'],
  ['golden-hour','blue-hour','Golden hour or blue hour?','Look at the lantern. Warm daylight blends its glow into the sky. Cool twilight makes it an accent.'],
- ['noir','sepia','Noir or sepia?','A brown tint and dense black shadows are separate choices. Ask for the contrast and the tint independently.']
+ ['salt-print','platinum','Paper texture or tonal scale?','Check the roof edge and the transition between dark rocks and water.'],
+ ['cyanotype','solarisation','Single blue or reversed tones?','Track the lightest part of the tower while adjusting the tonal response.'],
+ ['lead-glass','cloisonne','Dark lead or bright wire?','Compare the boundaries between adjoining areas of color.'],
+ ['tesserae','patchwork','Set pieces or sewn patches?','Compare the shape and spacing of the small joints.'],
+ ['tapestry','cross-stitch','Rows or crossed threads?','Look closely at the sky and check which direction the yarn travels.'],
+ ['noir','sepia','Noir or sepia?','A brown tint and dense black shadows are separate choices. Ask for the contrast and the tint independently.'],
+ ...studyPairs
 ];
 pairs.forEach(([a,b,label],i)=>{const o=el('option',label);o.value=i;$('pairs').append(o)});
 $('pairs').onchange=()=>{
@@ -141,11 +147,13 @@ function browse(show){
   }
 }
 function choose(s,link=true){
-  if(link&&location.hash!=='#'+s.id)location.hash=s.id;
+  if(link)memory.setTopic(s.id);
   current=s;document.title=s.title+' · Art styles & visual direction';
+  $('unit-axes').hidden=true;
   $('title').textContent=s.title;
   $('group').textContent=s.group+'  /  '+String(styles.indexOf(s)+1).padStart(3,'0')+' of '+styles.length;
   for(const key of ['why','limit','watch'])$(key).textContent=s[key];
+  window.showLessonNote(s.id);
   $('sources').replaceChildren();
   for(const [title,url] of s.refs){
     const a=el('a',title+' ↗');a.href=url;a.target='_blank';a.rel='noopener';$('sources').append(a);
@@ -211,14 +219,25 @@ $('download').onclick=()=>{paint();const a=el('a');a.href=canvas.toDataURL();a.d
 $('request').oninput=()=>{drafts.set(current.id,$('request').value);$('status').textContent=''};
 $('revert').onclick=()=>{drafts.delete(current.id);$('request').value=textPrompt();$('status').textContent=''};
 window.guideSkill.bind(()=>({
-  topic:current,
+  topic:{...current,verify:current.verify||window.lessonNotes[current.id]?.verify},
   settings:current.fields.map(([label,,hint],i)=>'- **'+label+'** '+current.values[i]+'%'+(hint?' — '+hint:'')).join('\n')+
     '\n- Sun direction '+view[3]+'°'+
     '\n- Camera offset '+(view[0]*180/Math.PI).toFixed(1)+'° horizontal, '+(view[1]*180/Math.PI).toFixed(1)+'° vertical, zoom '+view[2].toFixed(2)+'×'+
     (comparing&&before?'\n\nBefore · '+before.title+'\n\n'+before.fields.map(([label],i)=>'- '+label+' '+before.values[i]+'%').join('\n'):'')
 }));
 function paint(){
-  try{render(current,time,view,comparing?before:null,split);$('error').hidden=true}
+  try{
+    const axes=render(current,time,view,comparing?before:null,split);
+    const unit=$('unit-axes');
+    unit.hidden=!axes;
+    if(axes){
+      const readout=(comparing?'After · ':'')+'Projected unit lengths · '+
+        axes.map((n,i)=>['X circle','Y square','Z diamond'][i]+' '+n.toFixed(3)).join(' · ')+
+        '. Reset view and Reset restore the named projection.';
+      if(unit.textContent!==readout)unit.textContent=readout;
+    }
+    $('error').hidden=true;
+  }
   catch(e){$('error').textContent=e.message;$('error').hidden=false;playing=false;play()}
   dirty=false;
 }

@@ -1,8 +1,8 @@
 (() => {
-const title="2D illustration techniques",description="Draw a stroke and replay it with different brushes. Compare ink washes, printing surfaces and color layers.";
+const title="2D illustration techniques",description="Sketch with different brushes, shape vector curves and compare paint, ink and print techniques. Explore depth, technical drawings and comics.";
 const inkRef=['The Met · Ink','https://www.metmuseum.org/perspectives/materials-and-techniques-drawing-ink'];
 const getty=['Getty · Hatched! Creating Form with Line','https://www.getty.edu/art/exhibitions/hatched/index.html'];
-window.atlas({title,description,scope:'Original drawings, repeatable paper marks and a sketch pad. The pear is lit from the upper left. Stroke and print studies isolate visible effects. They are approximations of tools, pigments and printing processes.',chapters:[
+window.atlas({title,description,scope:'Adjust an original drawing or try a technique on the drawing pad. The pear is lit from the upper left. Simulated marks isolate visible effects. The pen, specimen and comic panels are invented examples.',chapters:[
 ['Line weight',['Contour/1 12/ px','Shadow emphasis/0 100 1/%','Detail width/0.5 4 0.5/ px','Lost edge/0 90 5/%'],
 [inkRef,['National Gallery of Art · Drawing basics','https://www.nga.gov/educational-resources/explore-basics-drawing']],
 'Separate outline and interior','Line hierarchy can describe depth using width, contrast or omission. The outer contour and the interior veins have independent weights here. The light edge fades first.','Match all widths, then thin only the interior. Zoom out and check whether the leaf still reads.',[

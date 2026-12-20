@@ -19,3 +19,26 @@
 .f-log,.f-rule{color:#b5cfd0;font-size:13px;padding:0 4% 12px}
 .f-rule{margin:0 4%;padding:10px 0 15px;border-top:1px solid #304a5d;color:#f6d6a1}
 @container(max-width:400px){.f-stats span{font-size:11px}.f-bar span{font-size:11px}.ferry button{font-size:12px;padding:7px}.f-stats b{font-size:15px}.ferry .f-content button{font-size:14px}}
+
+/* Short plays use words and marks together so the trace works in one color. */
+.ferry .f-stats span{min-width:0;overflow-wrap:anywhere}
+.ferry .f-stats b{font-variant-numeric:tabular-nums}
+.ferry .f-track{display:flex;flex-wrap:wrap;gap:4px;padding:0;list-style:none;margin:0 0 10px}
+.ferry .f-track li{padding:5px 8px;line-height:1.35;font-size:13px;border:1px solid #41647a;border-radius:4px;color:#c9e6e9}
+.ferry .f-track [aria-current]{background:#f8cf87;color:#13293a;font-weight:650;border-color:#f8cf87}
+.ferry .f-aside{font-size:14px;color:#b9dcd5;margin-bottom:12px}
+.ferry .f-command{display:flex;align-items:end;gap:4px 8px;flex-wrap:wrap;margin:14px 0}
+.ferry .f-command label{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1;font-size:13px;color:#b9dcd5}
+.ferry .f-command input{min-width:0;width:100%;padding:9px 10px;border:1px solid #8ccfca;background:#fff9ed;color:#15304a;border-radius:6px;font:16px/1.3 Consolas,monospace}
+.ferry .f-command input::placeholder{color:#536579;opacity:1}
+.ferry .f-content .f-command button{width:auto;margin:0;padding:10px 12px;border:1px solid #77bbaf}
+.ferry .f-command small{display:block;flex-basis:100%;color:#ffd39e}
+.ferry :is(button,input):focus-visible{outline:2px solid #ffdc8c;outline-offset:2px}
+.ferry .f-content button,.ferry .f-log{overflow-wrap:anywhere}
+#families .questions{padding-bottom:4px}
+.questions summary{justify-content:flex-start;background:#e6f0eb;color:var(--teal);border-radius:8px}
+.questions button{display:block;width:100%;text-align:left;background:transparent;border:0;padding:10px 12px;line-height:1.45;font-weight:450;font-size:14px}
+.questions button+button{border-top:1px dotted var(--line);border-radius:0}
+.questions button:is(:hover,:focus-visible){background:var(--pale);color:var(--teal)}
+.questions summary:hover{background:#d8eae2}
+@container(max-width:400px){.ferry .f-stats b{font-size:14px}.ferry .f-stats{gap:4px}.ferry .f-track li{font-size:12px;padding:4px 6px}}

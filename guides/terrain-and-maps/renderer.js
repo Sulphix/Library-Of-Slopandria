@@ -1,13 +1,16 @@
 // The same functions run in an offline Blob worker or on the page if the
 // browser doesn't support worker canvases. No network request or build step.
+const studyModels={sculpt:sculptModel,survey:samplingModel,patterns:patternModel,water:drainageModel,shape:landformModel}
 function createEngine(){
  const terrain=terrainEngine()
  const dungeon=dungeonEngine(terrain)
  const layout=mapEngine(terrain,dungeon)
+ const fields=fieldEngine(fieldPresets,studyModels)
  return function draw(ctx,job){
    ctx.save()
    try{
-     if(job.kind==='Terrain render')terrain.paint(ctx,job.name,job.seed,job.options)
+     if(job.kind==='Field study')fields.draw(ctx,job.name,job.seed,job.options)
+     else if(job.kind==='Terrain render')terrain.paint(ctx,job.name,job.seed,job.options)
      else layout(ctx,job.name,job.seed,job.options)
    }finally{ctx.restore()}
  }
@@ -23,7 +26,9 @@ function workerMain(){
  }
 }
 function workerScript(){
- return [terrainEngine,dungeonEngine,mapEngine,createEngine].map(fn=>fn.toString()).join('\n')+
+ const modes=Object.entries(studyModels).map(([k,f])=>k+':'+f.toString()).join(',\n')
+ return 'const studyModels={'+modes+'},fieldPresets='+JSON.stringify(fieldPresets)+';\n'+
+   [terrainEngine,dungeonEngine,mapEngine,fieldEngine,createEngine].map(fn=>fn.toString()).join('\n')+
    '\n;('+workerMain.toString()+')()'
 }
 

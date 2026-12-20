@@ -16,7 +16,20 @@
 <script defer src="relief-controls.js"></script>
 <script defer src="layout-controls.js"></script>
 <script defer src="dungeon-controls.js"></script>
+<script defer src="research.js"></script>
+<script defer src="field-engine.js"></script>
+<script defer src="drainage.js"></script>
+<script defer src="drainage-studies.js"></script>
+<script defer src="landforms.js"></script>
+<script defer src="landform-studies.js"></script>
+<script defer src="patterns.js"></script>
+<script defer src="pattern-studies.js"></script>
+<script defer src="sampling.js"></script>
+<script defer src="sampling-studies.js"></script>
+<script defer src="sculpt.js"></script>
+<script defer src="sculpt-studies.js"></script>
 <script defer src="renderer.js"></script>
+<script defer src="../lesson-notes.js"></script>
 <script defer src="guide.js?v=6"></script>
 <link rel="stylesheet" href="../library.css?v=8">
 <script src="../library-data.js?v=9" defer></script>
@@ -73,7 +86,11 @@
 </section>
 </div>
 <dialog id="viewer" aria-label="Enlarged map comparison"><div class="lab"></div></dialog>
-<section id="notes"><div id="sources"></div></section>
+<section id="notes"><details id="lesson-note" hidden>
+  <summary>Research and a test to try</summary>
+  <p data-evidence></p><strong>Try it</strong><p data-experiment></p>
+</details>
+<div id="sources"></div></section>
 </div>
 <section class="prompt"><div class="intro"><label for="request">Skill instructions</label><span>Adjust the constraints to fit your world.</span></div>
 <p class="skill-hint">Edit the instructions, then preview the skill and install it in your project.</p>

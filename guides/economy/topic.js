@@ -357,7 +357,121 @@ add('allocation','Opportunity cost','converter purchase',[param('Labor hours per
   'Fish sell instantly in unlimited quantities. Nonfinancial benefits are outside this calculation.',
   'Compare fishing and hauling using a shared labor budget. Identify the sale price where the two assignments break even.');
 
+group='Keeping shops supplied';
+// Sell, place orders against the inventory position, then unload goods due this hour.
+// A boat sent at h first supplies customers at h+lead+1.
+function supplies(point,lead,burst,period=0){
+  let stock=48,lost=0,pipeline=0;
+  const boats=[];
+  return h=>{
+    if(h){
+      const orders=4+(h%9===0?burst:0);
+      lost+=max(0,orders-stock);stock=max(0,stock-orders);
+      const position=stock+pipeline;
+      const send=period?(h%period===0?max(0,point-position):0):(position<=point?24:0);
+      boats[h+lead]=send;pipeline+=send;
+      const arrival=boats[h]||0;stock+=arrival;pipeline-=arrival;
+    }
+    return [stock,pipeline,lost];
+  };
+}
+const shipTime=()=>param('Boat travel',1,12,4,' h'),rush=()=>param('Extra every 9 h',0,36,14);
+const stockStats='On shelf|On boats|Missed sales';
+add('reorder-point','Reorder point','stockbook',[param('Reorder at',0,80,16),shipTime(),rush()],'units',stockStats,
+  (point,lead,burst)=>supplies(point,lead,burst),
+  'A shop can run out while its next shipment is on the way. The reorder point is the inventory level that triggers a fresh order. After sales, this shop orders 24 units if stock on hand plus incoming stock reaches or falls below that threshold.',
+  'Look for the gold step up before the shelves empty. Boats unload after sales, so four hours at four sales per hour takes 16 units of cover.',
+  'A burst can leap past the trigger. This shop sends at most one boat each hour and drops unmet requests.',
+  'Replenish a vendor from inventory position. Show shelf units, incoming crates and missed sales in order of events.');
+add('safety-stock','Safety stock','stockbook',[param('Reserve',0,48,14),shipTime(),rush()],'units',stockStats,
+  (reserve,lead,burst)=>supplies(4*lead+reserve,lead,burst),
+  'Place the same 24-unit order earlier by adding spare units to normal travel demand. The reserve buys time when demand spikes.',
+  'At hour 12 compare reserves of 0, 14 and 16 with four hours of travel and 14 extra orders. Missed sales fall from 14 to 2 to zero. A 14-unit reserve still orders one hour too late.',
+  'The reserve is a planning allowance. Customers can buy it. A regular scripted rush does not establish a statistical service level.',
+  'Add a vendor reserve to four units per transit hour. Replay a demand surge and measure both idle stock and missed purchases.');
+add('periodic-review','Periodic inventory review','stockbook',[param('Review every',1,16,6,' h'),shipTime(),param('Order up to',12,120,48)],'units',stockStats,
+  (cycle,lead,target)=>supplies(target,lead,14,cycle),
+  'A scheduled review orders just enough to restore stock plus inbound units to a target. The target must cover the wait until the next review as well as transit.',
+  'Follow the steps in the gold line. Try a slower review with the same target and read the cumulative missed sales.',
+  'Four sales per hour plus fourteen extra every ninth hour is a scripted test. It excludes backorders and delivery fees.',
+  'Model periodic vendor ordering and compare idle inventory with missed purchases while preserving demand and transit rules.');
+
+group='Auction payments';
+function bids(rule){
+  return (ours,count,ceiling,random)=>{
+    let spend=0,proceeds=0,wins=0;
+    return h=>{
+      if(h){
+        const rivals=Array.from({length:count},()=>1+floor(ceiling*random()));
+        const sorted=[ours,...rivals].sort((a,b)=>b-a);
+        const won=ours>max(...rivals); // ties go to a rival
+        const charge=sorted[rule==='second'?1:0];
+        wins+=+won;
+        spend+=rule==='all'?ours:won?charge:0;
+        proceeds+=rule==='all'?sorted.reduce((a,b)=>a+b):charge;
+      }
+      return [spend,proceeds,wins];
+    };
+  };
+}
+const bidFields=()=>[param('Your bid',1,120,65),param('Rivals',1,10,3),param('Rival ceiling',20,120,80)];
+const bidStats='You paid|Seller receipts|Your wins';
+add('first-price','First-price auction','bidbook auctionlecture',bidFields(),'coins',bidStats,bids('first'),
+  'Bids stay hidden until one item is awarded each hour. The highest bidder pays their full offer. Raising your bid can buy more wins at a higher price.',
+  'Start with one rival. Each green jump costs exactly your offer. Ties go to the rival.',
+  'Rivals draw whole bids uniformly from one to the ceiling. They never learn, withdraw or run out of coins.',
+  'Settle sealed bids at the winner’s own offer. Replay ties and losses and audit the seller ledger against charges.');
+add('second-price','Second-price auction','bidbook auctionlecture',bidFields(),'coins',bidStats,bids('second'),
+  'The highest bid wins, but the runner-up sets the price. You can raise your ceiling without paying extra on rounds you already won.',
+  'Pin First-price auction with the same seed. Compare identical win totals and the smaller or equal payment on each win. Rivals win ties.',
+  'Values and strategy are absent. A different price rule may change real bidding, so the fixed-bid comparison cannot predict live revenue.',
+  'Charge only the second-highest offer to the winner. Verify matched allocations, ties and receipts against first-price settlement.');
+add('all-pay','All-pay contest','auctionlecture',bidFields(),'coins',bidStats,bids('all'),
+  'Every bidder spends their offer even though only one bidder wins. A losing streak still drains coins.',
+  'Lower your bid below the rival ceiling. Your payments climb steadily even when your wins stall. Ties favor rivals.',
+  'This is a fictional contest with unlimited balances. Showing costs does not establish whether repeated losses feel fair.',
+  'Compare an all-pay contest with winner-only settlement on identical offers. Include the price of losing and check total receipts.');
+
+group='Reward uncertainty';
+// The last cell absorbs all outcomes at or above the recipe target.
+function recipe(shortfall){
+  return (odds,rolls,target)=>{
+    const p=odds/100,mass=Array(target+1).fill(0);mass[0]=1;
+    return h=>{
+      if(h)for(let k=0;k<rolls;k++){
+        for(let i=target;i>0;i--)mass[i]=(i===target?1:1-p)*mass[i]+mass[i-1]*p;
+        mass[0]*=1-p;
+      }
+      const mean=h*rolls*p;
+      const ready=min(100,100*mass[target]);
+      return shortfall?[mass.reduce((sum,w,k)=>sum+(target-k)*w,0),max(0,target-mean),ready]:
+        [ready,100*(1-mass[0]),mean];
+    };
+  };
+}
+const rollFields=()=>[pct('Chance per roll',12,1),param('Rolls per hour',1,12,2),param('Shards needed',2,48,8)];
+add('drop-quota','Chance of finishing a set','binomial',rollFields(),'players (%)','Set complete %|At least one %|Mean drops',recipe(false),
+  'A recipe needs several successes. Each roll moves some probability from each shard count to the next until it reaches the recipe total.',
+  'Find the hour when the mean reaches the price. Compare how many players own a shard with how many can craft.',
+  'All shards are interchangeable and every roll is independent. A collection of unique pieces needs a different model.',
+  'Calculate the fraction able to craft by each hour from a binomial distribution. Distinguish the first drop from the full requirement.');
+add('expected-deficit','Expected shard deficit','binomial',rollFields(),'shards','Mean still needed|Gap at mean|Set complete %',recipe(true),
+  'Surplus on a lucky account cannot fill another account’s shortage. Count missing shards per account before averaging.',
+  'Where the dashed gap reaches zero, read the solid line. That is the expected cost per account of gifting exactly the missing pieces.',
+  'This assumes no trading and one recipe per account. A gift sized to the mean deficit will still miss some players.',
+  'Estimate catch-up grants by weighting each positive shard shortfall by its probability. Verify that overfilled accounts get zero.');
+add('payout-spread','Payout standard deviation','binomial',[pct('Win probability',20,1),param('Rolls per hour',1,10,2),param('Coins per win',1,100,25)],'coins','Mean payout|Standard deviation|Rolls so far',
+  (odds,rolls,pay)=>h=>{const p=odds/100,n=h*rolls;return [pay*n*p,pay*Math.sqrt(n*p*(1-p)),n]},
+  'Two tables can pay the same average while one spreads rewards much farther apart. Standard deviation measures that spread in coins.',
+  'Halve the odds and double the payout. Keep rolls fixed and compare the dashed lines at the same hour.',
+  'This is the theoretical spread of independent fixed prizes. One standard deviation is neither a guarantee nor a worst-case loss.',
+  'Match expected earnings across reward tables. Compare payout standard deviations and check the zero spread when every roll wins.');
+
 const pairs=[
+ ['reorder-point','safety-stock','Order before the rush?','Use the same boats and extra demand. Set the trigger to four times travel, then test a reserve.'],
+ ['first-price','second-price','Who sets the price?','Keep bids and seed equal. Count wins, then compare what the same wins cost.'],
+ ['first-price','all-pay','Does a loss cost coins?','For the same offers and winners, inspect cumulative spending in a losing streak.'],
+ ['drop-quota','expected-deficit','How many need help and how much?','Use matching odds and recipes. Compare the completion share against shards missing per account.'],
  ['xp-curve','exponential','Added cost or compound growth?','Use 100 hours. Match both first prices and compare the width of the final stair.'],
  ['wallet','quota','Storage or earning limit?','Show both views. Does the wallet stop growing forever or start again each window?'],
  ['sink','repair','Steady or periodic upkeep?','Use 24 hours. Compare when coins leave each wallet.'],
@@ -369,13 +483,40 @@ const pairs=[
  ['transfer','fee','Total supply or seller income?','The same sales produce seller receipts and a change in total currency. Check whether the fee agrees.'],
  ['fee','listing','Charge on sale or on attempt?','Watch how failed listings can reduce the running balance. Check the different fee bases.']
 ];
-const samples=new Set(['weights','independent','duplicates','salvage','listing']);
+const samples=new Set(['first-price','second-price','all-pay','weights','independent','duplicates','salvage','listing']);
+const sampledItem=item=>item.sampled||samples.has(item.id);
 const tabs=new Set();
-let horizon=100,cursor=100,seed=17;
+let horizon=100,cursor=100,seed=17,gapOnly=false;
+// Strip numerical noise when two mathematically equal paths arrive via
+// different operations. Measurements and raw model rows remain unchanged.
+function difference([a,b]){
+  const delta=a-b;
+  return Math.abs(delta)<=max(1e-9,1e-12*max(Math.abs(a),Math.abs(b)))?0:delta;
+}
+function landmarks(rows){
+  let first=-1,widest=-1,size=0;
+  for(let i=0;i<rows.length;i++){
+    const d=Math.abs(difference(rows[i]));
+    if(d&&first<0)first=i;
+    if(d>size+1e-9){widest=i;size=d}
+  }
+  return {first,widest};
+}
+function readings(row){
+  return gapOnly?[difference(row),0]:row;
+}
 const renderAll=()=>{ for(const v of tabs)if(v.visible())v.render() };
 const fmt=n=>Math.abs(n)<.00001?'0':n.toLocaleString('en-US',{maximumFractionDigits:2});
-const axisLabel=n=>Math.abs(n)>=1000 ? fmt(n/1000)+'k' : fmt(n);
-const unit=(item)=>item.unit==='players (%)'?'players with a drop (%)':item.unit;
+const axisLabel=n=>{
+  const a=Math.abs(n);
+  if(a<1e-11)return '0';
+  if(a<.01)return n.toExponential(0);
+  if(a>=1e6)return fmt(n/1e6)+'m';
+  return a>=1000?fmt(n/1000)+'k':fmt(n);
+};
+const measure=n=>n&&Math.abs(n)<.005?n.toExponential(1):fmt(n);
+const gapUnit=item=>item.unit.endsWith('(%)')?'percentage points':item.unit;
+const unit=item=>['dry-spell','pity','ramp'].includes(item.id)?'players with a drop (%)':item.unit;
 function mount(root,tools,initial,initialValues,redraw) {
   const main=root.id!=='before';
   let item,values,rows=[],signature='',geometry;
@@ -399,21 +540,37 @@ function mount(root,tools,initial,initialValues,redraw) {
   const el=s=>panel.querySelector(s);
   const chart=el('.eco-chart'),plot=el('.eco-plot');
   const metrics=[...panel.querySelectorAll('.eco-stats>div')];
-  let span,slider,seedLabel,reroll;
+  let span,slider,seedLabel,reroll,gapToggle,firstButton,widestButton;
   function showCursor(){
     if(!geometry||!rows[cursor])return;
     const {x,y}=geometry;
-    const nums=rows[cursor];
+    const nums=rows[cursor],delta=difference(nums);
+    const plotted=readings(nums);
     const px=x(cursor);
     el('.eco-hour').textContent='Hour '+cursor;
-    const readings=nums.map((n,i)=>item.unit==='players (%)'&&i<2&&n>99.99&&n<100?'>99.99':fmt(n));
-    metrics.forEach((card,i)=>card.lastChild.textContent=readings[i]);
+    const labels=nums.map((n,i)=>{
+      if(i<2&&item.unit.endsWith('(%)')){
+        if(n>99.99&&n<100)return '>99.99';
+        if(n>0&&n<.01)return '<0.01';
+      }
+      return measure(n);
+    });
+    const display=gapOnly?'Green − gold · '+(delta>0?'+':'')+measure(delta)+' '+gapUnit(item):unit(item);
+    el('.eco-unit').textContent=display;
+    panel.classList.toggle('eco-difference',gapOnly);
+    metrics.forEach((card,i)=>{
+      const value=labels[i],e=card.lastChild;
+      e.textContent=value;
+      e.classList.toggle('eco-big',value.length>8);
+    });
     const flag=el('.eco-mark');
     flag.setAttribute('transform','translate('+px+' 0)');
-    flag.children[1].setAttribute('cy',y(nums[1]));
-    flag.children[2].setAttribute('cy',y(nums[0]));
-    const text=readings.map((n,i)=>item.metrics[i]+' '+n).join(', ');
-    chart.setAttribute('aria-label',item.title+'. Horizontal axis in hours and vertical axis in '+unit(item)+'. Hour '+cursor+'. '+text+'.');
+    flag.children[1].setAttribute('cy',y(plotted[1]));
+    flag.children[2].setAttribute('cy',y(plotted[0]));
+    const text=labels.map((n,i)=>item.metrics[i]+' '+n).join(', ')+
+      (gapOnly?', difference '+measure(delta)+' '+gapUnit(item):'');
+    const vertical=gapOnly?'first reading minus second in '+gapUnit(item):unit(item);
+    chart.setAttribute('aria-label',item.title+'. Horizontal axis in hours and vertical axis in '+vertical+'. Hour '+cursor+'. '+text+'.');
     if(main){
       slider.value=cursor;
       slider.setAttribute('aria-valuetext','Hour '+cursor+' of '+horizon+'. '+text);
@@ -442,6 +599,20 @@ function mount(root,tools,initial,initialValues,redraw) {
     };
     seedLabel=tag('small');reroll=tag('button','New seed');
     reroll.onclick=()=>{seed=seed%9999+1;renderAll()};
+    const nav=tag('div');nav.className='eco-nav';nav.setAttribute('role','group');
+    nav.setAttribute('aria-label','Inspect the gap between chart lines');
+    function action(label){
+      const b=document.createElement('button');b.type='button';b.textContent=label;nav.append(b);return b;
+    }
+    gapToggle=action('Gap only');
+    gapToggle.title='Magnify the difference between the solid and dashed readings';
+    gapToggle.onclick=()=>{gapOnly=!gapOnly;renderAll()};
+    firstButton=action('First gap');
+    widestButton=action('Widest gap');
+    for(const button of [firstButton,widestButton])button.onclick=()=>{
+      inspect(+button.dataset.hour);
+      slider.focus({preventScroll:true});
+    };
     chart.onpointerdown=e=>{chart.setPointerCapture(e.pointerId);read(e)};
     chart.onpointermove=e=>{if(chart.hasPointerCapture(e.pointerId))read(e)};
   }
@@ -451,24 +622,33 @@ function mount(root,tools,initial,initialValues,redraw) {
     rows=simulate(item,values,horizon,seed);
     signature=token;
     el('.eco-head strong').textContent=item.title;
-    el('.eco-unit').textContent=unit(item);
-    const sampled=samples.has(item.id);
+    if(main){
+      const {first,widest}=landmarks(rows);
+      for(const [button,label,h] of [[firstButton,'first',first],[widestButton,'widest',widest]]){
+        button.disabled=h<0;button.dataset.hour=h;
+        const desc=h<0?'The two readings match throughout this period.':'Jump to '+label+' gap at hour '+h;
+        button.title=desc;
+        button.setAttribute('aria-label',h<0?button.textContent+' unavailable. '+desc:button.textContent+' · '+desc);
+      }
+    }
+    const sampled=sampledItem(item);
     el('.eco-meta').textContent=sampled?'Reproducible sample · seed '+seed:'Calculated from the rules · one step per hour';
     metrics.forEach((card,i)=>card.firstChild.textContent=item.metrics[i]);
   }
   function bounds(){
-    let lo=0,hi=item.unit==='players (%)'?100:0;
-    for(const line of rows){lo=min(lo,line[0],line[1]);hi=max(hi,line[0],line[1])}
+    let lo=0,hi=!gapOnly&&(item.unit==='players (%)'||item.unit==='chance (%)')?100:0;
+    for(const row of rows){const [a,b]=readings(row);lo=min(lo,a,b);hi=max(hi,a,b)}
     return {lo,hi};
   }
   function render(){
     const peers=[...tabs].filter(v=>v.visible());
     for(const v of peers)v.update();
     if(main){
+      gapToggle.setAttribute('aria-pressed',String(gapOnly));
       span.value=horizon;
       slider.max=horizon;
       seedLabel.textContent='Seed '+seed;
-      seedLabel.hidden=reroll.hidden=!peers.some(v=>samples.has(v.entry().id));
+      seedLabel.hidden=reroll.hidden=!peers.some(v=>sampledItem(v.entry()));
     }
     const limits=peers.filter(v=>v.entry().unit===item.unit).map(v=>v.bounds());
     let low=min(0,...limits.map(b=>b.lo)),high=max(0,...limits.map(b=>b.hi));
@@ -490,11 +670,12 @@ function mount(root,tools,initial,initialValues,redraw) {
       const h=i*horizon/4;
       marks+='<text x="'+x(h)+'" y="'+(bottom+19)+'" text-anchor="'+(i===4?'end':'middle')+'">'+h+(i===4?' h':'')+'</text>';
     }
+    const lines=gapOnly?rows.map(readings):rows;
     function path(k){
-      let d='M'+left+' '+y(rows[0][k]);
-      for(let i=1;i<rows.length;i++){
-        if(rows[i][k]===rows[i-1][k])continue;
-        d+='H'+x(i).toFixed(2)+'V'+y(rows[i][k]).toFixed(2);
+      let d='M'+left+' '+y(lines[0][k]);
+      for(let i=1;i<lines.length;i++){
+        if(lines[i][k]===lines[i-1][k])continue;
+        d+='H'+x(i).toFixed(2)+'V'+y(lines[i][k]).toFixed(2);
       }
       return d+'H'+right;
     }
@@ -514,14 +695,16 @@ function mount(root,tools,initial,initialValues,redraw) {
   observer.observe(plot);
   return {
     set(next,v){item=next;values=v;renderAll()},
-    reset(){if(main){horizon=cursor=100;seed=17;renderAll()}},
+    reset(){if(main){horizon=cursor=100;seed=17;gapOnly=false;renderAll()}},
     promptSettings:()=>' Simulate '+horizon+' hours and inspect hour '+cursor+
-      (samples.has(item.id)?' using Beacon Bay seed '+seed:'')+'.',
-    saveView:()=>({horizon,cursor,seed}),
+      (sampledItem(item)?' using Beacon Bay seed '+seed:'')+'.'+
+      (gapOnly?' Report the signed difference, '+item.metrics[0]+' minus '+item.metrics[1]+'.':''),
+    saveView:()=>({horizon,cursor,seed,gapOnly}),
     restoreView(data){
       if(!data)return;
       horizon=[24,100,300,500].includes(data.horizon)?data.horizon:100;
       cursor=Number.isInteger(data.cursor)?min(horizon,max(data.cursor,0)):horizon;
+      gapOnly=data.gapOnly===true;
       seed=Number.isInteger(data.seed)&&data.seed>0&&data.seed<=9999?data.seed:17;
       renderAll();
     },
@@ -530,8 +713,40 @@ function mount(root,tools,initial,initialValues,redraw) {
   };
 }
 window.guide={
-  title:'Game economies & progression',noun:'experiments',items,pairs,mount,sources,simulate,
+  title:'Game economies & progression',noun:'experiments',items,pairs,mount,sources,simulate,landmarks,difference,
   description:'Beacon Bay, an hourly simulation. A solid green line and a dashed gold line compare outcomes. Drag on the chart or use the Inspect hour slider to read values.',
-  intro:'Beacon Bay is a fictional game economy. Each study starts a new hourly simulation. Drag the chart or use Inspect hour to read both lines and the third statistic. The solid line is the experiment and the dashed line is its reference. Show both views keeps pinned charts readable. Matching units share a scale. Reset view returns to 100 hours and seed 17.'
+  intro:'Beacon Bay is a fictional game economy. Each study starts a new hourly simulation. Drag the chart or use Inspect hour to read both lines and the third statistic. The solid line is the experiment and the dashed line is its reference. Gap only plots their signed difference against zero. First gap and Widest gap jump to the earliest matching hour in the current chart. Show both views keeps pinned charts readable. Matching units share a scale. Reset view returns to 100 hours and seed 17.'
 };
+})();
+
+// Keep the simulations, related reading and hands-on checks for each new
+// question together. The original items still run from their own closures.
+(() => {
+  'use strict';
+  const g=window.guide;
+  const ids=new Set(g.items.map(s=>s.id));
+  const field=(label,low,high,value,unit='',step=1,hint='')=>[label,low,high,value,step,unit,hint];
+  const pct=(label,v,lo=0,hi=100)=>field(label,lo,hi,v,'%');
+  const hours=(label,v,lo=1,hi=24)=>field(label,lo,hi,v,' h');
+  const rate=(label,v,lo=1,hi=60)=>field(label,lo,hi,v,' / h');
+  function sources(map){
+    for(const [key,ref] of Object.entries(map)){
+      if(Object.hasOwn(g.sources,key))throw Error('Repeated source '+key);
+      g.sources[key]=ref;
+    }
+  }
+  function study(group,refs,heading,evidence,experiment){
+    const note=['',heading,refs,evidence,experiment];
+    g.studies.push(note);
+    return (id,title,fields,unit,metrics,run,why,watch,limit,apply,verify,options={})=>{
+      if(ids.has(id))throw Error('Repeated Beacon Bay topic '+id);
+      ids.add(id);
+      // The guide and master skill export the topic-specific check separately.
+      g.items.push({id,title,group,refs,fields,unit,metrics:metrics.split('|'),
+        run,why,watch,limit,prompt:apply,verify,...options});
+      note[0]+=(note[0]?' ':'')+id;
+    };
+  }
+  function pairs(...rows){g.pairs.push(...rows)}
+  g.bay={study,field,pct,hours,rate,sources,pairs};
 })();

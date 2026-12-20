@@ -50,3 +50,19 @@
   .eco-stats small {font-size:11px}
   .eco-stats b {font-size:13px;letter-spacing:-.4px}
 }
+
+.eco-nav{display:flex;flex-wrap:wrap;gap:6px;max-width:100%}
+#extra .eco-nav button{min-height:32px;padding:5px 10px;font:inherit;border:1px solid #bec9c3;border-radius:7px;background:#fffef9;color:var(--ink)}
+#extra .eco-nav button:hover:not(:disabled){border-color:var(--teal)}
+#extra .eco-nav button[aria-pressed=true]{color:white;background:var(--teal);border-color:var(--teal)}
+#extra .eco-nav button:disabled{opacity:.62;cursor:default}
+.eco-difference .eco-unit{color:#ffda91;letter-spacing:1px}
+.eco-difference .eco-stats small::before{display:none!important}
+.eco-big{font-size:clamp(12px,3.8cqw,26px)!important;letter-spacing:-.4px!important}
+@container(max-width:330px){
+ .eco-stats b.eco-big{font-size:11px!important}
+ .eco-stats small{overflow-wrap:anywhere}
+}
+@media(max-width:400px){
+ #extra .eco-nav button{font-size:12px;padding:6px 9px}
+}

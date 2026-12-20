@@ -1,10 +1,13 @@
-// Use the browser script order for the indexer, state and skill validators.
+// Follow the local script order for all workbench guides. Keep the same
+// distinction between definition scripts and browser entry points as catalog.cjs.
 const fs = require('node:fs');
 const path = require('node:path');
-const studios = new Set(require('./studios.cjs').map(([id]) => id));
-module.exports = id => {
-  if (!studios.has(id)) return null;
-  const html = fs.readFileSync(path.join(__dirname,id,'index.html'),'utf8');
-  const scripts = Array.from(html.matchAll(/<script defer src="([a-z][a-z-]*)\.js(?:\?[^"]*)?"/g), m=>id+'/'+m[1]);
-  return ['workbench/atlas',...scripts];
+module.exports = (id,root=__dirname) => {
+  const html = fs.readFileSync(path.join(root,id,'index.html'),'utf8');
+  const files=[];
+  for(const [,file] of html.matchAll(/<script\b[^>]*\bsrc\s*=\s*["']([^"'?#]+)\.js(?:[?#][^"']*)?["']/gi)){
+    if(file==='../workbench/atlas')files.push('workbench/atlas');
+    else if(/^[a-z0-9_-]+$/i.test(file)&&!['guide','player','renderer'].includes(file))files.push(id+'/'+file);
+  }
+  return files;
 };

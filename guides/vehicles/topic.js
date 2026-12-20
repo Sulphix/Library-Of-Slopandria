@@ -1,5 +1,5 @@
 (() => {
-const title="Vehicle design",description="Rotate a 3D body, trace suspension travel and follow torque and power through the drivetrain.";
+const title="Vehicle design",description="Explore body shapes, steering and power, then compare bicycles, trains, boats and aircraft wings.";
 window.atlas({title,description,scope:'Original design sketches and simplified mechanisms. Dimensions are illustrative. Aerodynamic coefficients are inputs, independent of the sketch. These studies cannot validate a vehicle design.',animated:true,chapters:[
 ['Body language',['Wheelbase/320 450 5/ px','Cabin offset/-55 55 1/ px','Roof rise/40 110/ px','Beltline rake/0 36/ px'],
 [['Car Design News · Automotive design glossary','https://www.cardesignnews.com/designers/a-is-fora-comprehensive-glossary-of-automotive-design-terms/506932'],['Car Design News · Proportions','https://www.cardesignnews.com/cars/car-design-essentials-part-1-bones/482965']],

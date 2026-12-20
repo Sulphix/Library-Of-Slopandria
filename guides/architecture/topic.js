@@ -33,14 +33,14 @@
   field('roofTone','Roof finish','Change the main roof and porch cap together.','Slate|Terracotta|Verdigris|Charcoal|Chestnut|Limestone',0);
   field('tower','Corner mass','Grow a separate volume from the right front corner.','None|Conical turret|Square tower|Round bay',0);
   field('wall','Wall color','Set the base hue behind the surface detail.','Ivory|Red brick|Sand|Sage|Ochre|Concrete|Chalk|Cedar|Blue stone',0);
-  field('skin','Wall pattern','Read the direction of the joints, then rotate to check the return.','Smooth|Brick|Ashlar|Clapboard|Upright boards|Half-timber|Shingles|Large panels',0);
+  field('skin','Wall pattern','Read the direction of the joints, then rotate to check the return.','Smooth|Brick|Ashlar|Clapboard|Upright boards|Half-timber|Shingles|Large panels|English bond|Flemish bond|Header bond',0);
   field('trim','Trim color','Pick a light or dark edge around doors, windows and cornices.','Cream|Walnut|Honey|Iron|Chalk|Grey stone|Teal',0);
   field('span','Window width','Set the opening as a share of each bay. Narrow bays limit frame thickness.',[28,94,2,'%'],48);
   field('height','Window height','Change how far each opening climbs above its sill.',[.68,1.66,.02,' units'],1.28);
   field('head','Window head','Change only the outline over the windows. The entrance has its own setting.','Square|Round|Pointed|Segmental|Ogee',0);
   field('panes','Pane pattern','Divide glass with narrow bars. Use the close view for fine divisions.','Single|Pair|Cross|Six lights|Twelve lights|Tripartite',3);
   field('surround','Window trim','Make each frame thin or give the opening a deep shadow line.',[.04,.16,.01,' units'],.08);
-  field('extra','Window detail','Balconies appear upstairs. Try narrow windows for shutters.','Plain|Shutters|Lintels|Hoods|Balconies|Keystones',0);
+  field('extra','Window detail','Balconies appear upstairs. Try narrow windows for shutters.','Plain|Shutters|Lintels|Hoods|Balconies|Keystones|Horizontal blades|Vertical fins|Eggcrate screen',0);
   field('entry','Door head','Change the light or ornament above the door independently.','Transom|Fanlight|Gabled hood|Pointed|Plain',0);
   field('offset','Entry position','Move the door, steps and approach together.','Left of center|Centered|Right of center',1);
   field('porch','Porch','Change the depth and silhouette at the front.','None|Small portico|Temple front|Veranda|Full-height portico|Flat canopy',0);
@@ -297,6 +297,56 @@
       'Round beam ends project beyond the plaster, creating a regular rhythm of short shadows.','Orbit toward the side to see the cylinders extend out from the wall.','Here only the visible ends are represented. Interior framing is omitted.','Expose a row of round timber ends beneath the roofline.']
   ].forEach(([id,t,s,c,...rest])=>part(id,t,s,{top:0,wall:2,...c},...rest));
 
+  group='Sun screens';
+  const screens={...modern,top:0,wall:5,span:74,surround:.08,height:1.42,trim:4,stories:3};
+  [
+    ['louvers','Horizontal louvers',6,'Repeated projecting blades interrupt the view from above, breaking window reflections into narrow horizontal strips.',
+      'Look down from Roof view, then lower the camera until you can see between the blades.',
+      'The blades also block part of the view out. Their effectiveness depends on the real sun path.',
+      'Project matching horizontal blades across each pane. Check the gaps from street level and from above.'],
+    ['fins','Vertical fins',7,'Tall blades conceal glass at an oblique angle while leaving a more open view straight ahead.',
+      'Orbit along the street until the fins hide the reflections.',
+      'A vertical blade can leave the window exposed to light coming straight at it.',
+      'Replace the horizontal screen with vertical fins of equal depth. Verify the change from front and corner views.'],
+    ['eggcrate','Eggcrate shading',8,'Combining blades in both directions turns the glass into a grid of deep cells.',
+      'Compare the cell walls at the top and the side of each opening.',
+      'A dense lattice can darken interiors. The model shows geometry and exterior shadows only.',
+      'Build an open grid of projecting sunshades over the same windows. Keep the existing glazing visible behind it.']
+  ].forEach(([id,title,extra,...copy])=>part(id,title,'shade brise',{...screens,extra},'extra surround span height sun',...copy));
+
+  group='Brick bonds';
+  [
+    ['english-bond','English bond',8,'A row of short brick ends alternates with a row of long sides. The change reads as horizontal bands.',
+     'Compare the number of short and long faces in two adjacent courses.',
+     'The façade only shows exposed faces. It cannot establish how the wall is tied behind them.',
+     'Alternate header and stretcher courses with staggered joints. Keep the brick dimensions constant.'],
+    ['flemish-bond','Flemish bond',9,'Every row of bricks alternates short ends (headers) with long sides (stretchers). Centering a header above each stretcher makes the pattern repeat diagonally across the wall.',
+     'Find a short header above the middle of a long stretcher.',
+     'At a distance the alternating faces can disappear into a single texture.',
+     'Alternate headers and stretchers on each row. Center headers over the stretchers below and inspect a close view.'],
+    ['header-bond','Header bond',10,'Showing short ends throughout produces more vertical joints across the same length of wall.',
+     'Count short faces between the nearest two windows and follow the offset into the next row.',
+     'A decorative veneer can imitate the same face without the full brick depth.',
+     'Show header faces throughout with half-header offsets on neighboring rows. Preserve the course height.']
+  ].forEach(([id,title,skin,...copy])=>part(id,title,'bonds joints',{...brick,skin,detail:0,top:0},'skin wall width bays span',...copy));
+
+  group='Buildings across regions';
+  part('canadian-hotel','Canadian railway hotel','laurier',{wall:0,skin:2,tower:1,stories:3,roof:0,rise:3.3,top:2,roofTone:2,bays:2,porch:1,head:2},'tower rise roofTone top bays',
+    'A steep roof, projecting turret and pale masonry recall the Château-style railway hotel silhouette seen in Ottawa.',
+    'Find the pointed corner at street level, then inspect the roof from above.',
+    'This small block borrows selected cues from the Château Laurier. It leaves out its scale, plan and additions.',
+    'Use a steep roofline, pale limestone courses and a conical corner over regular hotel bays.');
+  part('regency','Regency frontage','regencyUK',{wall:6,skin:0,stories:3,roof:7,top:4,bays:0,span:42,panes:3,height:1.56,extra:4,trim:3,porch:1,support:0},'extra panes height wall bays',
+    'Tall sash-like openings and dark upper rails stand out against pale rendered walls.',
+    'Orbit until the balcony projects beyond the smooth façade.',
+    'One detached model cannot show the continuous street rhythm of a terrace. Details varied between houses.',
+    'Give the street front a pale stucco finish, tall divided windows and dark balconies.');
+  part('square-villa','New Zealand square villa','hamilton',{stories:1,width:7.25,depth:7,bays:0,roof:0,rise:2.31,wall:3,trim:0,skin:3,porch:3,support:3,top:1,panes:2,height:1.56,offset:1},'porch support skin rise bays',
+    'A low veranda sits below a hipped roof. A centered door and evenly spaced windows give the front a balanced outline.',
+    'Follow the horizontal weatherboards under the separate veranda canopy.',
+    'An offset projecting bay belongs to a different villa arrangement. The model omits the interior hall and rear additions.',
+    'Sketch a square-fronted timber villa with a separate veranda, slender posts and a centered doorway.');
+
   // Batch faces into a single static mesh on each edit. Helpers work in the
   // current façade's coordinates, with positive Z pointing away from the wall.
   const shapes=new Map();
@@ -350,6 +400,15 @@
     function quad(col,a,b,c,d){tri(col,a,b,c);tri(col,a,c,d)}
     function panel(c,x,y,z,w,h) {
       quad(c,V(x-w/2,y-h/2,z),V(x+w/2,y-h/2,z),V(x+w/2,y+h/2,z),V(x-w/2,y+h/2,z));
+    }
+    function finish(){
+      const g=new T.BufferGeometry();
+      for(const [key,data] of [['position',xyz],['normal',normals],['color',rgb]])g.setAttribute(key,new T.Float32BufferAttribute(data,3));
+      return g;
+    }
+    if(p.study){
+      window.guide.drawStudy(p,{frame,V,box,drum,beam,tri,quad,panel,color,stamp,primitive});
+      return finish();
     }
     const wall=[0xf1dfbc,0xad4937,0xd4ac77,0x699c8b,0xe29b49,0xa6a6a0,0xfffcf4,0xa16543,0x6a8697][p.wall];
     const trim=[0xfff0cc,0x563325,0xf2b449,0x263344,0xffffff,0x989283,0x1d6266][p.trim];
@@ -415,6 +474,22 @@
           const a=Math.max(0,left),b=Math.min(L,left+dx);
           if(a>=b)continue;
           panel(color(wall,.892+rnd()*.185),(a+b-L)/2,B+dy*(y+.5),.008,b-a-join,dy-join);
+        }
+      }
+      // A unit is the width of one header including the joint. Clip end pieces at the return.
+      if(p.skin>=8){
+        const unit=.225,ny=Math.round(h/.173),dy=h/ny;
+        panel(color(wall,1.56),0,B+h/2,.0027,L,h);
+        for(let row=0;row<ny;row++){
+          const alternating=p.skin===9;
+          let header=p.skin===10||alternating||row%2===1;
+          let left=row%2?-(alternating?1.5:.5)*unit:0;
+          while(left<L){
+            const right=left+(header?unit:2*unit),a=Math.max(0,left),b=Math.min(L,right);
+            if(b-a>.014)panel(color(wall,(header?.82:.96)+rnd()*.12),(a+b-L)/2,B+dy*(row+.5),.008,b-a-.013,dy-.013);
+            left=right;
+            if(alternating)header=!header;
+          }
         }
       }
       if(p.skin===3)for(let y=B+.145;y<H;y+=.145) {
@@ -555,6 +630,13 @@
         box(trim,x,y-.064,.271,w+.295,.102,.592);
         rail(x,y-.009,.545,w+.224);
         for(const s of [-1,1])box(iron,x+s*(w/2+.11),y+.409,.364,.044,.042,.391);
+      }
+      if(p.extra>=6){
+        const projection=.13+t*3.1,mid=.17+projection/2;
+        if(p.extra!==7)for(let i=1;i<=5;i++)
+          box(trim,x,y+h*i/5,mid,w+.08,.042,projection);
+        if(p.extra!==6)for(let i=0;i<4;i++)
+          box(trim,x-r+w*i/3,y+h/2,mid,.044,h+.045,projection+.01);
       }
       if(p.extra===5) {
         const a=y+h-.101,b=y+h+.169;
@@ -812,12 +894,12 @@
         drum(gold,x,y+h+.073,z,.055,.237,.19);
       }
     }
-    const g=new T.BufferGeometry();
-    for(const [key,data] of [['position',xyz],['normal',normals],['color',rgb]])g.setAttribute(key,new T.Float32BufferAttribute(data,3));
-    return g;
+    return finish();
   }
 
   const pairs=[
+    ['louvers','fins','Horizontal or vertical sun screen?','Keep the same glass and orbit to compare which direction hides the view.'],
+    ['english-bond','flemish-bond','Alternate rows or alternate faces?','Inspect where the short brick ends fall relative to the long sides.'],
     ['round','pointed','Round or pointed?','Follow just the top edge of each window. Both openings retain the same height and width.'],
     ['gambrel','mansard','Gambrel or mansard?','Orbit to a short end. A mansard wraps its broken slopes around all four sides.'],
     ['side-gable','front-gable','Which way does the ridge run?','Watch the triangular end move from the side to the street.'],
@@ -831,8 +913,8 @@
   ];
   // Hold a single orthographic camera pose for both halves of a comparison.
   const view={};
-  function pose(yaw=.435,pitch=.276,zoom=.87) {
-    Object.assign(view,{yaw,pitch,zoom,x:0,y:3.19});
+  function pose(yaw=.435,pitch=.276,zoom=.87,y=3.19) {
+    Object.assign(view,{yaw,pitch,zoom,x:0,y});
   }
   pose();
   function mount(root,tools,initialItem,values,redraw) {
@@ -858,8 +940,14 @@
     const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.82});
     material.shadowSide=T.DoubleSide;
     let mesh,key='';
+    const report=document.createElement('output');
+    report.className='cue';
+    report.style.flexBasis='100%';
+    report.setAttribute('aria-label','Illustrated measurements for current settings');
+    report.hidden=true;
     function set(item,v) {
       const config=Object.fromEntries(item.keys.map((k,i)=>[k,v[i]]));
+      if(item.study)config.study=item.id;
       const a=config.sun*Math.PI/180;
       light.position.set(Math.sin(a)*13,15,Math.cos(a)*13);
       canvas.setAttribute('aria-description',item.title+'. '+item.watch);
@@ -867,6 +955,9 @@
       const next=JSON.stringify(config);
       if(next!==key) {
         const g=model(config);
+        const value=item.study?window.guide.measureStudy(config):'';
+        report.hidden=!value;
+        report.value=value?'Model · '+value:'';
         if(mesh){mesh.geometry.dispose();mesh.geometry=g}
         else {
           mesh=new T.Mesh(g,material);mesh.castShadow=mesh.receiveShadow=true;
@@ -891,7 +982,7 @@
         view.y=clamp(view.y+dy/view.zoom,0,9);
       } else {
         view.yaw-=dx*.46;
-        view.pitch=clamp(view.pitch+dy*.32,0,1.52);
+        view.pitch=clamp(view.pitch+dy*.32,0,Math.PI/2);
       }
       redraw();
     }
@@ -923,13 +1014,16 @@
     button('Front',()=>pose(0,0,1.08));
     button('Corner',()=>pose());
     button('Roof',()=>pose(.242,1.159,.844));
+    button('Plan',()=>pose(0,Math.PI/2,.84,0));
+    button('Side',()=>pose(Math.PI/2,0,1.04));
     button('Closer',()=>zoom(1.25));
     button('Wider',()=>zoom(.8));
     const pan=button('Pan',()=>{panning=!panning;pan.setAttribute('aria-pressed',String(panning))});
     pan.setAttribute('aria-pressed','false');
+    if(root.id==='after')tools.append(report);
     function reset() {pose();panning=false;pan.setAttribute('aria-pressed','false');redraw()}
     function dispose(){
-      mesh?.geometry.dispose();material.dispose();light.shadow.dispose();renderer.dispose();canvas.remove();
+      mesh?.geometry.dispose();material.dispose();light.shadow.dispose();renderer.dispose();canvas.remove();report.remove();
     }
     set(initialItem,values);
     return {set,draw,reset,dispose,
@@ -938,7 +1032,7 @@
         if(!data)return;
         const {number}=window.guideState;
         view.yaw=number(data.yaw,-1e8,1e8,view.yaw);
-        view.pitch=number(data.pitch,0,1.52,view.pitch);
+        view.pitch=number(data.pitch,0,Math.PI/2,view.pitch);
         view.zoom=number(data.zoom,.68,3.8,view.zoom);
         view.x=number(data.x,-6,6,view.x);
         view.y=number(data.y,0,9,view.y);
@@ -949,8 +1043,8 @@
   }
   window.guide={
     title:'Architecture & building design',noun:'designs',
-    intro:'Drag to orbit or use the arrow keys. Choose a style, then open More building controls to mix its parts. These exterior studies draw mainly on US examples. Dimensions are illustrative.',
-    description:'Original interactive 3D study of a garden building. Its roof, façades, windows, entrance and ornament respond to the controls.',
+    intro:'Drag or use the arrow keys to orbit. Plan looks straight down. Some studies let you remove part of the building to see inside. In the garden studies, open More building controls to mix parts. Dimensions are illustrative.',
+    description:'Original 3D building studies. Inspect a garden exterior, an assembly or a cutaway from above, from the side or in orbit.',
     extraFields:'More building controls',sources,items,pairs,mount
   };
 })();

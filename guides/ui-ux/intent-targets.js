@@ -176,7 +176,8 @@
         let under='',over='',pins='',stats=[];
         if(magnet){
           const ratio=clamp(distanceFromCenter/a,0,1);
-          const pull=motion.matches||!inside()?0:Math.min(distanceFromCenter,4*b*ratio*(1-ratio));
+          const planned=inside()?Math.min(distanceFromCenter,4*b*ratio*(1-ratio)):0;
+          const pull=motion.matches?0:planned;
           const scale=pull/(distanceFromCenter||1);
           const icon={x:mid.x+(probe.x-mid.x)*scale,y:mid.y+(probe.y-mid.y)*scale};
           const face=c?mid:icon;
@@ -185,7 +186,7 @@
             `<path transform="translate(${icon.x} ${icon.y})" d="M0 11Q-8 3-8-3a8 8 0 1 1 16 0Q8 3 0 11Z" fill="white"/>`+
             circle({x:icon.x,y:icon.y-3},3,green);
           over=circle(mid,32,'none',violet,'stroke-dasharray="5 3"');
-          stats=[inside()?'Distance '+pxLabel(distanceFromCenter):'Pointer outside','Shift '+pxLabel(pull),c?'Inner symbol':'Moving face',motion.matches?'Reduced motion':'Radius '+pxLabel(a)];
+          stats=[inside()?'Distance '+pxLabel(distanceFromCenter):'Pointer outside','Shift '+pxLabel(pull),c?'Inner symbol':'Moving face',motion.matches?'Reduced motion · '+pxLabel(planned)+' suppressed':'Radius '+pxLabel(a)];
         }else if(bubble){
           const runner=ranked[1],radius=a?Math.min(near.edge+2*near.r,Math.max(0,runner.edge)):0;
           if(a){

@@ -29,7 +29,9 @@ function canvas(){
  },{get(o,k){return o[k]??record},set(o,k,v){record(k,v);o[k]=v;return true}})
  return surface
 }
-const labs=new Function('document',names.map(read).join('\n;\n')+'\nreturn labs')({createElement:canvas})
+// The geometry labs share the same vector and matrix math without creating a WebGL context.
+const threeContext={};require('node:vm').runInNewContext(read('vendor/three.min.js'),threeContext)
+const labs=new Function('document','THREE',names.map(read).join('\n;\n')+'\nreturn labs')({createElement:canvas},threeContext.THREE)
 const seen=new Set(),problems=[]
 let sliders=0
 for(const [id,s] of labs){

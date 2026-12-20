@@ -441,6 +441,11 @@ g.mount=(root,tools,initial,initialValues)=>{
     if(selector)body.querySelector(selector)?.focus({preventScroll:true});
   }
   function set(next,v){
+    // Keep an in-progress keyboard interaction intact when only its inspector changes.
+    if(item===next&&next.fields.at(-1)?.[0]==='Debug overlay'&&v.slice(0,-1).every((n,i)=>n===values[i])){
+      const overlay=root.querySelector('.wk-debug');
+      if(overlay){values=v.slice();overlay.hidden=!v.at(-1);return}
+    }
     if(item!==next)state={};
     item=next;values=v.slice();
     if(item.scene){old?.dispose();old=null;draw()}

@@ -31,6 +31,16 @@
 <script src="looks.js"></script>
 <script src="paint.js"></script>
 <script src="print.js"></script>
+<script src="materials.js"></script>
+<script src="research.js"></script>
+<script src="studies.js"></script>
+<script src="surfaces.js"></script>
+<script src="decorative.js"></script>
+<script src="optical.js"></script>
+<script src="photography.js"></script>
+<script src="display.js"></script>
+<script src="projection.js"></script>
+<script src="digital-art.js"></script>
 <script src="scene.js"></script>
 <script src="studio.js"></script>
 <script>
@@ -55,6 +65,17 @@
       return new Uint32Array(pixels.buffer);
     }
     if (!styles.length) throw Error('No styles loaded');
+    for (const [a,b,label,cue] of studyPairs) {
+      if (!label || !cue || a===b || !styles.some(s=>s.id===a) || !styles.some(s=>s.id===b)) {
+        report('Comparison',a+' / '+b);
+      }
+    }
+    for (const [id,note] of Object.entries(window.lessonNotes)) {
+      const style=styles.find(s=>s.id===id);
+      if(!style?.refs.length || !note.note || !note.experiment || !note.verify) {
+        report('Incomplete study',id);
+      }
+    }
     meter.max = styles.length;
     function update(message) {
       summary.textContent = message + ' · ' + meter.value + '/' + meter.max + ' styles · ' +
@@ -87,6 +108,67 @@
       }
       meter.value++;
     }
+    // At zero exposure offset and zero stereo baseline both source pictures
+    // must agree. These also catch a shared render target accidentally reused
+    // in the middle of a two-camera or two-time pass.
+    const sample=(id,values)=>capture({...styles.find(s=>s.id===id),values});
+    const reference=sample('original',[50,50,50]);
+    for(const [id,values] of [
+      ['average-exposure',[0,50,50]], ['lighten-exposure',[0,50,50]],
+      ['darken-exposure',[0,50,50]], ['stereo-interlace',[0,70,26]],
+      ['trichrome',[0,50,0]], ['screen-tear',[0,50,35]], ['field-weave',[0,50,50]],
+      ['echo-decay',[0,50,60]], ['time-map',[0,50,30]], ['rgb-slip',[0,20,60]],
+      ['dct-quantize',[0,80,0]], ['dct-cutoff',[100,100,0]]
+    ]){
+      const pixels=sample(id,values);
+      if(pixels.some((p,i)=>Math.abs((p&255)-(reference[i]&255))>1 ||
+          Math.abs(((p>>8)&255)-((reference[i]>>8)&255))>1 ||
+          Math.abs(((p>>16)&255)-((reference[i]>>16)&255))>1)){
+        report(id,'Identical views changed the image');
+      }
+    }
+    const diff=sample('difference-overlay',[0,50,100]);
+    if(diff.some(p=>(p&0xffffff)!==0))report('Exposure difference','Equal views should cancel');
+    const moving=sample('difference-overlay',[56,50,87]);
+    if(!moving.some(p=>(p&0xffffff)!==0))report('Exposure difference','Expected movement');
+    // At unit stride, pixel sorting must preserve every original color in
+    // each eligible run. Check a full row, including its partial end block.
+    const sorted=sample('pixel-sort',[0,0,0]);
+    for(let start=0;start<sorted.length;start+=12){
+      const before=reference.slice(start,start+12).sort(),after=sorted.slice(start,start+12).sort();
+      if(before.some((p,i)=>p!==after[i])){
+        report('Pixel sorting','A bounded run lost a color or gained a new one');
+        break;
+      }
+    }
+    const bob=sample('field-bob',[55,68,0]);
+    if(bob.some((p,i)=>!(Math.floor(i/copy.width)%2)&&bob[i+copy.width]!==p)){
+      report('Bob deinterlacing','Consecutive rows should be identical pairs');
+    }
+    const noError=sample('dct-error',[0,40,70]);
+    if(noError.some(p=>(p&0xffffff)!==(noError[0]&0xffffff)))report('Cosine transform','A zero quantization step should cancel the residual');
+    const fringe=sample('anaglyph',[0,40,0]);
+    if(fringe.some(p=>(p&255)!==((p>>8)&255)||((p>>8)&255)!==((p>>16)&255))){
+      report('Anaglyph','Zero baseline should give neutral grays');
+    }
+    // Measure rendered camera bases after projection, including oblique shear.
+    const iso=Math.sqrt(2/3);
+    for (const [id,expected] of [
+      ['isometric',[iso,iso,iso]],
+      ['dimetric',[Math.sqrt(.625),Math.sqrt(.75),Math.sqrt(.625)]],
+      ['cabinet',[1,1,.5]],['cavalier',[1,1,1]],['plan-oblique',[1,.629,1]]
+    ]){
+      for(const zoom of [1,1.42]){
+        const values=render(styles.find(s=>s.id===id),0,[0,0,zoom,0]);
+        frames++;
+        if(!values||expected.some((n,i)=>!(Math.abs(values[i]-n)<1e-6))){
+          report(id,'Unexpected projected unit lengths at zoom '+zoom);
+        }
+      }
+    }
+    // Verify that restoring the base camera after a two-view or sheared study
+    // does not inherit the previous projection.
+    if(sample('original',[50,50,50]).some((p,i)=>p!==reference[i]))report('Projection','Base view changed');
     update(failures ? 'Finished with failures' : 'Passed');
   }
   check().catch(error => {

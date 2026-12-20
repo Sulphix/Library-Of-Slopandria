@@ -12,8 +12,19 @@
 <script defer src="looks.js?v=2"></script>
 <script defer src="paint.js"></script>
 <script defer src="print.js"></script>
+<script defer src="materials.js"></script>
 <script defer src="scene.js"></script>
 <script defer src="studio.js"></script>
+<script defer src="research.js"></script>
+<script defer src="studies.js"></script>
+<script defer src="surfaces.js"></script>
+<script defer src="decorative.js"></script>
+<script defer src="optical.js"></script>
+<script defer src="photography.js"></script>
+<script defer src="display.js"></script>
+<script defer src="projection.js"></script>
+<script defer src="digital-art.js"></script>
+<script defer src="../lesson-notes.js"></script>
 <script defer src="guide.js?v=6"></script>
 <link rel="stylesheet" href="../library.css?v=8">
 <script src="../library-data.js?v=9" defer></script>
@@ -61,6 +72,7 @@
 <button id="full">Enlarge</button><button id="download" title="Save the visible frame as a PNG">↓ PNG</button>
 </div>
 <p class="cue"><b>Viewing tip</b> <span id="watch"></span></p>
+<p id="unit-axes" class="cue" hidden></p>
 </div>
 <section class="panel">
 <div class="row"><h2>Adjust the look</h2><button id="reset">Reset</button></div>
@@ -73,10 +85,14 @@
 </div>
 </section>
 </div>
-<p class="help">Drag to orbit or focus the scene and use arrow keys. The camera, sun and animation stay in sync across both looks. Drag the divider to compare.</p>
+<p class="help">Drag to orbit or focus the scene and use arrow keys. Both views share the same orbit, sun and clock. Projection and exposure studies can change how each view is captured. Drag the divider to compare.</p>
 <article>
 <section>
-<h2>Explore the sources</h2><div id="sources"></div></section>
+<h2>Explore the sources</h2><details id="lesson-note" hidden>
+  <summary>Research and a test to try</summary>
+  <p data-evidence></p><strong>Try it</strong><p data-experiment></p>
+</details>
+<div id="sources"></div></section>
 <section class="prompt"><h2><label for="request">Skill instructions</label></h2>
 <p class="skill-hint">Edit the instructions, then preview the skill and install it in your project.</p>
 <textarea id="request" rows="6"></textarea>
@@ -86,7 +102,7 @@
 </article>
 <details class="notes"><summary>How to use this guide</summary>
 <p>Choose a guided comparison to load two looks with their current settings or pick a direction, tune it and choose <b>Set as Before</b>. Switch to another style and slide the divider. Try comparing Cel shading with Watercolor or Voxel sculpture with Pixel art. Reset changes only the current look. Reset view restores the camera and sun. This browser saves your topic, stars, settings, comparisons and instruction edits automatically.</p>
-<p>The same original 3D coast runs locally in <a href="../game-development/vendor/LICENSE">Three.js</a>. These synthetic studies isolate visual choices from broader traditions, including materials, mark making, palettes and lighting. Many use screen effects. A texture can suggest a brushstroke without recreating a painter’s decisions. The water uses animated shapes for reflections. Sources describe the ideas behind each study. Slider values are relative starting points for this guide.</p>
+<p>The same original 3D coast runs locally in <a href="../game-development/vendor/LICENSE">Three.js</a>. These synthetic studies isolate visual choices from broader traditions, including materials, mark making, palettes and lighting. Many use screen effects. A texture can suggest a brushstroke without recreating a painter’s decisions. The water uses animated shapes for reflections. Stereo studies render two camera positions. Multiple exposures render two moments. The projection studies change the live camera and show how far each world unit projects on screen. Use <b>Reset view</b> and <b>Reset</b> for the standard projection. Sources describe the ideas behind each study. Slider values are relative starting points for this guide.</p>
 </details>
 <div id="others"></div>
 </main></div>

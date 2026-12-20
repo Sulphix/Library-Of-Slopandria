@@ -172,3 +172,21 @@ g.studies=[
  ['temperature','Lamp color and output are separate','cct lighting','Correlated color temperature describes the appearance of a light source in kelvin. The three lamp swatches here are illustrative RGB colors. They cannot represent a real lamp’s spectrum or predict material color fidelity.','Turn the sun off. On a chalk wall compare amber and cool white while keeping picture light fixed. Then adjust output without changing the swatch.']
 ];
 })();
+
+// Further readings tied to the interactive studies below.
+(() => {
+  const g=window.guide;
+  Object.assign(g.sources,{
+    "parquet":["ATIBT · Parquet and timber flooring","https://www.atibt.org/files/upload/technical-publications/guide_de_performance_des_ouvrages_africains/ATIBT-GUIDE-DE-PERFORMANCE-DES-OUVRAGES-EN-BOIS-ANGLAIS-V4.pdf#page=61"],
+    "basket":["Factory Direct Flooring · Parquet patterns","https://www.factory-direct-flooring.co.uk/advice-centre/ultimate-guide-to-parquet-flooring-patterns"],
+    "aesthetic":["V&A · Furnishing the Aesthetic home","https://www.vam.ac.uk/articles/furnishing-the-aesthetic-home"],
+    "nouveau":["V&A · Art Nouveau","https://www.vam.ac.uk/collections/art-nouveau"],
+    "boiserie":["The Met · Boiserie from the Hôtel de Varengeville","https://www.metmuseum.org/art/collection/search/202996"],
+    "grazing":["ERCO · Illuminating walls","https://www.erco.com/en/knowledge/work/illuminating-walls-in-reception-areas/"]
+  });
+  g.studies.push(
+    ["herringbone chevron basket-parquet","What happens where two boards meet?","parquet basket","Square ends allow a herringbone block to meet its neighbor at a right angle. In a chevron the angled ends meet in a V. The square basket study rotates blocks made of three strips. These are drawn textures, with no relief or installation detail.","Switch to Plan and shrink the rug. Change only Floor module. Compare the joint where the direction changes."],
+    ["whiplash aesthetic boiserie","A motif, a furnishing scheme and a wall assembly","nouveau aesthetic boiserie","The V&A distinguishes Art Nouveau’s curving organic motifs from the broad mix of objects and patterned surfaces in an Aesthetic interior. The Met’s French room shows a different strategy, carving and gilding the wall itself. The three experiments borrow individual cues for the same contemporary lounge.","Hide the prints. Change Wall treatment between the curves, repeating leaves and gilded frames. Turn the room to see which pattern has real depth."],
+    ["narrow-spot wall-wash grazing","How much wall receives the beam?","grazing lighting","Lighting designers distinguish uniform vertical illumination from grazing light that emphasizes relief. The cone, placement and falloff in this experiment are adjustable approximations. The numeric brightness is relative.","Hold lamp strength fixed. Compare two beam spreads and move the fixture closer to a slatted wall. Inspect shadow direction and the lit area separately."]
+  );
+})();

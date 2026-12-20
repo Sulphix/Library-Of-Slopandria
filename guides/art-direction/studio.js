@@ -35,7 +35,10 @@ function makeStudio(canvas,small=false){
   const w=canvas.width,h=canvas.height;
   r.setSize(w,h,false);
   r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
-  const scene=new T.Scene(),world=buildCoast(T,scene),cam=new T.PerspectiveCamera(world.fov,w/h,.1,220);
+  const scene=new T.Scene(),world=buildCoast(T,scene);
+  const lens=new T.PerspectiveCamera(world.fov,w/h,.1,220);
+  const parallel=new T.OrthographicCamera(-1,1,1,-1,.1,220),basis=new T.Matrix4();
+  let cam=lens;
   const sun=new T.DirectionalLight(0xffefd9,2.4),fill=new T.HemisphereLight(0xfff6ee,0x8296ac,1.65);
   sun.castShadow=true;sun.shadow.mapSize.setScalar(small?512:1536);
   Object.assign(sun.shadow.camera,{left:-world.span,right:world.span,top:world.span,bottom:-world.span,near:.1,far:90});
@@ -76,10 +79,25 @@ function makeStudio(canvas,small=false){
   const quad=new T.Mesh(new T.PlaneGeometry(2,2)),screen=new T.Camera();quad.frustumCulled=false;
   r.debug.onShaderError=(gl,p,vs,fs)=>{throw Error(gl.getShaderInfoLog(fs)||gl.getShaderInfoLog(vs)||gl.getProgramInfoLog(p))};
   function program(style){
-    if(programs.has(style.id))return programs.get(style.id);
+    // Pinning a look touches it each frame. Retain the recently used shaders,
+    // but release older GPU programs when browsing hundreds of thumbnails.
+    if(programs.has(style.id)){
+      const recent=programs.get(style.id);
+      programs.delete(style.id);
+      programs.set(style.id,recent);
+      return recent;
+    }
+    if(programs.size>=20){
+      const oldest=programs.keys().next().value;
+      programs.get(oldest).dispose();programs.delete(oldest);
+    }
+    const rise=Math.tan(.5*world.fov*Math.PI/180);
     const mat=new T.ShaderMaterial({
       depthTest:false,depthWrite:false,
-      uniforms:{frame:{value:null},zmap:{value:null},res:{value:new T.Vector2(w,h)},px:{value:new T.Vector2(1/w,1/h)},tuning:{value:new T.Vector3()},amount:{value:1}},
+      uniforms:{frame:{value:null},zmap:{value:null},res:{value:new T.Vector2(w,h)},px:{value:new T.Vector2(1/w,1/h)},tuning:{value:new T.Vector3()},amount:{value:1},
+        artExtent:{value:new T.Vector2(w/h*rise,rise)},artRotation:{value:new T.Matrix3()},artAxes:{value:new T.Matrix3()},
+        artEye:{value:new T.Vector3()},artSun:{value:new T.Vector3()},artTime:{value:0},
+        artOther:{value:null},artThird:{value:null}},
       vertexShader:'varying vec2 coord;void main(){coord=uv; gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader:`
       uniform sampler2D frame,zmap;
@@ -107,17 +125,42 @@ function makeStudio(canvas,small=false){
     programs.set(style.id,mat);return mat;
   }
   let modeNow='',lastTick=-1;
-  function geometry(take,time,view,index){
+  function geometry(take,time,view,index,eye=0,plane=1){
     const {mode,values}=take;
     const sizeIndex=mode==='voxel'?Math.round(values[0]*.1):0;
-    const key=[mode,sizeIndex,time,...view].join('/');
-    const known=targets.find(s=>s.key===key);
+    const projection=take.parallelView?.(values);
+    const key=[mode,sizeIndex,time,...view,eye,plane,...(projection||[])].join('/');
+    const [yaw,pitch,zoom,light]=view;
+    cam=projection?parallel:lens;
+    if(projection){
+      const [a,e,r,span,sx,sy]=projection,half=span/zoom;
+      Object.assign(cam,{left:-half*w/h,right:half*w/h,top:half,bottom:-half});
+      cam.rotation.set(-Math.min(e+pitch,Math.PI/2),a+yaw,r,'YXZ');
+      cam.position.set(0,0,offset.radius).applyQuaternion(cam.quaternion).add(target);
+      cam.updateProjectionMatrix();
+      // Shear the viewing volume about the common target. This changes
+      // visibility in 3D before rasterization, including the depth test.
+      const p=cam.projectionMatrix.elements;
+      p[8]=-sx*p[0];p[9]=-sy*p[5];
+      p[12]=p[8]*offset.radius;p[13]=p[9]*offset.radius;
+      cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    }else{
+      cam.position.setFromSpherical(new T.Spherical(offset.radius/zoom,offset.phi-pitch,offset.theta+yaw)).add(target);
+      cam.lookAt(target);cam.updateProjectionMatrix();
+    }
+    if(eye){
+      // Parallel optical axes, shifted frusta. At forward depth = plane,
+      // the horizontal camera translation cancels the projection shift.
+      cam.translateX(eye);
+      cam.projectionMatrix.elements[8]=-eye*cam.projectionMatrix.elements[0]/plane;
+      cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    }
+    cam.updateMatrixWorld();
+    sun.position.fromArray(world.sun).applyAxisAngle(new T.Vector3(0,1,0),light*Math.PI/180);
+    // A companion render must never overwrite its own primary frame.
+    const known=targets.find((s,i)=>s?.key===key&&(i>>1)===(index>>1));
     if(known)return known.rt;
     const slot=buffer(index);
-    const [yaw,pitch,zoom,light]=view;
-    cam.position.setFromSpherical(new T.Spherical(offset.radius/zoom,offset.phi-pitch,offset.theta+yaw)).add(target);
-    cam.lookAt(target);
-    sun.position.fromArray(world.sun).applyAxisAngle(new T.Vector3(0,1,0),light*Math.PI/180);
     if(time!==lastTick){world.update(time);lastTick=time}
     if(modeNow!==mode+sizeIndex){
       for(const [mesh,m,mats] of objects)mesh.material=mode==='base'||mode==='voxel'?m:(mats[mode]??=override(m,mode));
@@ -138,17 +181,36 @@ function makeStudio(canvas,small=false){
   }
   function draw(take,time,view,i,x,width){
     if(width<=0)return;
-    const rt=geometry(take,time,view,i);
+    // Companion views sample the animated world at their own times or camera
+    // positions. Ordinary studies still need just the original render target.
+    const plan=take.secondView?.(take.values,time,view);
+    const third=take.thirdView?.(take.values,time,view);
+    const rt=geometry(take,time,view,i,plan?.eye,plan?.plane);
     const mat=program(take),u=mat.uniforms;
     u.frame.value=rt.texture;u.zmap.value=rt.depthTexture;u.tuning.value.fromArray(take.values).multiplyScalar(.01);
+    u.artRotation.value.setFromMatrix4(cam.matrixWorld);u.artEye.value.copy(cam.position);
+    if(take.parallelView){
+      const b=basis.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).elements;
+      // Screen lengths of three unit vectors relative to a front-facing unit.
+      const X=cam.right,Y=cam.top;
+      u.artAxes.value.set(b[0]*X,b[4]*X,b[8]*X,b[1]*Y,b[5]*Y,b[9]*Y,0,0,0);
+    }
+    u.artSun.value.copy(sun.position).normalize();u.artTime.value=time;
+    u.artOther.value=plan?geometry(take,plan.time,plan.view,i+2,-plan.eye,plan.plane).texture:null;
+    u.artThird.value=third?geometry(take,third.time,third.view,i+4).texture:null;
     u.amount.value=take.strength/100;
     quad.material=mat;
     r.setScissor(x,0,width,h);r.setScissorTest(true);
     try{r.render(quad,screen)}finally{r.setScissorTest(false)}
+    if(take.parallelView){
+      const e=u.artAxes.value.elements;
+      return [0,3,6].map(i=>Math.hypot(e[i],e[i+1]));
+    }
   }
   return function render(current,time,view,before=null,split=.5){
     const cut=before?Math.round(split*w):0;
-    draw(current,time,view,0,cut,w-cut);
+    const axes=draw(current,time,view,0,cut,w-cut);
     if(before)draw(before,time,view,1,0,cut);
+    return axes;
   };
 }

@@ -1,9 +1,9 @@
 (() => {
-const title="Multiplayer & networking",description="Scrub through packet arrivals, inspect rollback frame by frame and test a rewind limit.";
+const title="Multiplayer & networking",description="Trace matchmaking, room changes and game updates. Pause on a lost packet or replay a late move.";
 const prediction=['Gabriel Gambetta · Prediction and reconciliation','https://www.gabrielgambetta.com/client-side-prediction-server-reconciliation.html'];
 const interpolation=['Gabriel Gambetta · Entity interpolation','https://www.gabrielgambetta.com/entity-interpolation.html'];
 const rewind=['Gabriel Gambetta · Lag compensation','https://gabrielgambetta.com/lag-compensation.html'];
-window.atlas({title,description,animated:true,scope:'Local deterministic timeline models with simulated packets. No sockets or real player data. Time in each lane is simulation time. Fixed clocks, perfect timestamp alignment and negligible processing time are teaching assumptions.',chapters:[
+window.atlas({title,description,animated:true,scope:'Local deterministic timeline models with simulated packets. No sockets or real player data. Time in each lane is simulation time. The models use simplified clocks, synthetic ratings and illustrative policies. Treat the figures as worked examples. Test performance on your own traces.',chapters:[
 ['Local input',['Client/Wait,Predict,Reconcile','One-way delay/0 300 10/ ms','Rejected command/0 10//Zero accepts every move.','Command interval/60 200 10/ ms'],
 [prediction,['Gambetta · Authoritative servers','https://www.gabrielgambetta.com/client-server-game-architecture.html']],
 'An acknowledgment covers a prefix','Each numbered input moves one step except the rejected command. The server sends its position and last processed sequence. Reconciliation starts from that position and reapplies only later inputs. The lowest lane shows exactly those outstanding inputs.','Reject command four. Compare the local and server markers after the last reply arrives.',[

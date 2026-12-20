@@ -4,7 +4,7 @@ const sources=new Set();
 const studios=require('../studios.cjs').map(row=>row[0]);
 for(const name of ['architecture','ui-ux','game-ai','combat','character-design','economy','typography','interiors','narrative',...studios]){
  const dir=path.join(__dirname,'..',name);
- const files=require('../studio-files.cjs')(name) || ['topic','research',...(name==='ui-ux'?require('../ui-ux/scripts.cjs'):[])].map(file=>name+'/'+file);
+ const files=require('../studio-files.cjs')(name);
  for(const file of files)require(path.join(__dirname,'..',file+'.js'));
  const g=window.guide,ids=new Set(),refs=new Set();
  const studies=new Map();
@@ -36,9 +36,11 @@ for(const name of ['architecture','ui-ux','game-ai','combat','character-design',
    }
  }
  for(const [a,b] of g.pairs)assert(ids.has(a)&&ids.has(b),a+' '+b);
- for(const [,file] of fs.readFileSync(path.join(dir,'index.html'),'utf8').matchAll(/(?:src|href)="([^"]+)"/g)){
-   if(file.startsWith('#'))assert(ids.has(file.slice(1)),file);
-   else assert(fs.existsSync(path.resolve(dir,file.split('?')[0])),file);
+ const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
+ for(const [,file] of html.matchAll(/(?:src|href)="([^"]+)"/g)){
+   if(file.startsWith('#'))assert(ids.has(file.slice(1))||html.includes('id="'+file.slice(1)+'"'),name+' '+file);
+   else if(/^https:\/\//.test(file))assert(new URL(file).hostname,file);
+   else assert(fs.existsSync(path.resolve(dir,file.split(/[?#]/)[0])),file);
  }
  for(const item of g.items)if(item.intent){
    assert(item.related?.length && item.related.every(id=>id!==item.id && ids.has(id)),item.id);

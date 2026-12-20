@@ -2,6 +2,12 @@
  const g=window.guide;
  g.scope='The Last Crossing uses its own small decision graph. The linked writing guides and engine documentation explain patterns and give alternatives. All scores, tie rules, wording and outcome checks belong to this story. Undo and parameter changes replay choices. The two sides can stop at different scenes.';
  Object.assign(g.sources,{
+  perspective:['University of Tübingen · Focalisation','https://uni-tuebingen.de/en/233930'],
+  unreliable:['Living Handbook of Narratology · Unreliability','https://www-archiv.fdm.uni-hamburg.de/lhn/node/66.html'],
+  irony:['UTS · Suspense and dramatic irony','https://opus.lib.uts.edu.au/bitstream/10453/127923/2/02whole.pdf#page=45'],
+  actionroll:['Blades in the Dark · Action roll','https://bladesinthedark.com/action-roll'],
+  clocks:['Blades in the Dark · Progress clocks','https://bladesinthedark.com/progress-clocks'],
+  planning:['Blades in the Dark · Flashbacks','https://bladesinthedark.com/planning-engagement'],
   "ink": [
     "inkle · Branches, gathers and visits",
     "https://www.inklestudios.com/ink/web-tutorial/"

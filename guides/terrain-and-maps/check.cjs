@@ -6,10 +6,37 @@ const js=[...read('index.html').matchAll(/<script defer src="(.+?)"/g)].map(m=>m
 const code=js.map(file=>read(file)).join('\n;\n')
 new vm.Script(code)
 const data=js.filter(f=>f!=='guide.js').map(read).join('\n;\n')+'\n'+code.slice(code.indexOf('const tours='),code.indexOf('for(const [title,...ids]'))+
- '\nreturn {topics,chapters,pairs,sources,tours,terrainEngine,createEngine,workerScript,registry:{...reliefControls,...layoutControls,...dungeonControls}}'
-const {topics,chapters,pairs,sources,tours,terrainEngine,createEngine,workerScript,registry}=new Function(data)()
+ '\nreturn {topics,chapters,pairs,sources,tours,terrainEngine,dungeonEngine,createEngine,workerScript,registry:{...reliefControls,...layoutControls,...dungeonControls}}'
+const {topics,chapters,pairs,sources,tours,terrainEngine,dungeonEngine,createEngine,workerScript,registry}=new Function('window',data)({})
 new vm.Script(workerScript())
 const {base,drain,streamRanks}=terrainEngine(),draw=createEngine()
+// Check the numerical lesson, not just whether a canvas changed.
+const terrain=terrainEngine(),{W,H,area,neighborhood,sight}=terrain
+const plain=new Float32Array(area).fill(.25),center=Math.floor(H/2)*W+Math.floor(W/2)
+for(const name of ['tpi','tri','localRange'])assert(neighborhood(plain,name).every(n=>n===0),name)
+for(const name of ['viewpoint','horizonAngle','skyOpenness'])assert(sight(plain,name,{rays:4,lookRange:4}).every(n=>n===1),name)
+const spike=plain.slice();spike[center]=1
+assert.equal(neighborhood(spike,'tpi',{radius:1})[center],.75)
+assert(Math.abs(neighborhood(spike,'tri')[center]-Math.sqrt(8)*.75)<1e-6)
+assert.equal(neighborhood(spike,'localMedian',{radius:1})[center],.25)
+assert(Math.abs(neighborhood(spike,'localMean',{radius:1})[center]-1/3)<1e-6)
+assert(neighborhood(spike,'localMin').every((n,i)=>n<=spike[i]))
+const range=base('chain',17)
+const higher=sight(range,'viewpoint',{eyeHeight:35})
+assert(sight(range,'viewpoint',{eyeHeight:5}).every((n,i)=>n<=higher[i]))
+const clear=sight(range,'horizonAngle',{altitude:54})
+assert(sight(range,'horizonAngle',{altitude:15}).every((n,i)=>n<=clear[i]))
+const makeMaze=dungeonEngine(terrain).makeMaze
+for(const kind of ['binaryMaze','sideMaze','divideMaze']){
+  for(let seed=0;seed<20;seed++)for(const amount of [0,45,100]){
+    const cols=39,rows=26,pitch=2*cols+1
+    const a=makeMaze(kind,seed,{corner:seed%4,verticalBias:amount,runChance:amount,exitBias:amount,splitBias:amount,centralCut:amount})
+    const visited=new Set([pitch+1])
+    for(const i of visited)for(const d of [1,-1,pitch,-pitch])if(a[i+d])visited.add(i+d)
+    assert.equal(a.reduce((sum,n)=>sum+n),2*cols*rows-1,kind+' door count')
+    assert.equal(visited.size,2*cols*rows-1,kind+' connected')
+  }
+}
 // Equal tributaries increase order. Adding a lower-ranked branch preserves it.
 const network={order:[0,1,2,3,4],next:[-1,0,0,1,1],acc:[5,3,1,1,1]}
 assert.deepEqual([...streamRanks(network,1)],[2,2,1,1,1])

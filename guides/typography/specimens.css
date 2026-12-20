@@ -1,0 +1,20 @@
+/* Source Serif 4 Regular from https://github.com/adobe-fonts/source-serif/tree/release/OTF
+   © Adobe, SIL Open Font License 1.1. See SourceSerif4-OFL.md. */
+@font-face{font-family:BayProof;src:url('SourceSerif4-Regular.otf') format('opentype');font-weight:400;font-style:normal;font-display:swap}
+.eb-board .eb-sheet{font-variant-numeric:normal;font-optical-sizing:none}
+.eb-board .eb-study{height:73.75cqw;padding:0 5cqw;display:grid;grid-template-rows:9.75cqw 54.5cqw 9.5cqw;color:#143441;font-optical-sizing:none;font-variant-numeric:normal}
+.eb-study .eb-mast,.eb-study .eb-strip{display:flex;align-items:center;justify-content:space-between;font-size:3cqw;line-height:1.2;font-weight:650;gap:1cqw}
+.eb-study .eb-mast{border-bottom:.3cqw solid #143441;padding-top:1.2cqw}
+.eb-study .eb-mast b{font-weight:740}
+.eb-study .eb-mast span{font-size:2.375cqw;letter-spacing:.18cqw;color:#006659}
+.eb-study .eb-strip{font-size:2.75cqw;border-top:.3cqw solid #143441}
+.eb-study .eb-strip b{font-weight:650;color:#a6351d}
+.eb-study .eb-inside{position:relative;min-width:0}
+.eb-study .eb-compare{display:grid;height:100%;grid-template-rows:1fr 1fr}
+.eb-study .eb-sample{display:flex;flex-direction:column;justify-content:center;gap:1.2cqw}
+.eb-study .eb-sample+.eb-sample{border-top:.18cqw dashed #877d68}
+.eb-study .eb-sample-label{font-size:2.62cqw;line-height:1.1;letter-spacing:.08cqw;font-weight:650;color:#006659}
+.eb-study .eb-sample:last-child .eb-sample-label{color:#a6351d}
+.eb-study .eb-glyphs{font-family:BayProof,Cambria,Georgia,serif;white-space:nowrap;line-height:1.15;font-weight:400;font-synthesis:none}
+.eb-study .eb-cue{color:#a6351d}
+.eb-study .eb-dim{color:#53716c}

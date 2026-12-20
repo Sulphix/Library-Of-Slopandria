@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound design &amp; synthesis · Library Of Slopandria</title>
+<link rel="stylesheet" href="../art-direction/style.css">
+<link rel="stylesheet" href="../workbench/style.css">
+<script src="../state.js?v=2" defer></script>
+<script src="../skill.js?v=3" defer></script>
+<script defer src="../workbench/atlas.js?v=3"></script>
+<script defer src="signal.js"></script>
+<script defer src="oscillators.js"></script>
+<script defer src="modulators.js"></script>
+<script defer src="sampling.js"></script>
+<script defer src="resonance.js"></script>
+<script defer src="effects.js"></script>
+<script defer src="performance.js"></script>
+<script defer src="scope.js"></script>
+<script defer src="player-controls.js"></script>
+<script defer src="topic.js"></script>
+<script defer src="tone-lessons.js"></script>
+<script defer src="control-lessons.js"></script>
+<script defer src="texture-lessons.js"></script>
+<script defer src="body-lessons.js"></script>
+<script defer src="event-lessons.js"></script>
+<script defer src="performance-lessons.js"></script>
+<link rel="stylesheet" href="../workbench/atlas.css?v=3">
+<script defer src="../workbench/guide.js?v=8"></script>
+<link rel="stylesheet" href="../library.css?v=8">
+<script src="../library-data.js?v=9" defer></script>
+<script src="../library.js?v=7" defer></script>
+<link rel="stylesheet" href="../takeaways.css">
+<link rel="stylesheet" href="controls.css">
+</head>
+<body>
+<header id="vr-bar" data-guide="sound-design" data-label="Sound design">
+<a class="vr-brand" href="../../index.html" aria-label="Library Of Slopandria home"><svg aria-hidden="true" width="31" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M2 5L16 11 30 5M2 11L16 17 30 11M2 17L16 23 30 17"/></svg><span>Library Of Slopandria</span></a>
+<button id="browse" aria-controls="library" aria-expanded="false">Browse topics ▾</button>
+</header>
+<div id="layout">
+<aside id="library">
+<div class="search">
+<label for="query">Find a topic <span id="count"></span></label>
+<input type="search" id="query" placeholder="Try hiss, bell, detune, footsteps…">
+<div class="row"><button id="all" aria-pressed="true">All topics</button><button id="saved" aria-pressed="false">★ Starred</button></div>
+</div>
+<div id="families"></div>
+</aside>
+<main>
+
+<div class="heading">
+<div><div id="group" class="eyebrow"></div><h1 id="title"></h1></div>
+<div class="row"><button id="star" aria-label="Star topic" title="Star topic">☆</button><button id="prev" aria-label="Previous topic" title="Previous topic">←</button><button id="next" aria-label="Next topic" title="Next topic">→</button></div>
+</div>
+<section class="takeaways" aria-label="At a glance">
+<div><h2>Why it works</h2><p id="why"></p></div>
+<div><h2>Where it breaks down</h2><p id="limit"></p></div>
+</section>
+<div id="bench">
+<div class="stage">
+<div id="frame">
+<div id="after" class="view"></div>
+<div id="before" class="view" inert hidden></div>
+<div id="wipe" hidden>
+<span id="left"></span><span id="right"></span>
+<div id="grip" role="slider" aria-label="Before visible" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><b>‹ ›</b></div>
+</div>
+<div id="error" role="alert" hidden></div>
+</div>
+<div id="extra" class="tools row"></div>
+<div id="bar" class="tools row">
+<button id="play">Ⅱ Pause</button>
+<button id="advance" title="Pause and advance one tick">Step</button>
+<select id="speed" aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5">½ speed</option><option value="1" selected>1× speed</option><option value="2">2× speed</option></select>
+<button id="home">Restart</button><button id="full">Enlarge</button><button id="download" hidden>↓ PNG</button>
+</div>
+<p class="cue"><b>Listening tip</b> <span id="watch"></span></p>
+</div>
+<section class="panel">
+<div class="row"><h2>Experiment</h2><button id="reset">Reset</button></div>
+<div id="fields"></div>
+
+<div class="compare">
+<select id="pairs" aria-label="Try a guided comparison"><option value="">Try a guided comparison…</option></select>
+<div class="row"><button id="compare" class="primary" aria-pressed="false">Compare</button><button id="pin">Set as Before</button></div>
+<div class="row"><span id="baseline"></span><button id="restore">Use defaults</button></div>
+</div>
+</section>
+</div>
+<p class="help" id="intro"></p>
+<details class="notes" id="manual"><summary>How to read the sound display</summary>
+<p>The top trace shows the range of sample values across two seconds. The colored panel below is a <b>spectrogram</b>. Time runs to the right. Higher frequencies appear higher up. Brighter colors mean stronger components in a short time window. Small orange marks show event or stage boundaries in selected examples.</p>
+<p>Move <b>Inspect</b> with the arrow keys or click inside the waveform or spectrogram. The white mark selects the center of the 24 ms wave detail and the longer spectrum measurement. The orange playhead follows playback when reduced motion is off. Listening does not move your inspection point.</p>
+<p>The spectrogram uses 1,024 samples per Hann window. The lower spectrum uses 2,048 samples, about 85 ms at 24 kHz. Frequency spacing is roughly 11.7 Hz per bin in that detail view. “Peak bin” reports the strongest non-DC bin there. It may show an overtone or merge nearby frequencies. The frequency scale compresses higher values. Both plots show a 68 dB range relative to the sample peak limit.</p>
+<p><a href="https://www.dsprelated.com/freebooks/sasp/Time_Frequency_Displays.html" target="_blank" rel="noopener">Julius O. Smith on time and frequency displays ↗</a> · <a href="https://www.dsprelated.com/freebooks/sasp/spectrum_analysis_windows.html" target="_blank" rel="noopener">How the analysis window changes resolution ↗</a></p>
+</details>
+<article>
+<section>
+<h2>Explore the sources</h2><div id="sources"></div></section>
+<section class="prompt"><h2><label for="request">Skill instructions</label></h2>
+<p class="skill-hint">Edit the instructions, then preview the skill and install it in your project.</p>
+<textarea id="request" rows="6"></textarea>
+<label><input id="include" type="checkbox" checked> Include live settings in the skill</label>
+<div class="row"><button class="primary" id="copy" aria-haspopup="dialog">Use this skill</button><button id="revert">Restore text</button><small id="status" role="status"></small></div>
+</section>
+</article>
+<details class="notes"><summary>How to use this guide</summary>
+<p>Choose <b>Set as Before</b>, then change a setting. Drag the divider or use its arrow keys. Home and End reveal an entire view. Choose <b>Show both views</b> to see both in full.</p>
+<p>Start at a comfortable listening level. <b>Listen</b> plays one two-second example. Check <b>Loop</b> to hear changes continuously. Editing a one-shot cue during playback starts it over. Looping edits keep the transport position. When comparing, choose <b>Before</b> or <b>After</b> to hear that side alone. Press <b>Stop</b> or Escape for silence.</p>
+<p>The waveform, measurements and audio come from the same original synthetic samples. Each clip is scaled to a sample peak of −18 dBFS for playback and export. Equal peaks can still sound different in loudness. Some sharp-edge examples deliberately expose digital artifacts. <b>WAV</b> saves the current After example as 16-bit mono audio at 24 kHz.</p>
+<p>This browser saves topics, settings, stars, comparisons and instruction edits when local storage is available. Starting playback and enabling looping are temporary choices. Reset restores the settings for this topic. <b>Use this skill</b> opens a preview with the current technique and your instructions.</p>
+<p>The examples are original studies designed to isolate a choice. Values are starting points for the demonstration. The sources open online.</p>
+</details>
+<div id="others"></div>
+</main></div>
+</body></html>

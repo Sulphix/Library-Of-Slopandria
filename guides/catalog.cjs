@@ -62,11 +62,13 @@ function definitions(root,id,html) {
     const filename=path.join(root,id,file+'.js');
     vm.runInContext(read(filename),context,{filename});
   }
+  const notes=context.window.lessonNotes||{};
   if(id==='art-direction'){
     const {styles,artPrompt,defaultView:[x,y,zoom,sun]}=run('({styles,artPrompt,defaultView})');
     const deg=n=>(n*180/Math.PI).toFixed(1)+'°';
     return styles.map(t=>({
-    topic:{...t,prompt:artPrompt(t),
+    ...notes[t.id],
+    topic:{...t,verify:t.verify||notes[t.id]?.verify,prompt:artPrompt(t),
       code:'Shader body using the studio’s uniforms and helpers.\n\n```glsl\n'+t.body+'\n```'},
     tags:t.aliases,settings:[...t.fields.map(([label,value,hint])=>[label,value+'%',hint]),
       ['Sun direction',sun+'°'],['Camera offset',deg(x)+' horizontal, '+deg(y)+' vertical, zoom '+zoom.toFixed(2)+'×']]
@@ -75,7 +77,8 @@ function definitions(root,id,html) {
   if(id==='terrain-and-maps'){
     const {topics,controls,pairs,sources,firstSeed}=run('({topics,firstSeed,controls:{...reliefControls,...layoutControls,...dungeonControls},pairs,sources})');
     return topics.map(t=>({
-      topic:{...t,group:t.chapter.title,cue:pairs[t.pair].cue,refs:t.links.map(k=>sources[k])},
+      ...notes[t.id],
+      topic:{...t,verify:t.verify||notes[t.id]?.verify,group:t.chapter.title,cue:pairs[t.pair].cue,refs:t.links.map(k=>sources[k])},
       tags:t.question,controls:controls[t.id]||controls[t.pair],
       settings:[['Seed',firstSeed],...(controls[t.id]||controls[t.pair]).map(([,label,,, ,value,hint])=>{
         const unit=label.match(/\((%|°|px|cells)\)$/)?.[1];
@@ -88,7 +91,8 @@ function definitions(root,id,html) {
     return pages.map(t=>{
       const lab=labFor(t);
       return {
-        topic:{...t,group:t.position?t.area:t.area+' · Worked example',cue:lab?.cue||t.cue,refs:[t.source]},
+        ...notes[t.id],
+        topic:{...t,verify:t.verify||notes[t.id]?.verify,group:t.position?t.area:t.area+' · Worked example',cue:lab?.cue||t.cue,refs:[t.source]},
         tags:[aliases[t.term],t.question].filter(Boolean).join(' '),
         controls:lab?.fields||[],settings:(lab?.fields||[]).map(([,label,,,,value,unit])=>[label,value+(unit&&!/^[%°×]/.test(unit.trim())?' ':'')+(unit||'').trim()])
       };

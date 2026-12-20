@@ -82,7 +82,19 @@ function createHybrid(topics,{modelFactory=context.encoder,cacheFile=context.cac
     // agree. This preserves established vocabulary without requiring new aliases.
     const consensus=lexical.length===2&&lexical[0][0]&&lexical[0][0].key===lexical[1][0]?.key&&
       lexical.some(list=>list[0]?.confidence==='high');
-    if(!consensus&&best<=cutoff&&![...semantic].some(agreement))return [];
+    if(!consensus&&best<=cutoff&&![...semantic].some(agreement)){
+      // With a larger catalog a close tie can move a good match just outside
+      // the first three. Rescue only the same query's leading lexical result.
+      // Keep weaker, unrelated alternatives out of a low-confidence response.
+      for(const [i,list] of lexical.entries()){
+        const first=list[0];
+        if(!first||!['high','possible'].includes(first.confidence))continue;
+        const match=dense[i].find(t=>t.key===first.key);
+        if(match&&match.score>=best-0.01&&match.score>=cutoff-0.02)
+          return [{...byKey.get(first.key),confidence:'possible'}];
+      }
+      return [];
+    }
     const order=combine([...lexical,...dense]);
     if(consensus){
       const at=order.findIndex(([key])=>key===lexical[0][0].key);

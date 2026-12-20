@@ -2,6 +2,14 @@
  const g=window.guide;
  g.scope='The live studies use a local copy of Roboto Flex and original festival artwork. The source material covers type, layout and production practice. The experiments are visual checks on this specimen. They do not measure reading performance or certify a print job.';
  Object.assign(g.sources,{
+  cssBreaks:['W3C · CSS Text and hyphenation','https://www.w3.org/TR/css-text-3/#hyphens-property'],
+  linebreaks:['Unicode · Non-breaking glue','https://www.unicode.org/reports/tr14/#GL'],
+  vertical:['W3C · Styling vertical text','https://www.w3.org/International/articles/vertical-text/'],
+  rubyGuide:['W3C · Ruby annotations','https://www.w3.org/International/questions/qa-ruby'],
+  jpLayout:['W3C · Requirements for Japanese Text Layout','https://www.w3.org/TR/jlreq/'],
+  halftone:['Adobe · Screen frequency','https://helpx.adobe.com/indesign/desktop/print/ink-and-color-management/specify-halftone-frequency-and-resolution.html'],
+  overprint:['Adobe · Overprinting','https://helpx.adobe.com/illustrator/desktop/manage-colors/apply-transparency-and-blending/set-up-and-manage-overprinting.html'],
+  trapping:['Adobe · Trapping','https://helpx.adobe.com/illustrator/using/trapping.html'],
   "variable": [
     "MDN · Variable fonts",
     "https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Fonts/Variable_fonts"

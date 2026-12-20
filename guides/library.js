@@ -1,9 +1,28 @@
 // Shared by the library landing page and every guide. No requests or server needed.
 (() => {
   'use strict';
-  const guides = window.referenceGuides;
   const bar = document.getElementById('vr-bar');
-  const current = guides.find(g => g.id === bar.dataset.guide);
+  const id = bar.dataset.guide;
+  const guides = window.referenceGuides.slice();
+  // A new workbench can already be opened from disk before the next build.
+  // Keep the guide usable and show its local topics until its card is indexed.
+  if (id && !guides.some(g=>g.id===id)) {
+    const title=document.title.split(' · ')[0]||id;
+    const items=(window.guide?.items||[]).map(t=>[t.id,t.title,t.group,t.aliases||'',t.entry||'']);
+    guides.push({id,title,label:bar.dataset.label||title,items});
+  }
+  const subjects = [
+    ["gameplay","Game design","mechanics combat game-ai game-camera player-movement level-design puzzle-design game-accessibility narrative economy"],
+    ["code","Code & testing","game-development game-architecture networking performance game-testing"],
+    ["arts","Art & characters","art-direction illustration color pixel-art character-design fashion creature-design animation modeling procedural-art visual-effects"],
+    ["worlds","Worlds & objects","terrain-and-maps cartography architecture interiors urban-design vegetation vehicles"],
+    ["design","Interfaces & graphics","ui-ux frontend typography icon-design data-visualization"],
+    ["media","Film & audio","cinematography photography compositing music sound-design audio-mixing"]
+  ].map(([key,title,keys])=>({key,title,items:guides.filter(g=>keys.split(' ').includes(g.id))}));
+  // A new guide remains visible before an editor assigns it a subject.
+  const ungrouped=guides.filter(g=>!subjects.some(s=>s.items.includes(g)));
+  if(ungrouped.length)subjects.push({key:'more',title:'Other guides',items:ungrouped});
+  const current = guides.find(g => g.id === id);
   const browse = document.getElementById('browse');
   const home = current ? '../../index.html' : 'index.html';
   const make = (tag, cls, text = '') => {
@@ -72,7 +91,83 @@
     footer.append(link('← Library home'));
     for (const guide of guides) if (guide !== current) footer.append(link(guide.label,guide));
   } else {
-    const grid=document.querySelector('.vr-grid');
+    // The release shelf uses real topic records. Removed entries drop away and
+    // renamed titles update with the generated catalog without duplicating copy.
+    const shelf=document.getElementById('whats-new'),release=document.getElementById('vr-release');
+    if(shelf&&release){
+      const other=document.getElementById('vr-other-release');
+      const previous=document.getElementById('vr-previous');
+      let archive=false;
+      const toggle=shelf.querySelector('button'),panel=document.getElementById('vr-additions');
+      const picker=document.getElementById('vr-new-guide'),list=document.getElementById('vr-new-list');
+      const groups=new Map();
+      let count=0;
+      function loadEdition(old){
+        const last=picker.value;
+        archive=old;
+        const ids=JSON.parse((archive?previous:release).textContent);
+        picker.replaceChildren();
+        groups.clear();
+        count=0;
+        for(const guide of guides.slice().sort((a,b)=>a.title.localeCompare(b.title))){
+          const keys=new Set(ids[guide.id]?.split(' '));
+          const items=guide.items.filter(row=>keys.has(row[0]));
+          if(!items.length)continue;
+          count+=items.length;
+          groups.set(guide.id,{guide,items});
+          picker.add(new Option(guide.title+' · '+items.length,guide.id));
+        }
+        if(groups.has(last))picker.value=last;
+        other.textContent=archive?'Return to latest topics':'Browse the previous update';
+        other.href=archive?'#whats-new':'#previous';
+        shelf.hidden=count===0;
+      }
+      function paint(){
+        const entry=groups.get(picker.value);
+        if(!entry)return;
+        list.replaceChildren();
+        const sections=new Map();
+        for(const [id,title,group] of entry.items){
+          const name=group.replace(/ · Worked example$/,'');
+          if(!sections.has(name)){
+            const section=make('section','');
+            section.append(make('h3','',name));
+            list.append(section);sections.set(name,section);
+          }
+          sections.get(name).append(link(title,entry.guide,id));
+        }
+      }
+      function expand(open){
+        toggle.setAttribute('aria-expanded',String(open));
+        toggle.textContent=open?(archive?'Hide previous topics':'Hide new topics'):'Browse '+count+' new topics';
+        panel.hidden=!open;
+        if(open)paint();
+      }
+      function rememberShelf(){
+        try{
+          const fragment=panel.hidden?'':(archive?'#previous/':'#whats-new/')+picker.value;
+          history.replaceState(null,'',location.href.split('#')[0]+fragment);
+        }catch{/* Fragment storage is optional on local files. */}
+      }
+      function restoreShelf(){
+        const [target,id]=location.hash.split('/');
+        const old=target==='#previous';
+        if(!groups.size||old!==archive)loadEdition(old);
+        if(groups.has(id))picker.value=id;
+        expand(old||target==='#whats-new');
+        if(!panel.hidden&&location.hash!=='#whats-new')shelf.scrollIntoView({block:'start'});
+      }
+      toggle.onclick=()=>{
+        if(archive)loadEdition(false);
+        expand(panel.hidden);
+        rememberShelf();
+      };
+      picker.onchange=()=>{paint();rememberShelf()};
+      window.addEventListener('hashchange',restoreShelf);
+      restoreShelf();
+    }
+    const grid=document.querySelector('.vr-grid'),filters=document.getElementById('guides');
+    const cards=new Map();
     for(const guide of guides){
       let card=grid.querySelector('article h2 a[href^="guides/'+guide.id+'/"]')?.closest('article');
       // Keep newly discovered guides reachable before an illustrated tile is added.
@@ -84,7 +179,32 @@
         card.append(h,make('p','',guide.title),links);
         grid.append(card);
       }
+      cards.set(guide,card);
       card.querySelector('h2').before(make('span','vr-count',guide.items.length+' topics'));
+    }
+    if(filters){
+      const choices=[{key:'all',title:'All guides',items:guides},
+        {key:'new',title:'New guides',items:guides.filter(g=>cards.get(g).hasAttribute('data-new'))},
+        ...subjects].filter(s=>s.items.length);
+      const buttons=choices.map(({key,title,items})=>{
+        const a=make('a','',title);
+        a.href='#guides/'+key;
+        a.append(make('span','',String(items.length)));
+        filters.append(a);
+        return a;
+      });
+      function applySubject(){
+        const [target,key]=location.hash.split('/');
+        const chosen=target==='#guides'&&choices.find(s=>s.key===key)||choices[0];
+        for(const [g,card] of cards)card.hidden=!chosen.items.includes(g);
+        buttons.forEach((a,i)=>{
+          if(choices[i]===chosen)a.setAttribute('aria-current','true');
+          else a.removeAttribute('aria-current');
+        });
+        if(target==='#guides')filters.scrollIntoView({block:'start'});
+      }
+      window.addEventListener('hashchange',applySubject);
+      applySubject();
     }
   }
 
@@ -107,7 +227,7 @@
   function remember() {
     if (!current || new URLSearchParams(location.search).has('check')) return;
     strip.querySelector('[aria-current]').href = location.href;
-    const topic = byKey.get(current.id+'/'+(location.hash.slice(1) || current.items[0][0]));
+    const topic = byKey.get(current.id+'/'+(location.hash.slice(1) || current.items[0]?.[0]));
     if (!topic) return;
     const recent = [topic,...historyItems().filter(t=>t!==topic)].slice(0,8);
     try { localStorage.setItem(storageKey,JSON.stringify(recent.map(t=>t.key))); } catch {}
@@ -157,13 +277,16 @@
     const words = query.split(' ');
     const fragment = document.createDocumentFragment();
     if (!query) {
-      fragment.append(make('strong','','All guides'));
-      for (const g of guides) {
-        const a = link(g.title,g);
-        a.append(make('small','',g.items.length+' topics'));
-        fragment.append(a);
+      for(const subject of subjects){
+        if(!subject.items.length)continue;
+        fragment.append(make('strong','',subject.title));
+        for (const g of subject.items) {
+          const a = link(g.title,g);
+          a.append(make('small','',g.items.length+' topics'));
+          fragment.append(a);
+        }
       }
-      const recent = historyItems().filter(t=>t.guide!==current || t.id!==(location.hash.slice(1)||current.items[0][0]));
+      const recent = historyItems().filter(t=>t.guide!==current || t.id!==(location.hash.slice(1)||current.items[0]?.[0]));
       if (recent.length) fragment.append(make('strong','','Recently viewed'),...recent.map(topicLink));
       status.textContent = topics.length+' topics across '+guides.length+' guides';
     } else {
@@ -181,9 +304,28 @@
         if (score>=0) hits.push({t,score});
       }
       hits.sort((a,b)=>a.score-b.score);
-      for (const hit of hits) if(hit.score<3)fragment.append(topicLink(hit.t));
-      for (const g of matched.filter(g=>!direct(g))) fragment.append(link(g.title+' · Guide',g));
-      for (const hit of hits) if(hit.score>=3)fragment.append(topicLink(hit.t));
+      // Keep short searches responsive even when they match thousands of topics.
+      const rows=[...hits.filter(h=>h.score<3),...matched.filter(g=>!direct(g)),...hits.filter(h=>h.score>=3)];
+      let cursor=0;
+      function batch(parent){
+        const stop=Math.min(cursor+60,rows.length);
+        for(;cursor<stop;cursor++){
+          const hit=rows[cursor];
+          parent.append(hit.t?topicLink(hit.t):link(hit.title+' · Guide',hit));
+        }
+        if(cursor<rows.length){
+          const more=make('button','vr-more','Show more results · '+(rows.length-cursor)+' left');
+          more.onclick=()=>{
+            const next=document.createDocumentFragment();
+            batch(next);
+            const first=next.firstElementChild;
+            more.replaceWith(next);
+            first.focus();
+          };
+          parent.append(more);
+        }
+      }
+      batch(fragment);
       if (!hits.length && !matched.length) {
         fragment.append(make('p','','No matches. Try a shorter term, or clear the search to browse all guides.'));
       }
@@ -245,7 +387,7 @@
     }
     if (!['ArrowDown','ArrowUp'].includes(event.key)) return;
     event.preventDefault();
-    const nodes=[input,...results.querySelectorAll('a')];
+    const nodes=[input,...results.querySelectorAll('a,button')];
     const next=nodes.indexOf(document.activeElement)+(event.key==='ArrowDown'?1:-1);
     nodes[(next+nodes.length)%nodes.length].focus();
   });

@@ -57,6 +57,8 @@
     word(q.detail,26,382,17,ink,590,'left',668);
     foot(q.caption,'Wider bar = longer note');
   }
+  // Other composition chapters share the same score, timbres and lane view.
+  g.music={score,render,pitch,family,sound,tempo};
   function study(config){
     const items=g.add({...config,render,variants:config.variants??true});
     for(const s of items)s.arrange=config.arrange;
@@ -359,4 +361,82 @@
     ["motif-inversion","How do I vary a tune while keeping it recognizable?"],
     ["reharmonization","What happens if I change only the chords under a melody?"]
   ]);
+
+  // Each added example feeds both the piano roll and the audio graph.
+  function phrase({arrange,...chapter}){
+    for(const entry of g.series({...chapter,render}))entry.arrange=arrange;
+  }
+  const register='Root/C4,D4,F4,G4',roots=[60,62,65,67];
+  phrase({
+    group:'Modal color',question:'How can I change one note in a major tune to make it sound less familiar?',
+    controls:[register,sound,tempo],defaults:[0,0,100],
+    links:[['Open Music Theory · Collections and scales','https://openmusictheory.github.io/scales2.html'],
+      ['Open Music Theory · Modal harmony','https://openmusictheory.github.io/popRockHarmony-EverettSystem2.html']],
+    heading:'Keep the tonal center audible',
+    evidence:'Each loop emphasizes the same tonic with a low repeating anchor. Lydian and Mixolydian each differ from major at one degree. Phrygian differs from natural minor at the second. The piano roll uses sharp spellings for pitch labels, so a lowered degree may have an enharmonic name.',
+    experiment:'Set the root to C and listen to all three loops. Locate the fourth, seventh and second degrees. Switch the tone without moving any notes.',
+    rows:[
+      ['lydian','Lydian mode','Raising the fourth of a major scale opens a whole step from the third before the half step to five.','If the bass pulls toward another root, the raised fourth can sound like part of a different key.','Listen to the climb from the third degree through the raised fourth.','Write a Lydian phrase over a steady tonic. Preserve tempo and contour. Compare the raised fourth with a major version.'],
+      ['mixolydian','Mixolydian mode','Lowering the seventh of major leaves a whole step up to the tonic.','A dominant chord elsewhere may make the same pitches sound temporary.','Hear the wider step into the highest tonic.','Lower the seventh of a major melody while preserving the major third and tonic bass. Check the last step into the octave.'],
+      ['phrygian','Phrygian mode','The second degree sits a semitone above the tonic, giving the opening move an unusually close rub.','The same pitch collection can suggest a different mode if another note dominates.','Listen to the first two notes over the sustained bass.','Use a Phrygian collection over the same root. Preserve the rhythm. Verify a minor second above the tonic and a minor third.']
+    ],
+    arrange([m,root,voice,bpm]){
+      const intervals=[[0,2,4,6,7,9,11],[0,2,4,5,7,9,10],[0,1,3,5,7,8,10]][m];
+      const q=score(bpm,16,['Line','Tonic'],['Raised fourth','Lowered seventh','Lowered second'][m],
+        'Semitones above '+pitch(roots[root])+'    '+intervals.join('   ·   '));
+      [0,1,2,3,4,5,6,7,6,4,3,2,1,0].forEach((degree,i)=>q.add(0,i,roots[root]+(degree===7?12:intervals[degree]),i===13?2.8:.91,family[voice]));
+      for(let i=0;i<16;i+=4)q.add(1,i,roots[root]-12,3.8,'bass',.6);
+      return q;
+    }
+  });
+  phrase({
+    group:'Embellishing notes',question:'How do I add motion between two stable notes?',
+    controls:[register,'Middle note length/20 100 5/%',tempo],defaults:[0,85,90],
+    links:[source('Non-chord tones','NonChordTonesIntroduction')],
+    heading:'Trace the pitch before and after the decoration',
+    evidence:'The harmony holds a major triad. A passing note connects two different chord tones by step. A neighbor leaves and returns to the same tone. Upper and lower describe the direction of the excursion. Length here changes the gap after the middle note, with all onsets fixed.',
+    experiment:'Listen to the first three attacks. Compare where the third attack lands, then shorten only the middle note. Keep the triad audible below it.',
+    rows:[
+      ['passing','Passing tone','A step in the same direction on each side connects two stable pitches through an in-between note.','A leap into or out of the middle note changes its role.','Follow the line up two steps from the root to the third.','Connect two chord tones a third apart with a passing step. Keep the harmony still. Verify the line moves in the same direction twice.'],
+      ['upper-neighbor','Upper neighbor','Going one step up and returning adds a small crest without moving the underlying target.','Accenting the upper note can make the ornament sound like the main event.','The first and third attacks share the root.','Decorate the root with its upper neighbor. Preserve the chord and pulse. Verify a step away and a step back to the same pitch.'],
+      ['lower-neighbor','Lower neighbor','Dropping one scale step below the root and returning makes a dip that resolves upward.','The lower step can be a semitone or a whole tone depending on the collection.','Hear the semitone below this major tonic.','Add a lower neighbor before repeating the tonic. Keep the bass unchanged. Check that the melody returns by step.']
+    ],
+    arrange([m,root,gate,bpm]){
+      const n=roots[root]+12,steps=[[0,2,4],[0,2,0],[0,-1,0]][m];
+      const q=score(bpm,8,['Melody','Chords'],['Through','Up and back','Down and back'][m],
+        'First figure    '+steps.map(i=>pitch(n+i)).join('  →  '));
+      for(const start of [0,4])steps.forEach((v,j)=>q.add(0,start+j,n+v,[.92,gate/100,1.8][j],'reed'));
+      for(const v of [0,4,7])q.add(1,0,n-12+v,7.9,'bow',.34);
+      return q;
+    }
+  });
+  phrase({
+    group:'Musical texture',question:'How can a second line follow the tune without doubling every note?',start:'canon',
+    controls:[register,sound,tempo],defaults:[0,1,115],
+    links:[['Ithaca College · Musical texture','https://musictech.ithaca.edu/MusicTech/ICTheory/OnlineText/TheoryI/Unit%20I/Texture/Texture.html'],
+      ['College Board · Music theory, texture and technique','https://apcentral.collegeboard.org/media/pdf/ap-music-theory-course-and-exam-description.pdf#page=269']],
+    heading:'Count independent lines by ear',
+    evidence:'The original eight-note phrase stays in the lead lane. The solo is monophonic. The chordal accompaniment puts one melody in the foreground. In the imitative example a delayed voice copies the whole phrase an octave lower. It is a short finite canon. Each lane uses its own pitch range.',
+    experiment:'Listen to the lead alone first. Add held chords, then compare the delayed entrance. Follow the first four pitches in the second lane and verify the octave difference.',
+    rows:[
+      ['monophony','Monophony','Removing accompanying notes exposes one melodic line and its silences.','Without harmonic support some pitches can sound ambiguous.','Follow the single lane to the rest before the loop repeats.','Present the phrase as one unaccompanied melody. Keep every onset and duration. Verify no independent backing part remains.'],
+      ['homophony','Melody with chords','Held chords support the tune while leaving the fastest movement in one voice.','A loud accompaniment can mask the lead despite its simpler rhythm.','Compare the long chord bars with the short notes above.','Set the same tune above quiet triads. Preserve the original melody and verify that the lead remains distinct.','homophonic texture'],
+      ['canon','Imitative canon','A delayed copy turns one tune into two overlapping lines with separate positions in the phrase.','Copying mechanically can produce clashes where the voices meet.','The answer begins two grid units later and twelve semitones lower.','Write a two-voice canon at the octave. Preserve the first phrase. Check the delay, each interval and the sound where both lines overlap.','polyphony imitation round']
+    ],
+    arrange([m,root,voice,bpm]){
+      const n=roots[root]+12;
+      const q=score(bpm,10,m===0?['Lead']:['Lead',m===1?'Chords':'Answer'],
+        ['One line','Harmonic support','Two imitative lines'][m],
+        ['Solo followed by a rest','Two held triads under the same tune','The copy enters one beat late'][m]);
+      [0,4,7,4,2,5,2,0].forEach((v,i)=>{
+        q.add(0,i,n+v,.92,family[voice]);
+        if(m===2)q.add(1,i+2,n-12+v,.92,'reed',.68);
+      });
+      if(m===1)for(const v of [0,4,7]){
+        q.add(1,0,n-12+v,3.88,'bow',.28);
+        q.add(1,4,n-17+v,3.88,'bow',.28);
+      }
+      return q;
+    }
+  });
 })();

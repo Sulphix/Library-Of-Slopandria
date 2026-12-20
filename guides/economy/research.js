@@ -107,3 +107,19 @@ g.studies=[
   'At ten worker-hours per shift with six assigned to fishing, a fish price of 12 beats hauling by 12 coins per shift. Lower the price to eight. The same allocation now falls behind by 12.']
 ];
 })();
+
+// Further readings tied to the interactive studies below.
+(() => {
+  const g=window.guide;
+  Object.assign(g.sources,{
+    "stockbook":["Inventory control · continuous and periodic review","https://opentextbc.ca/oerdiscipline/wp-content/uploads/sites/213/2018/09/Classical-Topics-in-Inventory-Control.pdf#page=257"],
+    "bidbook":["Easley & Kleinberg · Auctions, chapter 9","https://www.cs.cornell.edu/home/kleinber/networks-book/networks-book-ch09.pdf"],
+    "auctionlecture":["Cornell CS 6840 · Auction payment rules","https://www.cs.cornell.edu/courses/cs6840/2024fa/lectures/September09.pdf#page=1"],
+    "binomial":["NIST · Binomial distribution, mean and spread","https://www.itl.nist.gov/div898/handbook/eda/section3/eda366i.htm"]
+  });
+  g.studies.push(
+    ["reorder-point safety-stock periodic-review","When should the shop call the next boat?","stockbook","Continuous review can use a fixed quantity when the inventory position reaches a trigger. Periodic review can order a variable amount up to a target. Beacon Bay approximates continuous review with hourly checks after sales. It counts each shipment once and unloads after sales. A trigger of 30 is crossed when stock drops from 32 to 28. The order arrives after the first rush. Raising the trigger to 32 sends the boat one hour sooner.","Compare four hours of travel with a trigger of 16. Raise the reserve, then check whether the same sales survive a longer review cycle."],
+    ["first-price second-price all-pay","What is a winning offer worth?","bidbook auctionlecture","Allocation and payment are separate decisions. The references describe sealed bid rules. Here the same seeded offers and tie priority isolate settlement, with no attempt to predict strategic bids. Seller receipts are a transfer if a player owns the item.","Use identical bids for all three tests. Pin a losing hour and find the one rule that still charges you."],
+    ["drop-quota expected-deficit payout-spread","Who falls short at the average finish time?","binomial","For independent trials with constant chance p, the success count after n rolls has mean np and variance np(1−p). The shard examples propagate the exact probability of each unfinished count and group completed outcomes together. The coin chart scales count spread by the prize.","Use two rolls per hour at 25% for eight shards. Inspect hour 16 to see why eight expected drops can still leave players short."]
+  );
+})();

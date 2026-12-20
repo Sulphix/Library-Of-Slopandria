@@ -310,9 +310,7 @@ function browse(show){
   }
 }
 function choose(s,link=true){
-  if(link&&location.hash!=='#'+s.id){
-    try{history.pushState(null,'','#'+s.id)}catch{location.hash=s.id}
-  }
+  if(link)memory.setTopic(s.id);
   current=s;document.title=s.title+' · '+g.title;
   $('title').textContent=s.title;
   $('group').textContent=s.group+'  /  '+String(styles.indexOf(s)+1).padStart(3,'0')+' of '+styles.length;
@@ -323,6 +321,7 @@ function choose(s,link=true){
   }
   $('request').value=drafts.get(s.id)??textPrompt();$('status').textContent='';
   browse(false);mark();controls();apply();comparison(true);if(g.animated&&!comparing)resetClock();
+  if(!playing&&g.openPausedAt){time=g.openPausedAt(s,s.values);redraw()}
   for(const b of document.querySelectorAll('.style')){
     if(b.dataset.id===s.id){
       b.setAttribute('aria-current','page');b.parentElement.open=true;

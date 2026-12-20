@@ -91,7 +91,8 @@
  };
  async function snap(item,v){
    view.set(item,v.slice());view.reset();let result='';
-   const phases=g.noun==='drills'?[.75,.84,.9,.95,1.12,1.36,1.8,2.35,3.8]:g.animated?[.58,1.24,2.1,4.2]:g.games?[0,1]:[0];
+   // Also sample the middle of short transitions, which can fall entirely between general motion probes.
+   const phases=g.film?[.58,1.24,2.1,2.8,3,3.54,4.2]:g.noun==='drills'?[.75,.84,.9,.95,1.12,1.36,1.8,2.35,3.8]:g.animated?[.58,1.24,2.1,4.2]:g.games?[0,1]:[0];
    for(const time of phases){
     if(g.games&&time)view.receive({group:item.group,actions:trials[item.group]||[]});
     view.draw(time,false);

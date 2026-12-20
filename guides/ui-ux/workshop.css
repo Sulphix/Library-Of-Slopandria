@@ -1,0 +1,67 @@
+/* Contain the working examples and keep names distinct from the host UI. */
+.wx{--ink:#153e38;--leaf:#12594c;--soft:#dfede6;--line:#c0d3c8;--rust:#8b371d;--warm:#fbe2ca}
+.wx .wx-sample{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:#43635a;margin-block-end:6px}
+.wx .wx-main{background:#fffcf6;padding:clamp(10px,3cqw,20px);border:1px solid var(--line);border-radius:11px;box-shadow:0 2px 3px #254e3907}
+.wx .wx-response{margin:12px 0 0;font-weight:630;line-height:1.45}
+.wx .wx-response:empty{display:none}
+.wx .wk-debug{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.wx .wk-debug::before{content:"INSPECT   ";font:700 11px/1.5 "Segoe UI",sans-serif;letter-spacing:.1em;color:#f6cb90}
+.wx .wx-main :focus-visible{outline:3px solid #aa400d;outline-offset:2px;position:relative;z-index:1}
+.wx .wx-main [hidden]{display:none!important}
+.wx .wx-main :is([aria-selected=true],[aria-checked=true],.wx-strong):is(button,[role=option]),.wx .wx-main button.wx-strong:enabled:hover{background:#11594d;color:white;border-color:#11594d}
+.wx .wx-main button.wx-strong:enabled:hover{background:#093f36}
+.wx .wx-main :is(button,input,select,textarea):not([type=checkbox],[type=radio],[type=range]){max-width:100%;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.wx .wx-main :is(select,textarea){padding:7px;background:white;color:var(--ink);border:1px solid #739189;border-radius:6px}
+.wx .wx-main textarea{display:block;width:100%;resize:vertical;min-height:64px}
+.wx .wx-main input[type=radio]{display:inline-block;width:19px;height:19px;min-height:0;margin:0;vertical-align:middle}
+.wx .wx-main input[type=range]{padding:0;min-height:32px}
+.wx .wx-main legend,.wx .wx-main strong{font-weight:680}
+.wx .wx-main fieldset{padding:10px 12px;border:1px solid var(--line);border-radius:7px;margin:6px 0}
+.wx .wx-main label:has(>input:is([type=checkbox],[type=radio])){display:flex;align-items:center;gap:8px;cursor:pointer;margin:8px 0}
+.wx .wx-main input:is([type=checkbox],[type=radio]){flex:none}
+.wx .wx-main label:has(>input:not([type=checkbox],[type=radio])){font-weight:650}
+.wx .wx-main :is(ul,ol){padding-inline-start:20px;margin-block:8px}
+.wx .wx-main li{margin-block:4px}
+.wx .wx-main [aria-invalid=true]{border:2px solid #99391f}
+.wx .wx-main .wx-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+.wx .wx-main .wx-between{justify-content:space-between}
+.wx .wx-main .wx-grow{flex:1}
+.wx .wx-main .wx-stack{display:grid;gap:7px;margin-block:10px}
+.wx .wx-main .wx-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+.wx .wx-main .wx-tile{background:white;border:1px solid var(--line);border-radius:7px;padding:10px 12px}
+.wx .wx-main .wx-tile[data-current]{border-color:#196655;background:#e6f4ea}
+.wx .wx-main .wx-chip{display:inline-block;font:600 13px/1.4 "Segoe UI",sans-serif;border-radius:5px;padding:3px 7px;background:var(--soft);color:var(--ink)}
+.wx .wx-main .wx-warn{background:var(--warm);color:var(--rust)}
+.wx .wx-main .wx-error{color:#8f301b;font-weight:650}
+.wx .wx-main .wx-note{border-left:3px solid #8aaf9f;padding:8px 10px;background:#edf5ee;margin:8px 0}
+.wx .wx-main .wx-number{display:block;font:700 clamp(23px,6cqw,31px)/1.2 Georgia,serif;color:#164c40;font-variant-numeric:tabular-nums}
+.wx .wx-main .wx-data{font-variant-numeric:tabular-nums}
+.wx .wx-main .wx-track{height:13px;border-radius:3px;background:#d9e7df;position:relative;margin:7px 0}
+.wx .wx-main .wx-track i{display:block;height:100%;background:#11695b;border-radius:3px}
+.wx .wx-main .wx-track i.wx-alt{background:#b5562a}
+.wx .wx-main .wx-preview{padding:9px 10px;background:#e5eee7;border-radius:8px}
+.wx .wx-main h3:first-child,.wx .wx-main p:first-child{margin-block-start:0}
+.wx .wx-main :is(p,label,small,.wx-row,.wx-stack):last-child{margin-block-end:0}
+.wx .wx-main button.wx-plain{padding:5px;background:none;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+.wx .wx-main code{font:13px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.wx .wx-main .wx-clip{position:absolute;block-size:1px;inline-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wx .wx-main .wx-rule{height:1px;background:var(--line);margin:14px 0}
+@media (forced-colors:active){
+  .wx .wx-main [aria-selected=true],.wx .wx-main [aria-pressed=true],.wx .wx-main [aria-checked=true],.wx .wx-main [data-current]{border:3px double Highlight}
+  .wx .wx-main .wx-track{outline:1px solid CanvasText}
+  .wx .wx-main .wx-track i{background:Highlight;forced-color-adjust:none}
+}
+
+.wx .wx-main button[aria-disabled=true]{background:#e8ede8;color:#49615d;cursor:default;border-style:dashed}
+.wx .wx-main progress{max-width:100%}
+
+.ix-demo .wx-board{overflow:hidden}
+.ix-demo .wx-board svg{font:600 16px "Segoe UI",sans-serif;width:100%;height:auto;max-height:none;display:block;touch-action:none;user-select:none;cursor:crosshair}
+.ix-demo .wx-board:focus-within{outline:3px solid #5f45b2;outline-offset:2px}
+.ix-demo .wx-trace{background:#183c38;color:#edfcde;border-left:3px solid #f5bc75;border-radius:4px;padding:8px 11px;font:13px/1.45 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}
+.ix-demo .wx-scrub,.ix-demo .wx-keys{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+.ix-demo .wx-scrub input{flex:1;min-width:72px;width:90px}
+.ix-demo .wx-scrub output{font:600 13px "Segoe UI",sans-serif;min-width:42px}
+.ix-demo .wx-scrub label{font:600 13px "Segoe UI",sans-serif}
+.ix-demo .wx-keys button{min-width:52px;padding-inline:8px}
+.ix-demo .wx-board~[role=status]{font-weight:650}

@@ -21,25 +21,91 @@
     return state;
   };
   g.play=st=>{
-    let actions=[],other=null,buttons=[],undo,again;
+    let actions=[],other=null,buttons=[],undo,again,gridUI=null;
     const msg=document.createElement('output');
     msg.setAttribute('role','status');
     function sync(){
       const game=games[st.item.group];
       const r=st.run=g.replay(game,st.values,actions);
+      // A playable board may have state the reader must know before choosing.
+      // Keep that state available to keyboard and screen-reader users too.
+      const situation=game.describe?.(r,st.values)||'';
+      if(situation)st.canvas.setAttribute('aria-description',situation);
+      else st.canvas.removeAttribute('aria-description');
       if(!st.before){
         buttons.forEach((b,i)=>b.disabled=!!game.locked?.(r,st.values,i));
+        gridUI?.update();
         undo.disabled=!actions.length;
         const paired=g.baseline();
         const match=paired?.item.group===st.item.group;
         if(other)other.receive({group:st.item.group,actions});
         const actionCount=actions.length+' '+(actions.length===1?'choice':'choices');
-        msg.textContent=[r.message,actionCount,r.blocked?r.blocked+' blocked':'',
+        msg.textContent=[r.message,situation,actionCount,r.blocked?r.blocked+' blocked':'',
           paired?(match?'Same inputs on both sides':'Different game · Before at start'):''].filter(Boolean).join(' · ');
       }
       st.redraw();
     }
     function reset(){actions=[];sync()}
+    // Each square has one stable action index even when the visible pieces
+    // change. Inspecting a cell with the arrow keys is not a recorded move.
+    function gridControls(game,button){
+      const {x,y,size,cols,rows,verb}=game.grid,c=st.canvas;
+      const picker=document.createElement('select'),cursor=document.createElement('output');
+      picker.setAttribute('aria-label','Board cell');
+      picker.style.cssText='max-width:100%;width:auto';
+      game.labels.forEach((name,i)=>picker.add(new Option(name,i)));
+      st.tools.append(picker);
+      const commit=button(verb,playCell);
+      cursor.setAttribute('role','status');
+      st.tools.append(cursor);
+      c.tabIndex=0;
+      c.style.cursor='pointer';
+      c.setAttribute('aria-keyshortcuts','ArrowUp ArrowDown ArrowLeft ArrowRight Enter Space');
+      c.title='Click a cell, or move with the arrow keys and press Enter.';
+      function playCell(){
+        const i=picker.selectedIndex;
+        if(!game.locked?.(st.run,st.values,i)){actions.push(i);sync()}
+        else update();
+      }
+      function update(){
+        const i=picker.selectedIndex,locked=!!game.locked?.(st.run,st.values,i);
+        commit.disabled=locked;
+        const what=game.cell(st.run,st.values,i);
+        picker.options[i].selected=true;
+        cursor.textContent=game.labels[i]+' · '+what+(locked?' · unavailable':'');
+        st.cursor=[picker,commit,c].includes(document.activeElement)?i:-1;
+        st.redraw();
+      }
+      picker.onchange=update;
+      c.onfocus=picker.onfocus=commit.onfocus=update;
+      c.onblur=picker.onblur=commit.onblur=update;
+      c.onclick=e=>{
+        const rect=c.getBoundingClientRect();
+        const col=Math.floor(((e.clientX-rect.left)*720/rect.width-x)/size);
+        const row=Math.floor(((e.clientY-rect.top)*460/rect.height-y)/size);
+        if(col>=0&&col<cols&&row>=0&&row<rows){
+          picker.selectedIndex=row*cols+col;
+          playCell();
+        }
+      };
+      c.onkeydown=e=>{
+        if(e.altKey||e.ctrlKey||e.metaKey)return;
+        if(e.key===' '||e.key==='Enter'){
+          e.preventDefault();if(!e.repeat)playCell();return;
+        }
+        const move={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+        if(!move)return;
+        e.preventDefault();
+        const i=picker.selectedIndex,column=i%cols+move[0],row=Math.floor(i/cols)+move[1];
+        if(column>=0&&column<cols&&row>=0&&row<rows)picker.selectedIndex=row*cols+column;
+        update();
+      };
+      return {update,dispose(){
+        c.onclick=c.onkeydown=c.onfocus=c.onblur=null;c.style.cursor='';
+        c.removeAttribute('tabindex');c.removeAttribute('aria-keyshortcuts');c.removeAttribute('title');
+        st.cursor=-1;
+      }};
+    }
     function build(){
       const game=games[st.item.group];
       st.tools.replaceChildren();
@@ -47,7 +113,10 @@
         const b=document.createElement('button');b.textContent=title;
         b.onclick=action;st.tools.append(b);return b;
       }
-      buttons=game.labels.map((name,i)=>button(name,()=>{actions.push(i);sync()}));
+      gridUI?.dispose();gridUI=null;
+      buttons=[];
+      if(game.grid)gridUI=gridControls(game,button);
+      else buttons=game.labels.map((name,i)=>button(name,()=>{actions.push(i);sync()}));
       undo=button('Undo',()=>{actions.pop();sync()});
       again=button('Start over',reset);
       st.tools.append(msg);
@@ -61,6 +130,7 @@
         sync();
       },
       reset,
+      dispose(){gridUI?.dispose()},
       comparison(open,peer){other=open?peer:null;sync()},
       receive(trace){actions=trace.group===st.item.group?trace.actions.slice():[];sync()},
       saveView(){if(actions.length<=1000)return {game:st.item.group,actions}},

@@ -109,3 +109,20 @@ examples(`
 stats|stats|filtered|First 24 candidates|Solvable maps|The two orange squares must connect by cardinal steps. Red frames mark failures. Compare the accepted count with the candidate budget. The panel shows up to 24 successes.
 select|filtered|archive|Any solution|Minimum route length|The search stops after 24 successes or 1,500 attempts. Few maps may qualify at high thresholds.
 `,'Measured map samples')
+
+examples(`
+tpi|chain|chain.tpi|Original relief|Position relative to neighbors|Orange is above its neighborhood average and blue below. Watch a small ridge change role as you increase radius.
+tri|chain|chain.tri|Original relief|Ruggedness|Bright orange marks large changes around each cell. Test the one-cell stride before sampling farther out.
+localRange|chain|chain.localRange|Original relief|Highest minus lowest|Orange marks a wider height range. Follow both sides of the central mountain belt as the window grows.
+localMean|chain.spikes|chain.localMean|Shared spike pattern|Local average|Find an isolated sharp speck. A wider mean lowers it but spreads its influence.
+localMedian|chain.spikes|chain.localMedian|Shared spike pattern|Local median|Check the specks on the outer plain and the fine crests near the middle. Pin a small radius before widening it.
+localMin|chain|chain.localMin|Original relief|Neighborhood minimum|Look where lower areas expand and a narrow high point is lost. No cell should rise.
+viewpoint|chain|chain.viewpoint|Original relief|Visible from the marker|Gold is visible from the ring and blue is hidden. Slide the eye across the ridge or raise its height in cell-width units.
+horizonAngle|chain|chain.horizonAngle|Original relief|Direct light test|Blue is blocked, gold is clear. Rotate the light clockwise from north. A higher sun should leave fewer blue cells.
+skyOpenness|chain|chain.skyOpenness|Original relief|Sky hemisphere fraction|Blue indicates enclosure and pale cream indicates open sky. Try more directions before increasing the radius.
+`)
+examples(`
+binaryMaze|dfs|binaryMaze|Depth-first maze|Binary tree maze|Follow the two long outer corridors to the favored corner. Compare the dead ends as the vertical bias changes.
+sideMaze|binaryMaze|sideMaze|Binary tree maze|Sidewinder maze|Follow the uninterrupted top row. Increase run length and look for the single upward passage out of each run below it.
+divideMaze|dfs|divideMaze|Depth-first maze|Recursive walls|Look for long unbroken walls with a single gap. Change how often the first cuts run vertically.
+`,'Generated layout')

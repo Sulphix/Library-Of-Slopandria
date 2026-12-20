@@ -33,12 +33,12 @@ field('rise','Table height',[.22,.68,.02,m],.38);
 field('rug','Rug width',[1,4.6,.2,m],3.4);
 field('length','Rug depth',[.8,3.4,.2,m],2.2);
 field('weave','Rug motif','Solid|Bands|Medallion|Offset blocks|Diamond grid',3);
-field('floor','Floor module','Long boards|Cross boards|Square tile|Checkerboard|Bound mats',0);
+field('floor','Floor module','Long boards|Cross boards|Square tile|Checkerboard|Bound mats|Herringbone|Chevron|Basket parquet',0);
 field('pitch','Floor spacing',[.12,.6,.04,m],.2,'Changes the short side of each module.');
 field('wood','Wood tone','Oak|Walnut|Ebony|Cherry|Ash',1);
 field('finish','Furniture surface','Satin wood|Lacquer|Marbled stone|Color blocks',0);
 field('paint','Back wall','Chalk|Clay|Bottle green|Dusty blue|Ochre|Charcoal|Oat|Blush',6);
-field('lining','Wall treatment','Plain|Wainscot|Full panels|Slats|Botanical paper|Steps',0);
+field('lining','Wall treatment','Plain|Wainscot|Full panels|Slats|Botanical paper|Steps|Whiplash paper|Gilded panels',0);
 field('repeat','Wall divisions',[3,10,1],5,'Choose a wall treatment to expose its repeat.');
 field('palette','Textile palette','Amber & teal|Linen & sage|Wine & gold|Ink & white|Primary brights|Earth tones|Blue greens|Stone shades',0);
 field('reverse','Seat colors','Main sofa|Swap upholstery',0);
@@ -59,6 +59,9 @@ field('lamp','Reading light',[0,160,5,'%'],25);
 field('accent','Picture light',[0,150,5,'%'],0);
 field('temp','Lamp color','Amber|Warm white|Cool white',1);
 field('shade','Reading fixture','Linen drum|Globe|Cone',0);
+field('beam','Beam spread',[16,118,2,'°'],62,'Full angle of the picture light. Raise Picture light to see its effect.');
+field('setback','Light to wall',[.2,2.4,.1,m],1.4,'Horizontal offset from the rear wall. The aim point stays at Print center.');
+field('feather','Beam softness',[0,100,5,'%'],70,'Smooth the edge inside the cone of the picture light.');
 let group;
 function add(id,title,refs,config,order,why,watch,limit,prompt){
  const keys=[...new Set([...order.split(' '),...Object.keys(fields)])];
@@ -185,7 +188,53 @@ add('layers','Layered lighting','lighting',evening,'fill lamp accent temp light'
 add('task','Task lighting','lighting',{...evening,accent:0},'lamp temp shade fill palette','A lamp next to the sofa brightens one arm more than the other.','Look at the near pillow as you dim the lamp.','Shade choices change silhouette only.','Concentrate a warm reading light beside the left cushion.');
 add('accent','Accent lighting','lighting principles',{...evening,art:1,accent:115,lamp:25},'accent temp fill paint scale','A spot near the wall changes the contrast between the print and nearby paint.','Watch the falloff above and beside the frame.','A bright image can lose highlight detail.','Wash the main print with a focused accent above a dimmer room.');
 add('temperature','Lamp warmth','cct lighting',{...evening,temp:2},'temp fill lamp accent paint','Changing the color of local sources shifts the apparent color of nearby materials.','Compare amber with cool white on the same chalk wall.','These RGB approximations do not measure color rendering.','Compare warm and cool artificial light on unchanged furniture and paint.');
+group='Parquet layouts';
+const parquet={floor:5,wood:0,pitch:.16,rug:1.6,length:1.2,chair:0,table:2,span:.8};
+[
+ ['herringbone','Herringbone parquet',5,'Square-ended boards meet the sides of neighboring boards at right angles. The corners step around each other.',
+  'Use Plan and follow a single short end until it hits a long edge.','At a distance the stagger can resemble a continuous chevron.','Lay a herringbone parquet floor with square-ended boards. Check each short edge against the next long edge.'],
+ ['chevron','Chevron parquet',6,'Angled ends meet along straight seams, forming uninterrupted V shapes.',
+  'Look for continuous seams through the points of the Vs.','A mirrored texture without end joints can look like a printed zigzag.','Build a chevron layout with matching angled cuts meeting along straight seams. Keep the plank width fixed.'],
+ ['basket-parquet','Basket parquet',7,'Groups of parallel strips turn a quarter turn in adjacent squares, forming a larger woven pattern.',
+  'Find a group of three, then check the next square across.','This block variant omits the small contrasting inserts found in some basket patterns.','Turn three-strip squares in alternating directions. Check both axes of the floor grid.']
+].forEach(([id,title,floor,...text])=>add(id,title,'parquet basket',{...parquet,floor},'floor pitch wood rug w',...text));
+
+group='Decorative interiors';
+add('aesthetic','Aesthetic Movement','aesthetic',{lining:4,wood:2,paint:6,palette:6,storage:2,objects:5,art:3,weave:4},
+ 'lining storage objects wood repeat',
+ 'Dark furniture edges, patterned walls and displayed objects give the eye multiple small groups to explore.',
+ 'Compare the density around the shelf with the quieter sofa cushions.',
+ 'This modern arrangement quotes selected British interiors. Pattern alone cannot place an object historically.',
+ 'Layer a botanical wall, dark frames and grouped ceramics in a contemporary Aesthetic Movement study.');
+add('whiplash','Art Nouveau whiplash','nouveau',{lining:6,repeat:5,wood:3,art:1,paint:6,palette:6,table:1,shade:1},
+ 'lining repeat palette paint table',
+ 'A stem bends one way and then sweeps back, carrying the eye through a continuous organic curve.',
+ 'Trace a tall line behind the sofa and compare its turn with the oval table.',
+ 'The illustration isolates a single motif from a much broader design movement.',
+ 'Carry a flowing whiplash curve through a botanical repeat. Keep the rest of the wall quiet enough to follow the stems.');
+add('boiserie','Gilded boiserie','boiserie',{lining:7,paint:0,palette:2,art:1,wood:1,repeat:4,table:1,chair:2},
+ 'lining repeat paint art palette',
+ 'Applied panel borders pick up the light against the pale wall, dividing the room into framed bays.',
+ 'Compare the nested gold borders with the plain upright panels.',
+ 'The trim simplifies carved and gilded woodwork. It does not reconstruct the ornamental relief of a period room.',
+ 'Frame the wall with nested gilded panels and small corner ornaments. Preserve the central print and inspect the highlights.');
+
+group='Light distribution';
+const wallLight={...evening,art:1,accent:125,lamp:0,temp:1,paint:6,fill:25};
+[
+ ['narrow-spot','Narrow beam',26,1.4,35,'A small cone concentrates the patch around one object, keeping the surrounding wall darker.',
+ 'Widen the beam until it reaches the frame corners.','An overly narrow beam can leave half the artwork dark.','Aim a narrow spot at the central print. Adjust the beam to cover the artwork while limiting spill.'],
+ ['wall-wash','Broad wall light',102,1.4,65,'A broad cone spreads a continuous pool over several areas of the wall.',
+ 'Compare the illuminated width at the same setback.','A single circular beam cannot deliver the uniformity of a purpose-built row of wallwashers.','Broaden the pool across the wall. Keep the lamp position and inspect the falloff at the edges.'],
+ ['grazing','Grazing light',54,.3,55,'A light close to a wall meets the surface at a shallow angle, picking out projecting trim.',
+ 'Move the source away and watch the contrast on the slats.','A perfectly smooth wall has little relief to reveal. This is a spotlight approximation.','Aim a close light down a slatted wall and check the relief against a more distant source.']
+].forEach(([id,title,beam,setback,feather,...copy])=>add(id,title,'grazing lighting',
+ {...wallLight,beam,setback,feather,...(id==='grazing'?{lining:3,art:0}:{})},'beam setback feather accent lining',...copy));
+
 const pairs=[
+ ['herringbone','chevron','Stepped or continuous V?','In Plan, look for a short end against a long edge or two ends meeting in line.'],
+ ['narrow-spot','wall-wash','Spot or spread?','Compare the outline around the same print.'],
+ ['aesthetic','whiplash','Compare the botanical repeats','Follow a single stem from the sofa to the ceiling.'],
  ['mid-century','danish','Two modern palettes','Look for the repeated wood tones.'],
  ['art-deco','memphis','Geometric traditions','Compare the symmetry and palette of each room.'],
  ['conversation','aisle','Seats or circulation?','Use Plan and check the right edge.'],
@@ -205,7 +254,8 @@ const woods=[0xc99459,0x864723,0x3c2a2a,0x9f4528,0xdbbc8f];
 const colors=[0xf7f4e8,0xc47e5f,0x275647,0x7797a2,0xd8a04f,0x34383b,0xeacdac,0xe9aa9f];
 const pi=Math.PI,clamp=(x,l,h)=>Math.max(l,Math.min(h,x)),signs=[-1,1];
 const view={};
-function pose(a=.48,b=.48,z=1){Object.assign(view,{a,b,z})}
+// Both sides of a comparison use the same camera, including the detail target.
+function pose(a=.48,b=.48,z=1,x=0,y=1.36,depth=0){Object.assign(view,{a,b,z,x,y,depth})}
 pose();
 function mount(root,tools,initial,values,redraw){
  const fast=location.search==='?check',canvas=document.createElement('canvas'),renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
@@ -224,8 +274,8 @@ function mount(root,tools,initial,values,redraw){
  const shadow=sun.shadow;
  shadow.mapSize.setScalar(fast?512:1536);shadow.bias=-.0002;shadow.normalBias=.008;
  Object.assign(shadow.camera,{left:-5,right:5,bottom:-5,top:5,near:.1,far:22});
- const lamp=new T.PointLight(),spot=new T.SpotLight();
- scene.add(sky,sun,soft,lamp,spot,spot.target);
+ const lamp=new T.PointLight(),spot=new T.SpotLight(),secondary=new T.SpotLight();
+ scene.add(sky,sun,soft,lamp,spot,spot.target,secondary,secondary.target);
  const cube=new T.BoxGeometry(),round=new T.BoxGeometry(1,1,1,8,8,8);
  const pos=round.attributes.position,normal=round.attributes.normal,v=new T.Vector3(),p=new T.Vector3();
  for(let i=0;i<pos.count;i++){
@@ -289,6 +339,33 @@ function mount(root,tools,initial,values,redraw){
    const css=color=>'#'+color.toString(16).padStart(6,'0');
    const [a,b,c,d]=[A,B,C,D].map(css);
    floor.paint(ctx=>{
+     if(o.floor>=5){
+       // Work in strip widths so the modules stay square when the room stretches.
+       const nx=o.w/o.pitch,ny=o.d/o.pitch;
+       ctx.translate(256,256);ctx.scale(512/nx,512/ny);
+       ctx.fillStyle=css(wood);ctx.fillRect(-nx/2,-ny/2,nx,ny);
+       function board(x,y,w,h,skew=0){
+         ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y+skew);
+         ctx.lineTo(x+w,y+h+skew);ctx.lineTo(x,y+h);ctx.closePath();
+         ctx.fillStyle=rng()>.45?'#fff3c42d':'#4c240634';ctx.fill();
+         ctx.lineWidth=.055;ctx.strokeStyle='#372713af';ctx.stroke();
+       }
+       if(o.floor===5){
+         ctx.rotate(pi/4);
+         const ix=Math.ceil(nx/Math.SQRT2/2)+3,iy=Math.ceil(ny/Math.SQRT2/6)+2;
+         for(let i=-ix;i<=ix;i++)for(let j=-iy;j<=iy;j++){
+           const x=i+3*j,y=3*j-i;
+           board(x,y,3,1);board(x+3,y,1,3);
+         }
+       }else for(let i=-Math.ceil(nx/6)-1;i<=nx/6+1;i++){
+         if(o.floor===6){
+           for(let j=-Math.ceil(ny/2)-5;j<=ny/2+5;j++)
+             board(i*3,j*Math.SQRT2+(i%2?3:0),3,Math.SQRT2,i%2?-3:3);
+         }else for(let j=-Math.ceil(ny/6);j<=ny/6;j++)
+           for(let a=0;a<3;a++)(i+j)%2?board(i*3+a,j*3,1,3):board(i*3,j*3+a,3,1);
+       }
+       return;
+     }
      if(o.floor===1){ctx.translate(512,0);ctx.rotate(pi/2)}
      let dx=o.pitch*512/(o.floor===1?o.d:o.w),dy=o.pitch*512/(o.floor===1?o.w:o.d)*(o.floor<2?6:o.floor===4?2:1);
      ctx.fillStyle=o.floor===4?'#364933':'#665040';ctx.fillRect(0,0,512,512);
@@ -316,6 +393,21 @@ function mount(root,tools,initial,values,redraw){
      if(o.weave===4){ctx.rotate(pi/4);for(let i=-6;i<10;i++){rect(a,i*82,-700,7,1300);rect(b,-700,i*82,1500,7)}}
      ctx.fillStyle='#44342018';for(let i=-640;i<890;i+=4)ctx.fillRect(-720,i,1600,1.5)
    });
+   if(o.lining===6)paper.paint(ctx=>{
+     ctx.fillStyle=css(colors[o.paint]);ctx.fillRect(0,0,512,512);
+     const w=512/o.repeat;
+     for(let i=0;i<o.repeat;i++)for(const dir of [-1,1]){
+       ctx.save();ctx.translate(w*(i+.5),0);ctx.scale(dir,1);
+       ctx.strokeStyle=b;ctx.lineWidth=2.2;
+       ctx.beginPath();ctx.moveTo(0,512);ctx.bezierCurveTo(w*.9,300,-w*.5,205,w*.28,56);
+       ctx.bezierCurveTo(w*.44,18,-w*.04,8,0,42);ctx.stroke();
+       for(let j=0;j<4;j++){
+         ctx.fillStyle=j%2?c:a;ctx.beginPath();
+         ctx.ellipse(w*.21,111+j*99,w*.085,25,.48,0,pi*2);ctx.fill();
+       }
+       ctx.restore();
+     }
+   });
    if(o.lining===4)paper.paint(ctx=>{
      ctx.fillStyle=css(colors[o.paint]);ctx.fillRect(0,0,512,512);ctx.fillStyle=b;ctx.strokeStyle=b;ctx.lineWidth=2;
      const step=512/o.repeat;
@@ -333,7 +425,7 @@ function mount(root,tools,initial,values,redraw){
      ctx.strokeStyle=d;ctx.lineWidth=7;for(let i=0;i<8;i++){ctx.beginPath();ctx.arc(423,426,35+11*i,0,pi*2);ctx.stroke()}
    })
  }
- let o;
+ let o,study,detail;
  function build(){
    for(const b of batches.values())b.n=0;
    random=23;
@@ -343,7 +435,8 @@ function mount(root,tools,initial,values,redraw){
    const topMat=[grain,shine,stone,base][o.finish],topColor=[wood,ink,white,C][o.finish];
    box(wood,0,-.102,0,o.w+.16,.2,o.d+.16,grain);
    put(plane,floor,white,0,0,0,o.w,o.d,1,0,-pi/2);
-   box(o.lining===4?0xffffff:colors[o.paint],0,H/2,-Z-.065,o.w,H,.13,o.lining===4?paper:base);
+   const printed=o.lining===4||o.lining===6;
+   box(printed?0xffffff:colors[o.paint],0,H/2,-Z-.065,o.w,H,.13,printed?paper:base);
    box(wood,0,.065,-Z+.015,o.w,.13,.04,grain);
    const step=o.w/o.repeat,trim=o.lining===2?white:wood;
    if([1,2].includes(o.lining)){
@@ -357,6 +450,15 @@ function mount(root,tools,initial,values,redraw){
        }
      }
      box(trim,0,h,-Z+.045,o.w,.095,.12,grain);
+   }
+   if(o.lining===7)for(let i=0;i<o.repeat;i++){
+     const x=-W+step*(i+.5);
+     for(const side of signs)for(const margin of [.048,.105]){
+       box(metal,x+side*(step/2-margin),H/2,-Z+.053,.026,H-.34-margin*2,.049,shine);
+       box(metal,x,H/2+side*(H/2-.17-margin),-Z+.052,step-2*margin,.026,.051,shine);
+     }
+     for(const side of signs)for(const end of signs)
+       put(ball,shine,metal,x+side*(step/2-.117),H/2+end*(H/2-.3),-Z+.079,.052,.086,.024,0,0,side*end*.5);
    }
    if(o.lining===3)for(let i=0;i<o.repeat*4;i++)box(wood,-W+(i+.5)*step/4,H/2,-Z+.03,.07,H,.07,grain);
    if(o.lining===5)for(let i=0;i<o.repeat;i++){
@@ -390,8 +492,11 @@ function mount(root,tools,initial,values,redraw){
    }
    const X=o.shift,S=-Z+o.float+o.depth/2,F=S+o.depth/2;
    const G=F+o.gap,td=o.table===2?o.span:.74,tz=G+td/2;
-   box(D,X,.013,F+o.length/2-.22,o.rug,.026,o.length,fabric);
-   put(plane,rug,white,X,.027,F+o.length/2-.22,o.rug,o.length,1,0,-pi/2);
+   const lounge=!study||study.lounge;
+   if(lounge){
+     box(D,X,.013,F+o.length/2-.22,o.rug,.026,o.length,fabric);
+     put(plane,rug,white,X,.027,F+o.length/2-.22,o.rug,o.length,1,0,-pi/2);
+   }
    function seat(x,z,a,w,d,color,n){
      const u=Math.cos(a),v=Math.sin(a);
      const pt=(l,b)=>[x+l*u+b*v,z-l*v+b*u];
@@ -430,14 +535,17 @@ function mount(root,tools,initial,values,redraw){
        block(round,fabric,[B,C,D,A][j],s*(w/2-.4-.26*Math.floor(j/2)),level+.205,.04+.115*Math.floor(j/2),.42,.42,.18,-.34,-s*.25)
      }
    }
-   seat(X,S,0,o.width,o.depth,o.reverse?B:A,o.pads);
-   for(let s of signs)if(s>0?o.chair:o.chair===2)seat(X+s*o.spread,-Z+o.front,-s*o.turn*pi/180,.88,.84,o.reverse?A:B,1);
+   if(lounge){
+     seat(X,S,0,o.width,o.depth,o.reverse?B:A,o.pads);
+     for(let s of signs)if(s>0?o.chair:o.chair===2)seat(X+s*o.spread,-Z+o.front,-s*o.turn*pi/180,.88,.84,o.reverse?A:B,1);
+   }
    function table(x,z,w,d,h,rect,c){
      ao(x,.034,z,w*1.28,d*1.42);
      if(rect)box(c,x,h-.035,z,w,.072,d,topMat);else cyl(c,x,h-.035,z,w/2,.072,topMat,d/2);
      if(o.table>=2)cyl(wood,x,h/2,z,w*.175,h-.065,grain,d*.175);
      else for(let i of signs)for(let j of signs)bar(wood,x+i*w*.33,.03,z+j*d*.32,x+i*w*.26,h-.053,z+j*d*.26,.036,grain,pot)
    }
+   if(lounge){
    if(o.table===3){
      table(X-o.span*.17,tz-.07,o.span*.66,.6,o.rise,false,topColor);
      table(X+o.span*.25,tz+.11,o.span*.5,.53,o.rise-.09,false,o.finish===3?A:topColor)
@@ -445,6 +553,7 @@ function mount(root,tools,initial,values,redraw){
    const cx=o.table===3?X-o.span*.17:X,cz=o.table===3?tz-.07:tz;
    box(ink,cx,o.rise+.019,cz,.225,.038,.158);
    box(D,cx,o.rise+.054,cz,.208,.032,.17,base,.18);
+   }
    function vase(x,y,z,c){
      put(ball,shine,c,x,y+.113,z,.111,.122,.111);cyl(c,x,y+.224,z,.052,.11,shine);
      cyl(ink,x,y+.28,z,.041,.002)
@@ -487,31 +596,48 @@ function mount(root,tools,initial,values,redraw){
    if(o.green)plant(-W+.52,Z-.73,1.1);
    if(o.green===2)plant(W-.49,Z-.63,.69);
    const lx=X-o.width/2-.34,lz=S-.018;
-   cyl(metal,lx,.046,lz,.208,.08,shine);cyl(metal,lx,.84,lz,.021,1.63,shine);
    const tint=[0xffad59,0xffe6be,0xc9e6ff][o.temp];
+   if(lounge&&!study?.hideLamp){
+   cyl(metal,lx,.046,lz,.208,.08,shine);cyl(metal,lx,.84,lz,.021,1.63,shine);
    const glow=o.lamp?bright:fabric;
    if(o.shade===1)put(ball,glow,o.lamp?tint:D,lx,1.526,lz,.22,.22,.22);
    else if(o.shade===2)put(pot,glow,o.lamp?tint:D,lx,1.5,lz,.27,.39,.27,0,pi);
    else cyl(o.lamp?tint:D,lx,1.54,lz,.258,.36,glow);
    cyl(metal,lx,1.75,lz,.036,.056,shine);
+   }
    const angle=o.sun*pi/180;
    sun.position.set(-8*Math.cos(angle),8*Math.sin(angle),2*Math.cos(angle));sun.intensity=o.light*.022;
    sky.intensity=o.fill*.016;soft.intensity=o.fill*.0095;
    lamp.position.set(lx+.1,1.43,lz+.12);lamp.color.set(tint);lamp.intensity=o.lamp*.016;lamp.distance=2.65;lamp.decay=2;
-   spot.position.set(0,H-.1,-Z+1.4);spot.target.position.set(0,o.hang,-Z);spot.color.set(tint);
-   spot.angle=.54;spot.penumbra=.7;spot.intensity=o.accent*.017;spot.distance=4;spot.decay=1;
+   secondary.visible=false;
+   spot.position.set(0,H-.1,-Z+o.setback);spot.target.position.set(0,o.hang,-Z);spot.color.set(tint);
+   spot.castShadow=o.accent>0;spot.angle=o.beam*pi/360;spot.penumbra=o.feather/100;spot.intensity=o.accent*.017;spot.distance=4;spot.decay=1;
+   if(study){
+     // Extensions share instanced meshes, the existing materials, lighting and shell.
+     // Their measurements use the same coordinates as the rendered arrangement.
+     const r={T,pi,W,H,Z,L,lintel,sill,gh,X,S,F,G,tz,white,metal,ink,A,B,C,D,wood,topMat,topColor,
+       cube,round,rod,pot,ball,plane,base,shine,bright,grain,fabric,stone,art,shadeMap,
+       box,bar,put,cyl,ao,vase,plant,seat,table,spot,secondary,lamp,sun,tint,rng,surface,mat};
+     const result=study.draw(r,o);
+     read.textContent=result.text;
+     detail=result.detail;
+   }else detail=null;
    for(const {mesh,n} of batches.values()){mesh.count=n;mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true}
  }
- const read=document.createElement('span');read.style.fontSize='12px';
+ const read=document.createElement('span');read.style.fontSize='13px';
+ read.setAttribute('role','status');
  // Extend the width measurement to the front of the model in plan view.
  const ruler=new T.Group(),lineInk=new T.MeshBasicMaterial({color:0x295a53});
  const marks=Array.from({length:3},()=>new T.Mesh(cube,lineInk));
  ruler.add(...marks);scene.add(ruler);
  function set(item,v){
-   o=Object.fromEntries(item.keys.map((k,i)=>[k,v[i]]));
+   const entering=root.id==='after'&&study!==item.study;
+   if(entering&&(view.x||view.depth||view.y!==1.36))pose();
+   study=item.study;
+   o={...study?.base,...Object.fromEntries(item.keys.map((k,i)=>[k,v[i]]))};
    const a=o.turn*pi/180,edge=Math.max(o.width/2,o.chair?o.spread+.44*Math.abs(Math.cos(a))+.42*Math.abs(Math.sin(a)):0);
    const right=o.w/2,start=o.shift+edge,margin=right-start;
-   read.textContent='Right margin beside seats '+margin.toFixed(2)+' m';
+   if(!study)read.textContent='Right margin beside seats '+margin.toFixed(2)+' m';
    lineInk.color.set(margin>=0?0x295a53:0xa43d2a);
    marks[0].position.x=(start+right)/2;
    marks[0].scale.set(Math.max(.02,Math.abs(margin)),.012,.024);
@@ -520,21 +646,24 @@ function mount(root,tools,initial,values,redraw){
      marks[i].scale.set(.028,.012,.14);
    }
    ruler.position.z=o.d/2+.24;
-   canvas.setAttribute('aria-description',item.title+'. '+item.watch);
-   build();redraw()
+   build();focusButton.hidden=!detail;
+   if(entering&&study?.autoDetail&&detail)pose(...detail);
+   const live=window.guide.preview?.(item,v)||item;
+   canvas.setAttribute('aria-description',live.title+'. '+live.watch+' '+read.textContent);
+   redraw()
  }
  function draw(){
    const {a,b,z}=view;
    camera.position.setFromSpherical(new T.Spherical(14,pi/2-b,a));
-   ruler.visible=b>1.5;
-   const target=new T.Vector3(0,b>1.5?0:1.36,0);
+   ruler.visible=b>1.5&&!study;
+   const target=new T.Vector3(view.x,b>1.5?0:view.y,view.depth);
    camera.position.add(target);camera.lookAt(target);
    const h=b>1.5?3.4:3.53;
    camera.top=h;camera.bottom=-h;camera.left=-h*1.55;camera.right=h*1.55;
    camera.zoom=z;camera.updateProjectionMatrix();renderer.render(scene,camera)
  }
  function reset(){pose();redraw()}
- function zoom(v){view.z=clamp(view.z*v,.6,3);redraw()}
+ function zoom(v){view.z=clamp(view.z*v,.6,7);redraw()}
  function turn(x,y){view.a=clamp(view.a+x,-.09,1.42);view.b=clamp(view.b+y,.025,1.569);redraw()}
  let x,y;
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);x=e.clientX;y=e.clientY};
@@ -548,17 +677,23 @@ function mount(root,tools,initial,values,redraw){
  for(const [name,fn] of [['Corner',reset],['Plan',()=>pose(0,1.569)],['Elevation',()=>pose(0,.026,1.38)],['Seat',()=>pose(.21,.23,1.9)],['Closer',()=>zoom(1.2)],['Wider',()=>zoom(1/1.2)]]){
    const b=document.createElement('button');b.textContent=name;b.onclick=()=>{fn();redraw()};tools.append(b)
  }
+ const focusButton=document.createElement('button');
+ focusButton.textContent='Detail';
+ focusButton.title='Center both views on the selected experiment';
+ focusButton.onclick=()=>{if(detail)pose(...detail);redraw()};
+ tools.insertBefore(focusButton,tools.querySelector('button:nth-of-type(4)'));
  tools.append(read);
  return {set,draw,reset,saveView:()=>({...view}),restoreView(v){
    if(!v)return;
-   pose(clamp(Number(v.a)||0,-.09,1.42),clamp(Number(v.b)||.48,.025,1.569),clamp(Number(v.z)||1,.6,3));
+   pose(clamp(Number(v.a)||0,-.09,1.42),clamp(Number(v.b)||.48,.025,1.569),clamp(Number(v.z)||1,.6,7),
+     clamp(Number(v.x)||0,-4,4),clamp(Number(v.y)||1.36,0,4),clamp(Number(v.depth)||0,-4,4));
  },dispose(){
    for(const b of batches.values())b.mesh.dispose();
    for(const x of [cube,round,rod,pot,ball,plane,base,shine,bright,lineInk,...Object.values(mat)]){x.map?.dispose();x.dispose()}
-   shadow.dispose();renderer.dispose();canvas.remove()
+   shadow.dispose();spot.shadow.dispose();secondary.shadow.dispose();renderer.dispose();canvas.remove()
  }}
 }
-window.guide={title:'Interior design',noun:'rooms',extraFields:'More room controls',items,sources,mount,pairs,
- intro:'Original room studies in model metres. Drag or use arrows to orbit. Plan shows footprints and Seat moves closer. The right margin measures the sofa and chair envelope only. You can deliberately overlap furniture or push pieces outside the walls. Check your layout in Plan. Light levels are illustrative.',
- description:'A furnished cutaway room with an open front, timber seating, textiles, framed prints, a reading lamp and daylight through the left window.'};
+window.guide={title:'Interior design',noun:'rooms',extraFields:'More room controls',items,sources,mount,pairs,roomFields:fields,
+ intro:'Original studies in model metres. Drag or use arrows to orbit. Plan shows footprints. Detail centers both views on the experiment when available. Corner resets the camera. The right margin in the lounge measures the sofa and chair envelope only. You can deliberately overlap furniture or push pieces outside the walls. Check your layout in Plan. Lighting is illustrative.',
+ description:'A furnished cutaway room with an open front. Orbit to compare arrangements, inspect details or check clearances in plan.'};
 })();

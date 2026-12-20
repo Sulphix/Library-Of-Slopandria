@@ -11,7 +11,8 @@
 <script src="../skill.js?v=3" defer></script>
 <script defer src="../game-development/vendor/three.min.js"></script>
 <script defer src="arena.js"></script>
-<script defer src="topic.js?v=2"></script>
+<script defer src="exchange.js"></script>
+<script defer src="topic.js?v=3"></script>
 <script defer src="research.js"></script>
 <script defer src="../workbench/guide.js?v=8"></script>
 <link rel="stylesheet" href="../library.css?v=8">
@@ -28,7 +29,7 @@
 <aside id="library">
 <div class="search">
 <label for="query">Find a topic <span id="count"></span></label>
-<input type="search" id="query" placeholder="Try parry, stagger, recovery…">
+<input type="search" id="query" placeholder="Try throw break, launch, shield…">
 <div class="row"><button id="all" aria-pressed="true">All topics</button><button id="saved" aria-pressed="false">★ Starred</button></div>
 </div>
 <div id="families"></div>
@@ -37,7 +38,7 @@
 
 <div class="heading">
 <div><div id="group" class="eyebrow"></div><h1 id="title"></h1></div>
-<div class="row"><button id="star" aria-label="Star style" title="Star style">☆</button><button id="prev" aria-label="Previous style" title="Previous style">←</button><button id="next" aria-label="Next style" title="Next style">→</button></div>
+<div class="row"><button id="star" aria-label="Star drill" title="Star drill">☆</button><button id="prev" aria-label="Previous drill" title="Previous drill">←</button><button id="next" aria-label="Next drill" title="Next drill">→</button></div>
 </div>
 <section class="takeaways" aria-label="At a glance">
 <div><h2>Why it works</h2><p id="why"></p></div>
@@ -87,6 +88,8 @@
 </article>
 <details class="notes"><summary>How to use this guide</summary>
 <p>Change an example and choose <b>Set as Before</b>. Tune another version or switch topics, then drag the divider or use its arrow keys. Home and End reveal an entire view. The saved comparison keeps the settings. It does not record actions inside the example. Reset restores this topic’s settings. This browser saves your topic, stars, settings, comparisons and instruction edits automatically.</p>
+<p>Some drills offer <b>Play Jade</b> for open sparring. In coached exchanges, the two timing tracks show Jade above Ember. Gold shows a committed attack, orange its active tick, green guard, blue safety and violet a stun or knockdown. The labels and event log give the same states in words. The cyan boxes show targets, orange shows a strike, purple shows a grab and yellow highlights immunity to the tested attack type. The dotted trails follow projectile centers and airborne feet across the replay. The gold resource bar changes meaning with the drill.</p>
+<p>Choose a numbered marker or open <b>Event log</b> to pause on a particular action. When a timing button appears, replay at quarter speed and press it during the indicated interval. You can also focus the arena and press Space. The input updates the matching parameter and pauses the exchange for inspection. You can adjust the same parameter with its arrow keys.</p>
 <p>The examples are original studies designed to isolate a choice. Values are starting points for the demonstration. The sources open online. <a href="../game-development/vendor/LICENSE">Three.js license</a></p>
 </details>
 <div id="others"></div>

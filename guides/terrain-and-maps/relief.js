@@ -1,7 +1,7 @@
-function terrainEngine(){
+function terrainEngine(W=480,H=324){
  // Original software-rendered terrain. One simulation sample per 2 × 2 display pixels.
  // Rendering functions use the same seed on both sides unless seed is the lesson.
- const W=480,H=324,area=W*H
+ const area=W*H
  const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b))
  const mix=(a,b,t)=>a+(b-a)*t
  const smooth=x=>x*x*(3-2*x)
@@ -154,7 +154,8 @@ function terrainEngine(){
   }
  }
  // Priority flood also supplies a strictly ordered downhill parent on flats.
- function drain(h,fill=true){
+ function drain(h,fill=true,orthogonal=false){
+  const steps=orthogonal?neighbors.slice(0,4):neighbors
   const order=[],seen=new Uint8Array(area),heap=[],next=new Int32Array(area).fill(-1)
   function push(i){
     if(seen[i])return
@@ -179,7 +180,7 @@ function terrainEngine(){
     }
     order.push(i)
     const x=i%W
-    for(const d of neighbors){
+    for(const d of steps){
       const j=i+d
       if(j<0||j>=area||seen[j]||abs(j%W-x)>1)continue
       if(fill&&h[j]<=h[i]){h[j]=h[i]+.000001;next[j]=i}
@@ -191,7 +192,7 @@ function terrainEngine(){
   for(let k=0;k<order.length;k++){
     const i=order[k],x=i%W
     let slope=0
-    if(x&&x<W-1&&i>=W&&i<area-W)for(let a=0;a<8;a++){
+    if(x&&x<W-1&&i>=W&&i<area-W)for(let a=0;a<steps.length;a++){
       const j=i+neighbors[a],g=(h[i]-h[j])*(a<4?1:.7071)
       if(g>slope){slope=g;next[i]=j}
     }
@@ -308,6 +309,103 @@ function terrainEngine(){
    }
    return value/weight
  }
+ // Local filters read a frozen field. The window stops at the actual map edge.
+ function neighborhood(h,kind,p={}){
+   const out=new Float32Array(area)
+   const r=p.radius??({localRange:5,tpi:6}[kind]??2)
+   if(kind==='tpi'||kind==='localMean'){
+     // A summed-area table makes both the small and wide square windows cheap.
+     const pitch=W+1,sum=new Float64Array(pitch*(H+1))
+     for(let y=0;y<H;y++){
+       let row=0
+       for(let x=0;x<W;x++){
+         row+=h[x+y*W]
+         sum[x+1+(y+1)*pitch]=row+sum[x+1+y*pitch]
+       }
+     }
+     for(let i=0;i<area;i++){
+       const x=i%W,y=floor(i/W)
+       const a=max(0,x-r),b=min(W,x+r+1),c=max(0,y-r),d=min(H,y+r+1)
+       const total=sum[b+d*pitch]-sum[a+d*pitch]-sum[b+c*pitch]+sum[a+c*pitch]
+       const n=(b-a)*(d-c)
+       out[i]=kind==='tpi'?h[i]-(total-h[i])/(n-1):total/n
+     }
+   }else if(kind==='tri'){
+     const d=p.stride??1
+     for(let i=0;i<area;i++){
+       const x=i%W,y=floor(i/W)
+       let sq=0
+       for(let v=-d;v<=d;v+=d)for(let u=-d;u<=d;u+=d){
+         if(x+u>=0&&x+u<W&&y+v>=0&&y+v<H)sq+=(h[i+u+W*v]-h[i])**2
+       }
+       out[i]=sqrt(sq)
+     }
+   }else{
+     const sorted=kind==='localMedian'?new Float32Array((2*r+1)**2):null
+     for(let i=0;i<area;i++){
+       const x=i%W,y=floor(i/W),x0=max(0,x-r),x1=min(W-1,x+r),y1=min(H-1,y+r)
+       let lo=Infinity,hi=-Infinity,n=0
+       for(let v=max(0,y-r);v<=y1;v++)for(let u=x0;u<=x1;u++){
+         const val=h[v*W+u]
+         if(sorted)sorted[n++]=val
+         else {lo=min(lo,val);hi=max(hi,val)}
+       }
+       if(sorted){
+         const segment=n===sorted.length?sorted:sorted.subarray(0,n)
+         segment.sort()
+         out[i]=.5*(segment[floor(n/2)]+segment[floor((n-1)/2)])
+       }else out[i]=kind==='localMin'?lo:hi-lo
+     }
+   }
+   return out
+ }
+ function tower(p){
+   return [Math.round((W-1)*(p.eyeX??50)/100),Math.round((H-1)*(p.eyeY??48)/100)]
+ }
+ function sight(h,kind,p={}){
+   // One cell is a unit square. Both tests use a 70:1 height multiplier.
+   const scale=70,out=new Float32Array(area),skip=p.preview?2:1
+   const [ox,oy]=tower(p),eye=h[oy*W+ox]+(p.eyeHeight??15)/scale
+   const mask=kind==='viewpoint',sky=kind==='skyOpenness',n=sky?(p.rays??12):1
+   const rays=[],limit=p.lookRange??36,sun=Math.tan((p.altitude??30)*PI/180)
+   if(!mask)for(let j=0;j<n;j++){
+     const a=sky?2*PI*j/n:(p.azimuth??45)*PI/180
+     const path=[]
+     for(let t=1;t<=limit;t++){
+       const dx=Math.round(sin(a)*t),dy=-Math.round(cos(a)*t)
+       if(path.length&&path.at(-1)[0]===dx&&path.at(-1)[1]===dy)continue
+       path.push([dx,dy,dx+dy*W,scale/hypot(dx,dy)])
+     }
+     rays.push(path)
+   }
+   for(let y=0;y<H;y+=skip)for(let x=0;x<W;x+=skip){
+     const i=y*W+x,z=h[i]
+     if(mask){
+       const dx=x-ox,dy=y-oy,steps=max(abs(dx),abs(dy))
+       let visible=1
+       for(let t=1;t<steps;t++){
+         const f=t/steps,j=Math.round(ox+dx*f)+Math.round(oy+dy*f)*W
+         if(h[j]>eye+(z-eye)*f+1e-7){visible=0;break}
+       }
+       out[i]=visible
+     }else{
+       let total=0
+       for(const ray of rays){
+         let slope=0
+         for(let j=0;j<ray.length;j++){
+           const step=ray[j],u=x+step[0],v=y+step[1]
+           if(u<0||u>=W||v<0||v>=H)break
+           slope=max(slope,(h[i+step[2]]-z)*step[3])
+           if(!sky&&slope>sun)break
+         }
+         total+=sky?1-slope/sqrt(1+slope*slope):+(slope<=sun)
+       }
+       out[i]=total/n
+     }
+     if(skip===2)out[i+1]=out[i+W]=out[i+W+1]=out[i]
+   }
+   return out
+ }
  function prepare(name,s,p={}){
    if(['simplex','diamondBase','diamond','periodic','unwrapped'].includes(name)){
      let h
@@ -397,6 +495,14 @@ function terrainEngine(){
       water=drain(h,false)
     }
   }
+  if(['spikes','localMean','localMedian'].includes(fx))for(let i=0;i<area;i++){
+    const u=hash(i,337,s)
+    if(u<.017)h[i]=u<.0085?.02:1.04
+  }
+  if(['localMean','localMedian','localMin'].includes(fx)){
+    const filtered=reuseTerrain('filter'+key+fx+(p.radius??2),()=>neighborhood(h,fx,p))
+    for(let i=0;i<area;i++)h[i]=mix(h[i],filtered[i],(p.filtered??100)/100)
+  }
   return {h,sea,water,fx,type}
  }
  const rocks=[[0,102,128,92],[.19,146,164,101],[.35,96,134,85],[.48,57,104,75],[.56,119,132,91],[.67,151,134,107],[.8,170,164,152],[.89,234,232,218],[1.3,253,254,248]]
@@ -409,6 +515,9 @@ function terrainEngine(){
  }
  function paint(ctx,name,s,p={}){
   const {h,sea,water,fx,type}=prepare(name,s,p)
+  const metric=['tpi','tri','localRange'].includes(fx)?neighborhood(h,fx,p):null
+  const visibility=['viewpoint','skyOpenness','horizonAngle'].includes(fx)?sight(h,fx,p):null
+  const [ox,oy]=tower(p)
   const threshold=p.threshold??(fx==='rare'?1850:205)
   const ranks=fx==='orders'?streamRanks(water,threshold):null
   const angle=(p.direction??0)*PI/180,ax=sin(angle),ay=cos(angle)
@@ -457,6 +566,23 @@ function terrainEngine(){
       const cold=clamp((z+.55*abs(y/H-.5)-(p.ceiling??.75))*5)
       color=color.map(v=>mix(v,226,cold))
     }
+    if(metric||visibility){
+      const base=[227,221,191],cool=[32,83,115],gold=[240,137,49]
+      const signed=fx==='tpi'
+      if(metric){
+        const scale=(signed?8:fx==='tri'?5:2.5)*(p.contrastScale??100)/100
+        const low=signed?base:cool,high=metric[i]<0?cool:gold
+        color=low.map((v,j)=>mix(v,high[j],clamp(abs(metric[i])*scale)))
+      }else{
+        const high=fx==='skyOpenness'?base:[250,203,111]
+        color=cool.map((v,j)=>mix(v,high[j],visibility[i]))
+      }
+      light=.67+.32*light
+      if(fx==='viewpoint'){
+        const r=hypot(x-ox,y-oy)
+        if(r<3||abs(r-7)<2.5){color=abs(r-7)<1.25?[255,255,255]:[35,21,24];light=1}
+      }
+    }
     if(fx==='contour'&&floor(z*(p.intervals??12))!==floor((h[i-1]||z)*(p.intervals??12)))light*=1-(p.ink??45)/100
     if(fx==='bands')color=palette(rocks,floor(z*(p.intervals??8))/(p.intervals??8))
     if(fx==='watersheds'){
@@ -498,5 +624,5 @@ function terrainEngine(){
   }
   return h
  }
- return {W,H,area,clamp,mix,smooth,min,max,abs,sqrt,floor,sin,cos,exp,PI,hypot,hash,random,noise,layers,neighbors,paint,prepare,drain,streamRanks,base}
+ return {W,H,area,clamp,mix,smooth,min,max,abs,sqrt,floor,sin,cos,exp,PI,hypot,hash,random,noise,layers,neighbors,paint,prepare,drain,streamRanks,base,neighborhood,sight}
 }

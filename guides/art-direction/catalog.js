@@ -1,7 +1,10 @@
 'use strict';
 const styles=[],families=new Map();
 const defaultView=[0,0,1,0];
-const artPrompt=style=>style.prompt+' Keep the camera, layout and animation unchanged.';
+const artPrompt=style=>style.prompt+(style.parallelView?
+  ' Preserve the scene geometry, lighting and underlying motion.':style.secondView?
+  ' Preserve the base composition and the scene’s underlying motion.':
+  ' Keep the camera, layout and animation unchanged.');
 let prelude='';
 function addGLSL(name,glsl){prelude=glsl}
 function addStyles(group,sources,rows){

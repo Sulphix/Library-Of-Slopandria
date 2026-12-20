@@ -48,6 +48,53 @@ function dungeonEngine(terrain){
    }
    return domains
  }
+ // Carve logical cells at odd coordinates. The midpoint between cells is a door.
+ function makeMaze(kind,s,p={},cols=39,rows=26){
+   const w=2*cols+1,h=2*rows+1,a=new Uint8Array(w*h),randomStep=random(s)
+   const cell=(x,y)=>(2*y+1)*w+2*x+1
+   const door=(x,y,dx,dy)=>a[cell(x,y)+dx+dy*w]=1
+   for(let y=0;y<rows;y++)for(let x=0;x<cols;x++)a[cell(x,y)]=1
+   if(kind==='binaryMaze'){
+     const corner=p.corner??0,dx=corner===1||corner===2?1:-1,dy=corner>1?1:-1
+     for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+       const canX=x+dx>=0&&x+dx<cols,canY=y+dy>=0&&y+dy<rows
+       if(canY&&(!canX||hash(x,y,s)*100<(p.verticalBias??55)))door(x,y,0,dy)
+       else if(canX)door(x,y,dx,0)
+     }
+   }else if(kind==='sideMaze'){
+     for(let y=0;y<rows;y++){
+       let start=0
+       for(let x=0;x<cols;x++){
+         if(x<cols-1&&(y===0||hash(x,y,s)*100<(p.runChance??65)))door(x,y,1,0)
+         else if(y){
+           const exit=hash(x,y+100,s)*100<(p.exitBias??20)?x:start+floor(hash(x,y+200,s)*(x-start+1))
+           door(exit,y,0,-1);start=x+1
+         }
+       }
+     }
+   }else{
+     // Open all links, then remove each divider except at one randomly chosen door.
+     for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+       if(x+1<cols)door(x,y,1,0)
+       if(y+1<rows)door(x,y,0,1)
+     }
+     function divide(x,y,m,n){
+       if(m<2||n<2)return
+       const vertical=randomStep()*100<(p.splitBias??50),size=vertical?m:n
+       const f=(randomStep()-.5)*(1-(p.centralCut??45)/100)+.5
+       const cut=1+floor(f*(size-1)),gap=floor(randomStep()*(vertical?n:m))
+       if(vertical){
+         for(let j=0;j<n;j++)if(j!==gap)a[cell(x+cut,y+j)-1]=0
+         divide(x,y,cut,n);divide(x+cut,y,m-cut,n)
+       }else{
+         for(let i=0;i<m;i++)if(i!==gap)a[cell(x+i,y+cut)-w]=0
+         divide(x,y,m,cut);divide(x,y+cut,m,n-cut)
+       }
+     }
+     divide(0,0,cols,rows)
+   }
+   return a
+ }
  function dungeon(ctx,kind,s,draw,options={}){
   const {rect,dot,badge,stroke,text,ink,cream,blue,orange}=draw,r=random(s)
   const w=79,h=53,a=new Uint8Array(w*h),index=(x,y)=>x+w*y
@@ -118,6 +165,11 @@ function dungeonEngine(terrain){
         }
       }
     }
+  }else if(['binaryMaze','sideMaze','divideMaze'].includes(kind)){
+    a.set(makeMaze(kind,s,options))
+    let ends=0
+    for(let i=0;i<a.length;i++)if(a[i]&&steps.filter(d=>a[i+d]).length===1)ends++
+    summary=ends+' dead ends  ·  39 × 26 cells'
   }else if(kind==='kruskal'||kind==='wilson'){
     const cells=[]
     for(let y=1;y<h-1;y+=2)for(let x=1;x<w-1;x+=2)cells.push(index(x,y))
@@ -308,5 +360,6 @@ function dungeonEngine(terrain){
     text(480,30,summary,cream,24)
   }
  }
+ dungeon.makeMaze=makeMaze
  return dungeon
 }

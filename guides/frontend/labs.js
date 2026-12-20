@@ -34,7 +34,7 @@
   const thumb='<img src="collection.svg" width="1000" height="600" alt="Three ceramic vessels on a sunlit shelf">';
   const mast='<div class="loam">LOAM   /   04</div>';
   function lesson(spec){
-    g.add({...spec,render(root,s,v,t,state){
+    return (spec.question?g.series:g.add)({...spec,render(root,s,v,t,state){
       if(!state.fresh)return;
       state.fresh=false;
       state.cancel?.();state.cancel=null;state.measure=null;root.onchange=null;
@@ -63,7 +63,10 @@
       const page=root.querySelector(scope),find=q=>page.querySelector(q),all=q=>[...page.querySelectorAll(q)];
       function report(...facts){
         const scale=+page.style.zoom;
-        root.querySelector('.fs-read').textContent=[page.offsetWidth+' CSS px',...facts,scale>0&&scale<.999?'Scaled to '+Math.round(scale*100)+'%':''].filter(Boolean).join(' · ');
+        if(!root.contains(page))return;
+        const status=root.querySelector('.fs-read');
+        const result=[page.offsetWidth+' CSS px',...facts,scale>0&&scale<.999?'Scaled to '+Math.round(scale*100)+'%':''].filter(Boolean).join(' · ');
+        if(status.textContent!==result)status.textContent=result;
       }
       state.resize();
       const mounted=data.mount({page,find,all,report,ui:state.ui,before:state.before});
@@ -72,6 +75,8 @@
       state.measure();
     }});
   }
+  // Later chapters use the same mounted page, measurement and reset lifecycle.
+  g.shop={lesson,mdn,css,wcag,thumb};
   lesson({
     group:'Intrinsic sizing',variants:true,
     controls:['Rule/Default flex minimum,Shrink the item,Wrap long text',width,'Sidebar/55 175 5/ px','Code length/10 48/ letters'],
@@ -617,4 +622,108 @@
     ["manual-tabs","Should moving between tabs switch the panel immediately?"],
     ["retry-state","How can someone recover when loading fails?"]
   ]);
+
+  lesson({
+    group:'Cascade conflicts',question:'Why does an earlier CSS rule still win?',start:'specificity',
+    controls:['Rule order/Brand first,Brand last','Brand accent/Pine,Indigo,Plum'],defaults:[0,0],
+    links:[mdn('Specificity','CSS/Guides/Cascade/Specificity'),
+      mdn('Cascade layers','CSS/Reference/At-rules/%40layer')],
+    heading:'Two declarations compete for one custom property',
+    evidence:'These are normal author declarations on the same element. A later layer wins before selector weights are compared. Inside one layer the more specific selector wins. Equal weights here leave source order to decide. Important declarations reverse layer priority. The preview reads the actual computed property.',
+    experiment:'Set Brand first. Reverse the order for each technique. Inspect which changes affect the badge. In the layers example the store layer is ordered after brand and overrides its stronger selector.',
+    rows:[
+      ['source-order','Source order','Two equal selectors in the same context leave the last declaration in control.','Order only decides a tie after higher-priority cascade rules have been resolved.','Switch the rule order and watch the winner flip.','Resolve duplicate equal-weight declarations by ordering them explicitly. Preserve selectors. Verify the computed property before and after the change.'],
+      ['specificity','Selector specificity','Two matching classes outweigh one in the same layer, even when the stronger selector comes first.','Increasing selector weight makes later overrides harder. Layers can decide first.','Count the class names on the brand and store rules.','Show which selector wins for the sample badge. Preserve CSS order. Reduce unnecessary specificity and inspect the computed property in both themes.'],
+      ['layers','Cascade layers','A declared layer order gives the store override priority over the brand rule, despite its lower selector weight.','Normal unlayered rules would outrank both layers. Important rules reverse the order.','The store badge stays amber even when the stronger brand selector moves last.','Separate normal brand and store declarations into named layers. Keep selector weights. Verify the store override after reversing file order.']
+    ],
+    page([m,order,tone],uid){
+      const brand=['#195345','#354d94','#753360'][tone],shop='#98411c';
+      const selector=m?'.tag.sale':'.sale';
+      const rules=[[selector,'brand',brand],['.sale','store',shop]];
+      if(order)rules.reverse();
+      const names=['brand','store'].map(n=>uid+'-'+n);
+      const rulesCSS=rules.map(([sel,name,color])=>{
+        const declaration='& '+sel+'{--label-ink:'+color+'}';
+        return m===2?'@layer '+uid+'-'+name+'{'+declaration+'}':declaration;
+      }).join('\n');
+      return {
+        css:(m===2?'@layer '+names.join(',')+';':'')+rulesCSS+`
+          & .tile{padding:24px;display:grid;gap:12px}
+          & .tile p{font-size:15px}
+          & .sale{color:white;background:var(--label-ink);padding:9px 14px;justify-self:start;border-radius:4px}
+          & .rule{padding:12px 10px;border-inline-start:6px solid;background:#eee7da;font:15px/1.6 monospace;overflow-wrap:anywhere}
+        `,
+        html:'<div class="tile"><span class="tag sale">IN SEASON</span><h3>Vessel No. 8</h3><p>'+
+          (m===2?'Layer order · brand then store':'Both rules share one layer')+'</p>'+
+          rules.map(([sel,name,color])=>'<div class="rule" style="border-color:'+color+'">'+name+' &nbsp; '+sel+' { --label-ink: '+color+' }</div>').join('')+'</div>',
+        mount:({find,report})=>()=>{const win=getComputedStyle(find('.sale')).getPropertyValue('--label-ink').trim();
+          report('Winner '+(win===brand?'brand':'store'),win)}
+      };
+    }
+  });
+  lesson({
+    group:'Grid placement',question:'Can I fill holes in a grid without confusing keyboard users?',start:'dense',
+    controls:['Columns/3 5','Feature span/2 3','Row height/48 86 2/ px'],defaults:[3,2,64],
+    links:[mdn('Grid auto-placement','CSS/Guides/Grid_layout/Auto-placement'),mdn('Grid accessibility','CSS/Guides/Grid_layout/Accessibility')],
+    heading:'Compare visual order with source order',
+    evidence:'The first two products span several columns. Sparse placement moves forward. Dense placement can send a later item back to an earlier opening. The explicit example places product 6 first. None of these CSS rules changes the DOM sequence. The readout sorts visible tiles by their actual top and left edges.',
+    experiment:'Use three columns and two-column features. Press Tab across all six products. Compare the focused product number with the visual order shown below the grid.',
+    rows:[
+      ['sparse','Sparse placement','The placement cursor keeps moving forward when the next wide tile will not fit.','Earlier gaps can waste space on a photo wall.','Look at the gap beside product 1.','Use sparse auto-placement for a meaningful product sequence. Preserve document order. Verify keyboard traversal against each row at three widths.'],
+      ['dense','Dense placement','The browser tries earlier gaps for later items, packing more tightly.','A small item can jump visually ahead of a wide item while focus still follows the DOM.','Read the numbers across row one and then press Tab.','Test dense packing on an unordered gallery. Keep the same source sequence. Check focus order and revert if the jumps obscure meaning.'],
+      ['explicit-grid','Explicit grid lines','Placing one item at a named position reserves its area before automatic placement.','Moving the most important control visually will not put it first in the reading sequence.','Product 6 takes row one and column one.','Place a featured tile at a fixed grid line. Preserve span constraints. Verify the first focus target and decide whether the source order also needs changing.']
+    ],
+    page([m,n,span,h]){
+      return {
+        css:`& .wall{display:grid;grid-template-columns:repeat(${n},minmax(0,1fr));grid-auto-flow:row${m===1?' dense':''};grid-auto-rows:${h}px;gap:9px;padding:16px}
+          & .wall button{padding:2px;font-size:18px;background:#d6e5dc;color:var(--green)}
+          & .wall button:nth-child(-n+2){grid-column:span ${span};background:var(--green);color:white}
+          & .wall button:last-child{background:#e8bc83;${m===2?'grid-row:1;grid-column:1;':''}}
+          & .wall button[aria-pressed=true]{box-shadow:inset 0 0 0 4px var(--orange)}
+          & .hint{padding:10px 16px;font-size:15px}`,
+        html:'<p class="hint">Select a sample · Tab follows 1 to 6</p><div class="wall">'+
+          [1,2,3,4,5,6].map(i=>'<button aria-pressed="false">'+i+'</button>').join('')+'</div>',
+        mount:({all,report})=>{
+          const tiles=all('.wall button');
+          tiles.forEach(b=>b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true')));
+          return ()=>report('Visual order '+tiles.slice().sort((a,b)=>a.offsetTop-b.offsetTop||a.offsetLeft-b.offsetLeft).map(b=>b.textContent).join(' → '));
+        }
+      };
+    }
+  });
+  lesson({
+    group:'Scroll snapping',question:'How can I stop a gallery between two cards or center the next one?',
+    controls:['Card width/110 230 10/ px','Gap/6 40 2/ px','Scroll padding/0 50 5/ px'],defaults:[170,18,20],
+    links:[mdn('Scroll snap','CSS/Guides/Scroll_snap/Basic_concepts'),css('Scroll snap alignment','scroll-snap-align')],
+    heading:'Choose a stop and an alignment point',
+    evidence:'Proximity gives the browser discretion to snap near a target. Mandatory snapping requires a valid resting position when one is available. Padding in this study moves only the leading edge of the snap area. The first and last cards cannot move beyond the scroll range. Devices and browsers choose the details of the motion.',
+    experiment:'Scroll slowly and stop partway past a card. Compare proximity and mandatory stops. Increase the left padding, then switch to center alignment and inspect a middle card.',
+    rows:[
+      ['proximity','Proximity snapping','Proximity snapping lets a scroll stop between cards. Release near a snap point and the browser can pull the card into alignment.','The threshold depends on the browser and input device.','Move a short distance and release between two cards.','Add optional horizontal snapping to a gallery. Keep native scrolling. Verify touch, wheel and keyboard access to every card.'],
+      ['mandatory','Mandatory snapping','A required stop aligns a card after scrolling so the next view starts predictably.','Content wider than the viewport and large gaps need extra testing.','Use the Next button and inspect the leading edge after release.','Align gallery cards to required start stops. Preserve native keyboard navigation. Test zoom and the widest item for inaccessible content.'],
+      ['center-snap','Center alignment','Using the center of the snap area keeps an interior card prominent with neighboring cards in view.','At the ends the gallery may not have enough scrollable space to center a card.','Compare an interior card with the last one.','Center each interior card at rest. Keep peek space on both sides. Check first and last items and account for scroll padding.']
+    ],
+    page([m,size,gap,pad]){
+      return {
+        css:`& .strip{display:flex;gap:${gap}px;overflow-x:auto;scroll-snap-type:x ${m?'mandatory':'proximity'};scroll-padding-left:${pad}px;padding:14px 0}
+          & .strip:focus-visible{outline:3px solid var(--orange);outline-offset:-3px}
+          & .sample{flex:0 0 ${size}px;scroll-snap-align:${m===2?'center':'start'};padding-bottom:10px;background:#e6d5bd;color:#39322b}
+          & .sample:nth-child(even){background:#c8dcd1}
+          & .sample:nth-child(even) img{transform:scaleX(-1)}
+          & .sample strong{display:block;padding:10px}
+          & .shift{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:16px}
+          & .shift span{font-size:14px}`,
+        html:'<div class="shift"><button>Previous</button><button>Next</button><span>'+
+          ['Optional start','Required start','Required center'][m]+' · inset '+pad+' px</span></div><div class="strip" role="region" aria-label="Gallery" tabindex="0">'+
+          Array.from({length:8},(_,j)=>'<div class="sample">'+thumb+'<strong>Study '+(j+1)+'</strong></div>').join('')+'</div>',
+        mount:({find,all,report})=>{
+          const strip=find('.strip'),buttons=all('.shift button');
+          const show=()=>report('Scroll position '+Math.round(strip.scrollLeft)+' px','Span '+strip.scrollWidth+' px');
+          buttons.forEach((b,j)=>b.onclick=()=>strip.scrollBy({left:(j?1:-1)*(size+gap),behavior:'instant'}));
+          strip.onscroll=show;
+          return show;
+        }
+      };
+    }
+  });
 })();

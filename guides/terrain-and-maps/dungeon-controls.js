@@ -62,3 +62,18 @@ const dungeonControls=(()=>{
    ]
  }
 })()
+
+Object.assign(dungeonControls,{
+ binaryMaze:[
+   ['verticalBias','Vertical preference (%)',0,100,5,55,'Choose the vertical direction more often where both directions are available.'],
+   ['corner','Corner index',0,3,1,0,'0 top left, 1 top right, 2 bottom right, 3 bottom left.']
+ ],
+ sideMaze:[
+   ['runChance','Continue east (%)',0,100,5,65,'Increase the chance of extending a horizontal run before connecting north.'],
+   ['exitBias','Rightmost exit (%)',0,100,5,20,'Sometimes choose the last cell in the run instead of a uniform position.']
+ ],
+ divideMaze:[
+   ['splitBias','Vertical wall chance (%)',0,100,5,50,'Choose the wall orientation when both dimensions allow a split.'],
+   ['centralCut','Central cut bias (%)',0,100,5,45,'Move the wall position toward the middle without moving the doorway rule.']
+ ]
+})

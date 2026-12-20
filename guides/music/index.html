@@ -9,9 +9,20 @@
 <script src="../state.js?v=2" defer></script>
 <script src="../skill.js?v=3" defer></script>
 <script defer src="../workbench/atlas.js?v=3"></script>
-<script defer src="topic.js?v=4"></script>
-<script defer src="labs.js?v=1"></script>
-<script defer src="audio.js?v=1"></script>
+<script defer src="topic.js?v=5"></script>
+<script defer src="labs.js?v=2"></script>
+<script defer src="study-tools.js"></script>
+<script defer src="sonorities.js"></script>
+<script defer src="harmony.js"></script>
+<script defer src="rhythms.js"></script>
+<script defer src="lines.js"></script>
+<script defer src="forms.js"></script>
+<script defer src="collections.js"></script>
+<script defer src="tuning.js"></script>
+<script defer src="game-scores.js"></script>
+<script defer src="expression.js"></script>
+<script defer src="audio.js?v=4"></script>
+<link rel="stylesheet" href="reader.css">
 <link rel="stylesheet" href="../workbench/atlas.css?v=3">
 <script defer src="../workbench/guide.js?v=8"></script>
 <link rel="stylesheet" href="../library.css?v=8">
@@ -28,7 +39,7 @@
 <aside id="library">
 <div class="search">
 <label for="query">Find a topic <span id="count"></span></label>
-<input type="search" id="query" placeholder="Try minor, syncopation, cadence…">
+<input type="search" id="query" placeholder="Try clave, counterpoint, rondo…">
 <div class="row"><button id="all" aria-pressed="true">All topics</button><button id="saved" aria-pressed="false">★ Starred</button></div>
 </div>
 <div id="families"></div>
@@ -62,6 +73,26 @@
 <button id="home">Restart</button><button id="full">Enlarge</button><button id="download" hidden>↓ PNG</button>
 </div>
 <p class="cue"><b>Viewing tip</b> <span id="watch"></span></p>
+<details id="score-reader">
+<summary>Explore the score by ear or text</summary>
+<div class="score-card">
+<p>Follow the current score, marked After during comparison. Choose a part to hear it by itself.</p>
+<div class="score-row">
+<label for="score-part">Part</label>
+<select id="score-part"></select>
+<button id="score-solo" type="button" aria-pressed="false" hidden>Solo loop</button>
+</div>
+<label class="score-row" for="score-position">Attack <output id="score-count"></output></label>
+<input id="score-position" type="range" min="0" max="0" value="0">
+<div class="score-row">
+<button type="button" id="score-prev">Previous</button>
+<button type="button" id="score-next">Next</button>
+<button type="button" id="score-hear" class="primary" aria-pressed="false">Hear attack</button>
+</div>
+<div role="status" id="score-readout"></div>
+<p class="hint">Use the slider’s arrow keys to step through attacks. Hear attack plays just the new sounds for up to 1.5 seconds. Timing uses quarter-note beats. Durations include the instrument’s release.</p>
+</div>
+</details>
 </div>
 <section class="panel">
 <div class="row"><h2>Experiment</h2><button id="reset">Reset</button></div>
@@ -87,8 +118,8 @@
 </article>
 <details class="notes"><summary>How to use this guide</summary>
 <p>Choose <b>Set as Before</b>, then change a setting. Drag the divider or use its arrow keys. Home and End reveal an entire view. Choose <b>Show both views</b> to see both in full.</p>
-<p>Select Listen to start the score. While comparing, select Before or After to hear just that version from its first beat. Stop ends playback. The bars and the synthesized notes come from the same score.</p>
-<p>This browser saves topics, settings, stars, comparisons and instruction edits when local storage is available. Reset restores the settings for this topic. <b>Use this skill</b> opens a preview with the current technique and your instructions.</p>
+<p>Select Listen to start the score. While comparing, select Before or After to hear just that version from its first beat. Stop ends playback. The bars and the synthesized notes come from the same score. Open Explore the score by ear or text to step through attacks, inspect pitches and durations, or listen to one part.</p>
+<p>This browser saves topics, settings, score positions, stars, comparisons and instruction edits when local storage is available. Reset restores the settings for this topic. <b>Use this skill</b> opens a preview with the current technique and your instructions.</p>
 <p>The examples are original studies designed to isolate a choice. Values are starting points for the demonstration. The sources open online.</p>
 </details>
 <div id="others"></div>

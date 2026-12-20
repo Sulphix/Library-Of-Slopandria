@@ -10,8 +10,17 @@
 <script src="../state.js?v=2" defer></script>
 <script src="../skill.js?v=3" defer></script>
 <script defer src="../game-development/vendor/three.min.js"></script>
-<script defer src="topic.js?v=2"></script>
+<script defer src="topic.js?v=3"></script>
 <script defer src="research.js"></script>
+<script defer src="labs.js"></script>
+<script defer src="studies.js"></script>
+<script defer src="routing.js"></script>
+<script defer src="cooperation.js"></script>
+<script defer src="lookahead.js"></script>
+<script defer src="learning.js"></script>
+<script defer src="inference.js"></script>
+<script defer src="decisions.js"></script>
+<script defer src="motion.js"></script>
 <script defer src="../workbench/guide.js?v=8"></script>
 <link rel="stylesheet" href="../library.css?v=8">
 <script src="../library-data.js?v=9" defer></script>
@@ -27,7 +36,7 @@
 <aside id="library">
 <div class="search">
 <label for="query">Find a topic <span id="count"></span></label>
-<input type="search" id="query" placeholder="Try memory, patrol, flocking…">
+<input type="search" id="query" placeholder="Try memory, patrol, path costs…">
 <div class="row"><button id="all" aria-pressed="true">All topics</button><button id="saved" aria-pressed="false">★ Starred</button></div>
 </div>
 <div id="families"></div>
@@ -36,7 +45,7 @@
 
 <div class="heading">
 <div><div id="group" class="eyebrow"></div><h1 id="title"></h1></div>
-<div class="row"><button id="star" aria-label="Star style" title="Star style">☆</button><button id="prev" aria-label="Previous style" title="Previous style">←</button><button id="next" aria-label="Next style" title="Next style">→</button></div>
+<div class="row"><button id="star" aria-label="Star behavior" title="Star behavior">☆</button><button id="prev" aria-label="Previous behavior" title="Previous behavior">←</button><button id="next" aria-label="Next behavior" title="Next behavior">→</button></div>
 </div>
 <section class="takeaways" aria-label="At a glance">
 <div><h2>Why it works</h2><p id="why"></p></div>
@@ -85,6 +94,7 @@
 </section>
 </article>
 <details class="notes"><summary>How to use this guide</summary>
+<p>In the garden, move the rover with the arrow keys. Hold Shift to move two tiles or press A to restore the route. On decision diagrams, the Scrub slider pauses playback. Use its arrow keys to inspect nearby frames. The last part of each replay holds the result so you can read the totals. <b>Overlays</b> toggles the supporting marks. The diagrams show simulation steps and illustrative costs, independent of how fast your computer performs the calculation.</p>
 <p>Change an example and choose <b>Set as Before</b>. Tune another version or switch topics, then drag the divider or use its arrow keys. Home and End reveal an entire view. The saved comparison keeps the settings. It does not record actions inside the example. Reset restores this topic’s settings. This browser saves your topic, stars, settings, comparisons and instruction edits automatically.</p>
 <p>The examples are original studies designed to isolate a choice. Values are starting points for the demonstration. The sources open online. <a href="../game-development/vendor/LICENSE">Three.js license</a></p>
 </details>

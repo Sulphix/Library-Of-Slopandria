@@ -19,13 +19,29 @@ window.guideState = (() => {
   const records = obj(saved.records);
   const record = id => obj(records[id]);
   let sameTopic = false;
+  // Each guide visit owns one history entry. Renderers that already selected
+  // the topic only need to update the address, without firing hashchange.
+  function setTopic(id) {
+    const hash = '#' + id;
+    if (location.hash === hash) return;
+    try { history.replaceState(history.state,'',hash); }
+    catch { location.replace(hash); }
+  }
   function resume(items, drafts) {
     const ids = new Set(items.map(item=>item.id));
     const requested = location.hash.slice(1);
-    if (!requested && ids.has(saved.topic)) {
-      try { history.replaceState(history.state,'','#'+saved.topic); }
-      catch { location.hash=saved.topic; }
-    }
+    if (!requested && ids.has(saved.topic)) setTopic(saved.topic);
+    // Let the browser send hashchange for links, including search results.
+    // Cross-guide links, downloads and opening another tab keep native behavior.
+    document.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey ||
+          event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href^="#"]');
+      if (!link || link.target || link.hasAttribute('download') ||
+          !ids.has(link.hash.slice(1))) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) location.replace(link.hash);
+    });
     sameTopic = ids.has(saved.topic) && saved.topic === location.hash.slice(1);
     for (const id of ids) {
       const text = record(id).draft;
@@ -141,5 +157,5 @@ window.guideState = (() => {
     document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
     save();
   }
-  return {saved,record,number,flag,mode,speed,sliders,resume,restoreStyles,styles,bind};
+  return {saved,record,number,flag,mode,speed,sliders,setTopic,resume,restoreStyles,styles,bind};
 })();

@@ -1,8 +1,7 @@
 // Run node guides/economy/check.cjs. Exercise the same hourly calculations used by the chart.
 const assert=require('node:assert/strict')
 global.window={}
-require('./topic.js')
-require('./research.js')
+for(const file of require('../studio-files.cjs')('economy'))require('../'+file+'.js')
 const {items,simulate,studies,sources}=window.guide
 let runs=0
 for(const item of items){
@@ -76,4 +75,38 @@ assert.equal(at('generators',12)[0],341)
 assert.deepEqual(at('price-growth',100,[28,300,0]),[9,9,300])
 assert.equal(at('prestige',41)[0],36.4)
 assert.equal(at('allocation',1)[0],112)
+// The last four ordinary sales use up the shelf just before the boat docks.
+assert.deepEqual(at('reorder-point',8,[16,4,0]),[16,24,0])
+assert.deepEqual(at('reorder-point',12,[16,4,0]),[24,0,0])
+assert.deepEqual(at('periodic-review',6,[6,4,48]),[24,24,0])
+assert.equal(at('safety-stock',12,[14,4,14])[2],2)
+assert.equal(at('safety-stock',12,[16,4,14])[2],0)
+assert.equal(at('safety-stock',12,[0,4,14])[2],14)
+// A change in the payment rule must never reroll the hidden rival offers.
+for(const bid of [1,26,65,120])for(const count of [1,5,10]){
+  const runs=['first-price','second-price','all-pay'].map(id=>simulate(items.find(i=>i.id===id),[bid,count,80],100))
+  for(let hour=1;hour<=100;hour++){
+    const [f,s,a]=runs.map(rows=>rows[hour])
+    assert.equal(f[2],s[2]);assert.equal(f[2],a[2])
+    assert.equal(f[0],bid*f[2]);assert.equal(a[0],bid*hour)
+    assert(f[0]>=s[0]&&a[1]>=f[1]&&f[1]>=s[1])
+    if(count===1)assert.equal(a[1],f[1]+s[1])
+    if(bid===1)assert.equal(f[2],0)
+    if(bid===120)assert.equal(f[2],hour)
+  }
+}
+// Enumerate all equal-probability sequences independently of the recurrence.
+for(let n=1;n<=10;n++)for(const target of [2,3,7]){
+  let done=0,missing=0
+  for(let sample=0;sample<2**n;sample++){
+    const drops=sample.toString(2).split('1').length-1
+    done+=Number(drops>=target)
+    missing+=Math.max(0,target-drops)
+  }
+  const v=[50,1,target]
+  assert.deepEqual(at('drop-quota',n,v),[100*done/2**n,100*(1-2**-n),n/2])
+  assert.deepEqual(at('expected-deficit',n,v),[missing/2**n,Math.max(0,target-n/2),100*done/2**n])
+}
+assert.deepEqual(at('payout-spread',2,[50,2,10]),[20,10,4])
+require('./check-experiments.cjs')(window.guide,at)
 console.log(items.length+' economy models, '+runs+' runs of 500 hours, '+studies.length+' research notes, '+Object.keys(sources).length+' sources. All checks passed.')

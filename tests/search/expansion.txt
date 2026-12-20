@@ -1,0 +1,43 @@
+art-direction/cyanotype|How do I make my island look like those old blue photographic prints?|blue photographic process
+architecture/flemish-bond|What do you call a brick wall with short ends alternating with long sides in one row?|alternating brick ends in a row
+ui-ux/calendar-grid|My picker gets stuck on January 31 when someone pages to February with a keyboard.|calendar month keyboard navigation
+game-ai/movement-budget|Show me the tiles my character can reach in one turn if moving through sand costs more.|reachable movement points weighted cells
+combat/lifesteal|How do I heal my fighter based on actual damage dealt?|combat healing dealt damage
+character-design/contrapposto|How do I make a character look relaxed with weight on one leg?|asymmetric hips standing pose
+economy/second-price|What auction makes the winner pay what the runner up offered?|runner up auction price
+typography/ruby|I want to add tiny Japanese pronunciation guides above kanji.|Japanese reading annotations
+interiors/chevron|The floorboards meet at a V, with the ends cut diagonally. What's this pattern?|V parquet angled wood ends
+narrative/dramatic-irony|How do I let the player in on a secret while the hero is still in the dark?|audience knows more than character
+terrain-and-maps/terrain-viewshed|Can the guard in my lookout tower see the valley on the other side of a hill?|terrain line of sight tower
+game-development/collision|My projectiles sometimes fly right through thin doors when I speed them up.|fast bullet misses thin wall collision
+fashion/welt-pocket|How do I put a pocket in the coat with only a narrow slit and strip of trim showing?|tailored slit pocket
+vehicles/breakover|Why does my offroad car get stuck on its belly driving over a crest?|crest vehicle belly clearance
+networking/asymmetry|My client clocks are wrong because packets take longer to go there than to get back.|unequal network travel times clock offset
+music/canon|I want a second voice to repeat the tune while the first one keeps singing.|delayed imitation melody
+mechanics/shuffle-bag|I don't want the player waiting forever for one of the random pieces to drop.|random tiles draw without replacement
+frontend/dense|How do I get small CSS grid items to fill earlier gaps automatically?|backfill grid holes
+illustration/two-point|How do I draw a building corner with both sides disappearing into the distance?|perspective building corner two directions
+game-testing/deduplication|Retrying after a connection loss is counting every level finish twice in my analytics.|duplicate analytics events retry
+cinematography/j-cut|I want to hear the next scene before the shot changes.|next audio starts before picture
+cinematography/dolly-zoom|Can I make the background appear to stretch away without changing the size of the actor?|camera background stretch constant subject size
+art-direction/lead-glass|Give the window colored sections with heavy black dividers like an old cathedral.|colored panes with dark seams
+architecture/fins|The afternoon sun hits my windows from the side. Can I break it up with tall slats?|vertical facade sun shades
+ui-ux/splitter|How do I make the handle between two panes work without a mouse?|keyboard adjustable panel divider
+game-ai/nearest-source|Which parts of the level belong to whichever base a character can get to fastest?|closest base by path travel cost
+combat/barrier|Give my fighter some temporary protection that gets used up before the health bar goes down.|temporary damage absorbing health pool
+character-design/finger-fan|My character's hand looks like a mitten. How do I spread the fingers apart a little?|finger spacing relaxed hand
+economy/reorder-point|How low should store inventory get before calling for a shipment?|order threshold remaining stock delivery
+typography/nonbreaking|Don't let a number and its measurement unit end up on different lines.|keep number unit together line wrap
+interiors/grazing|Why does this plaster show every bump when I place a light right up against the wall?|low angle light emphasizes wall texture
+narrative/cycling-lines|My NPC should go through three different greetings before going back to the first.|repeat dialogue sequence from start
+terrain-and-maps/median-elevation-filter|How do I get rid of single pixel height spikes without smearing the mountain edges?|filter outlier heights preserve ridge
+game-development/collision-coefficient-of-restitution|Can I make balls come off the ground with only half the speed of the impact?|bounce speed ratio
+fashion/stand-collar|I want a short strip around the neck of a jacket that stands up and doesn't fold.|upright collar neck band
+vehicles/camber|What’s the angle called when the tops of the tires lean toward each other?|inward tilt wheels front view
+networking/redundancy|Can I send the last few player inputs along with each new packet in case one gets lost?|repeat past commands packet loss
+music/upper-neighbor|I want my melody to go one note up and then come right back to the same pitch.|upper step and return ornament
+mechanics/keep-high|What's the chance of hitting a target if I roll two dice and use the larger number?|better result two dice
+frontend/proximity|Can the list stick to an item only when I stop scrolling close to it?|optional nearby scroll snapping
+illustration/multiply|What layer setting lets me darken an ink drawing while leaving white paint transparent?|blend white neutral darken
+game-testing/mcdc|Show me that every switch can change a quest gate on its own.|quest gate independent conditions decision coverage
+cinematography/slip-edit|Change which part of the middle shot is shown but leave the cut points exactly where they are.|shift source in and out without moving edit boundaries

@@ -14,11 +14,27 @@
 <script defer src="labs.js?v=1"></script>
 <script defer src="surface.js?v=1"></script>
 <link rel="stylesheet" href="../workbench/atlas.css?v=3">
+<script defer src="geometry.js?v=1"></script>
+<script defer src="coachwork.js?v=1"></script>
+<script defer src="chassis.js?v=1"></script>
+<script defer src="powertrain.js?v=1"></script>
+<script defer src="energy.js?v=1"></script>
+<script defer src="cycles.js?v=1"></script>
+<script defer src="rail.js?v=1"></script>
+<script defer src="mobility.js?v=1"></script>
+<script defer src="marine.js?v=1"></script>
+<script defer src="wings.js?v=1"></script>
 <script defer src="../workbench/guide.js?v=8"></script>
 <link rel="stylesheet" href="../library.css?v=8">
 <script src="../library-data.js?v=9" defer></script>
 <script src="../library.js?v=7" defer></script>
 <link rel="stylesheet" href="../takeaways.css">
+<style>
+#extra .vehicle-result{flex-basis:100%;font:600 14px/1.45 "Segoe UI",system-ui;color:#15544e;font-variant-numeric:tabular-nums}
+@media(min-width:761px){
+  #extra:has(.vehicle-result){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0}
+}
+</style>
 </head>
 <body>
 <header id="vr-bar" data-guide="vehicles">
@@ -29,7 +45,7 @@
 <aside id="library">
 <div class="search">
 <label for="query">Find a topic <span id="count"></span></label>
-<input type="search" id="query" placeholder="Try stance, drag, axle…">
+<input type="search" id="query" placeholder="Try hatch, axle, power…">
 <div class="row"><button id="all" aria-pressed="true">All topics</button><button id="saved" aria-pressed="false">★ Starred</button></div>
 </div>
 <div id="families"></div>
@@ -90,7 +106,7 @@
 <p>Choose <b>Set as Before</b>, then change a setting. Drag the divider or use its arrow keys. Home and End reveal an entire view. Choose <b>Show both views</b> to see both in full.</p>
 <p>On the 3D body, drag horizontally or adjust View angle. Compare the same camera angle before and after a change. Moving examples have pause, speed and step controls. The renderer uses the same geometry with simpler lighting when WebGL is unavailable.</p>
 <p>This browser saves topics, settings, stars, comparisons and instruction edits when local storage is available. Reset restores the settings for this topic. <b>Use this skill</b> opens a preview with the current technique and your instructions.</p>
-<p>The examples are original studies designed to isolate a choice. Values are starting points for the demonstration. The sources open online. <a href="../game-development/vendor/LICENSE">Three.js license</a></p>
+<p>The examples are original studies designed to isolate a choice. Diagrams and simplified models explore form and motion. They cannot establish fit, safety or real-world performance. Values are starting points for the demonstration. The sources open online. <a href="../game-development/vendor/LICENSE">Three.js license</a></p>
 </details>
 <div id="others"></div>
 </main></div>

@@ -37,7 +37,8 @@ for(const [id] of list){
     }
     if(g.timeline){
       const timeline=g.timeline(item,values);
-      assert(timeline&&timeline.step>0&&timeline.length>=timeline.step&&timeline.length<=30);
+      if(timeline==null)assert(g.motion&&!g.motion(item),id+'/'+item.id+' needs a playback bar');
+      else assert(timeline&&timeline.step>0&&timeline.length>=timeline.step&&timeline.length<=30,id+'/'+item.id);
     }
   }
 }
@@ -220,3 +221,250 @@ console.log(lessons+' studio lessons and '+controls+' field definitions · defau
   assert.deepEqual(g.stamps(raw,v),stamped);
   console.log('Illustration · stroke replay, pressure response and stamp spacing verified');
 }
+{
+  const q=window.qaModels, fails=report=>report.rows.some(r=>r[3]===false);
+  for(const item of models['game-testing'].items){
+    const run=q[item.lab],args=defaults(item);
+    const report=run(...args);
+    assert.deepEqual(run(...args),report,item.id+' must replay deterministically');
+    assert(report.rows.length && report.rows.length<=5,item.id+' report rows');
+    assert(!/undefined|NaN/.test(JSON.stringify(report)),item.id+' missing result');
+  }
+  assert(!fails(q.run(0,0,6)) && !fails(q.run(1,0,6)));
+  assert(!fails(q.run(2,0,3)) && fails(q.run(2,0,4)));
+  assert.equal(q.run(2,0,6).game.outcome,'Blocked');
+  assert(!fails(q.run(4,1,6)) && fails(q.run(4,2,6)));
+  assert(!fails(q.shop(0,5,1)) && fails(q.shop(1,5,1)));
+  assert(!fails(q.bounds(0,8,0)) && fails(q.bounds(1,8,0)));
+  assert(!fails(q.coverage(1,1,0)) && fails(q.coverage(2,1,0)));
+  assert(!fails(q.coverage(2,2,0)));
+  assert.equal(q.generate(1,17,20).rows[1][1],10);
+  assert.equal(q.maze(0,1,1).summary,'Search inconclusive');
+  assert.equal(q.maze(0,1,100).summary,'No walkable path');
+  assert.equal(q.maze(0,12,100).summary,'Exit reached');
+  assert(fails(q.tick(0,10,120)) && !fails(q.tick(1,10,120)));
+  assert(fails(q.save(0,1,0)) && !fails(q.save(1,1,0)));
+  assert(fails(q.save(2,1,1)) && !fails(q.save(3,1,1)));
+  assert(fails(q.net(2,80,4)) && !fails(q.net(3,80,4)));
+  assert(!fails(q.frames(1,60,44)) && fails(q.frames(2,60,44)));
+  assert.equal(q.endurance(1,20,0).plot.at(-1),95);
+  assert.equal(q.load(2,100,100).plot.at(-1),0);
+  assert(!fails(q.pixels(2,0,8)) && fails(q.pixels(2,1,8)));
+  assert(fails(q.inputs(0,3,6)) && !fails(q.inputs(2,3,6)));
+  assert(fails(q.access(0,9,105)) && !fails(q.access(1,9,105)));
+  assert(fails(q.sound(0,0,5)) && !fails(q.sound(0,0,4)));
+  assert.equal(q.matrix(1,4,7).rows[0][2],12);
+  assert(fails(q.matrix(1,4,7)) && !fails(q.matrix(2,8,7)));
+  assert(fails(q.session(2,2,1)) && !fails(q.session(2,2,0)));
+  assert.equal(q.people(0,12,0).summary,q.people(0,12,3).summary);
+  assert.deepEqual(q.people(0,12,0).rows.at(-1),q.people(0,12,3).rows.at(-1));
+  assert.equal(q.funnel(1,200,10).rows.at(-1)[2],'8.0 points');
+  assert.equal(q.release(1,10,5).rows[0][0],'Cloud save · 6 min');
+  for(let i=1;i<=16;i++)assert.equal(q.triage(0,i,4).rows.at(-1)[2],i);
+  assert(!fails(q.quest(0,0,8)) && fails(q.quest(0,2,8)) && fails(q.quest(1,1,8)));
+  assert.equal(q.balance(1,20,7).plot.reduce((a,b)=>a+b),1000);
+  assert.equal(q.pipeline(3,3,8).summary,'Incomplete suite');
+  assert.equal(q.pipeline(3,3,20).summary,'Block release');
+  console.log('Game testing · replay, assertions and expected outcomes across '+models['game-testing'].studies.length+' labs verified');
+}
+
+{
+  const g=models.cinematography;
+  for(const length of [24,52,84]){
+    let x=-.67;
+    for(let f=0;f<=144;f+=.5){
+      const m=g.film.action(f,length);
+      assert(m.x>=x-1e-8);
+      x=m.x;
+      m.hands.forEach(([px,py,pz],i)=>{
+        const sign=i?-1:1;
+        assert(Math.hypot(px+sign*1.108,py-1.285,pz-.216)<=.632);
+        assert(Math.abs(px)>.98+.071||py>.988+.077,'Palm inside counter');
+        if(m.u>0&&m.u<1&&(i?1-m.u:m.u)<=.28)close(m.x-px,sign*.285);
+      });
+    }
+  }
+  const frozen=(id,frame,v=defaults(row(g,id)))=>g.film.plan(row(g,id),v,frame/24);
+  // A move changes the eye. A zoom changes the field angle. In combination
+  // the exact projection at the target plane must match at every sample.
+  const extent=s=>2*s.distance*Math.tan(s.fov*Math.PI/360);
+  for(const id of ['zoom-in','dolly-in','dolly-zoom']){
+    const start=frozen(id,0).shot;
+    for(const frame of [24,48,72,96,143]){
+      const shot=frozen(id,frame).shot;
+      if(id==='zoom-in')assert.deepEqual(shot.eye,start.eye);
+      else assert(shot.distance<start.distance);
+      if(id==='dolly-in')close(shot.fov,start.fov);
+      if(id==='dolly-zoom'){
+        close(extent(shot),extent(start));
+        assert(shot.fov>start.fov);
+      }else assert(extent(shot)<extent(start));
+    }
+  }
+  for(const [id,boundary] of [['straight-cut',72],['j-cut',54],['l-cut',90]]){
+    for(let i=0;i<144;i++){
+      const s=frozen(id,i);
+      assert.equal(s.audio,Number(i>=boundary));
+      assert.equal(s.shot.label,i<72?'Mira':'Teo');
+      assert.equal(s.band[1].start,boundary);
+      assert.equal(s.upper[1].start,72);
+    }
+    const item=row(g,id),v=defaults(item),s=g.film.plan(item,v,g.openPausedAt(item,v));
+    if(id!=='straight-cut')assert.notEqual(s.audio,Number(s.f>=72));
+  }
+  for(const [mode,offset] of [[0,0],[1,16],[2,-16]]){
+    const id=['match-action','ellipsis','overlap-time'][mode],v=defaults(row(g,id)),at=v[1];
+    assert.equal(frozen(id,at).source-frozen(id,at-1).source,1+offset);
+  }
+  for(const [id,speed] of [['slow-motion',.5],['fast-motion',2],['freeze-frame',0],['reverse-motion',-1]]){
+    assert.equal(frozen(id,72).source-frozen(id,71).source,speed);
+  }
+  assert(frozen('cross-line',71).shot.eye[2]*frozen('cross-line',72).shot.eye[2]<0);
+  assert(frozen('shot-reverse',71).shot.eye[2]*frozen('shot-reverse',72).shot.eye[2]>0);
+  for(const id of ['dissolve','dip-black','wipe']){
+    const v=defaults(row(g,id)),s=frozen(id,v[1]);
+    close(s.blend,.5);
+    assert.deepEqual([s.shot.label,s.second.label],['Mira','Teo']);
+  }
+  let edits=0;
+  for(let mode=0;mode<4;mode++)for(let d=-18;d<=18;d+=2)for(let len=36;len<=60;len+=2){
+    const [a,b,c]=g.film.trim(mode,d,len);
+    const start=72-len/2;
+    assert.equal(a.start,0);
+    assert.equal(a.end,b.start);
+    assert.equal(b.end,c.start);
+    assert.equal(c.end,144+(mode===0?d:0));
+    assert.equal(b.start,start+(mode===2?0:d));
+    assert.equal(b.end-b.start,len-(mode===1?d:0));
+    assert.equal(b.source,start+([1,2].includes(mode)?d:0));
+    assert.equal(c.source,start+len+(mode===3?d:0));
+    assert([a,b,c].every(x=>x.end>x.start));
+    edits++;
+  }
+  for(const item of g.items){
+    for(const v of [defaults(item),item.fields.map(f=>f[1]),item.fields.map(f=>f[2])]){
+      const n=Math.round(g.timeline(item,v).length*24);
+      const opening=g.film.plan(item,v,0),marks=g.film.jumps(opening);
+      let previous=-1;
+      for(const [label,frame] of marks){
+        assert(label && Number.isInteger(frame) && frame>=0 && frame<n && frame>previous,item.id+' jump '+label+' '+frame);
+        assert.equal(g.film.plan(item,v,frame/24).f,frame);
+        previous=frame;
+      }
+      if(opening.audio>=0){
+        const {band,upper}=opening;
+        const expected=[...new Set([band[1].start,upper[1].start])].sort((a,b)=>a-b);
+        assert.deepEqual(Array.from(marks,m=>m[1]),expected,item.id+' audio/picture markers');
+      }
+      for(let f=0;f<n;f++){
+        const s=g.film.plan(item,v,f/24);
+        assert.equal(s.f,f);assert.equal(s.n,n);
+        // Time skips use the spare animation after the main six seconds.
+        const handle=s.filmGroup==='small-angle'&&v[0]===2?18:s.filmGroup==='match-action'&&v[0]===1?16:0;
+        assert(s.source>=0&&s.source<144+handle,item.id+' source frame '+s.source);
+        assert(s.shot.fov>0&&s.shot.fov<180);
+        assert([...s.shot.eye,...s.shot.target,s.shot.distance,s.motion.x].every(Number.isFinite));
+        for(const clips of [s.band,s.upper])if(clips.length){
+          assert.equal(clips[0].start,0);
+          for(const [i,clip] of clips.entries()){
+            assert(clip.start<clip.end);
+            if(i)assert.equal(clip.start,clips[i-1].end);
+          }
+          if(clips===s.band)assert.equal(clips.at(-1).end,n);
+        }
+      }
+    }
+  }
+  console.log('Cinematography · projection, continuity, picture and audio frames, playback and '+edits+' trim combinations verified');
+}
+
+// Cross-check the visual controls against small, independently known cases.
+{
+  const {warpAbove}=models.fashion;
+  for(let y=0;y<20;y++){
+    const row=(mode,n)=>Array.from({length:n},(_,x)=>warpAbove(mode,x,y));
+    assert.deepEqual(row(0,2),[!(y%2),!!(y%2)]);
+    assert.equal(row(1,4).filter(Boolean).length,2);
+    assert.equal(row(2,5).filter(Boolean).length,4);
+    for(let x=0;x<20;x++){
+      assert.equal(warpAbove(1,x,y),warpAbove(1,x+1,y+1));
+      assert.equal(warpAbove(2,x,y),warpAbove(2,x+2,y+1));
+    }
+  }
+  const {transfer,ramp}=models.vehicles.models;
+  assert.deepEqual(transfer(0,.5,.5,2),[.375,.625]);
+  assert.deepEqual(transfer(1,.5,.5,2),[.625,.375]);
+  assert.deepEqual(transfer(2,.5,.5,2),[.625,.375]);
+  close(ramp(1,24,260),2*ramp(0,24,130));
+  close(ramp(0,24,80),ramp(2,24,80));
+  assert(ramp(1,24,260)>ramp(1,24,300));
+}
+{
+  const {timestamps,remaining,recover}=models.networking.models;
+  for(const wait of [0,20,80]){
+    assert.equal(timestamps(90,30,-12,wait).rtt,120);
+    assert.equal(timestamps(90,30,-12,wait).estimate,18);
+    assert.equal(timestamps(30,90,-12,wait).bias,-30);
+    assert.equal(timestamps(60,60,-12,wait).bias,0);
+  }
+  for(const m of [0,1,2])close(remaining(m,80,100,100),[0,0,40][m]);
+  assert.equal(recover(0,2,2,2).arrival[1],Infinity);
+  assert.equal(recover(1,2,2,1).arrival[1],Infinity);
+  assert.equal(recover(1,2,2,2).arrival[1],380);
+  assert.equal(recover(2,2,2,1).arrival[1],440);
+  const g=models.music;
+  const score=id=>g.score(row(g,id),defaults(row(g,id))).notes;
+  const canon=score('canon');
+  for(const {x,n} of canon.filter(n=>!n.lane))assert(canon.some(e=>e.lane===1&&e.x===x+2&&e.n===n-12));
+  for(const [id,index,pitch] of [['lydian',3,66],['mixolydian',6,70],['phrygian',1,61]]){
+    assert.equal(score(id).filter(n=>!n.lane)[index].n,pitch);
+  }
+}
+{
+  const g=models.mechanics,board=g.games[row(g,'shuffle-bag').group];
+  for(let seed=1;seed<=40;seed++)for(let n=3;n<=7;n++){
+    const {list}=g.replay(board,[1,n,seed],Array(9).fill(1));
+    for(let i=0;i<list.length;i+=n)assert.equal(new Set(list.slice(i,i+n)).size,Math.min(n,list.length-i));
+    const blocked=g.replay(board,[2,n,seed],[]).list;
+    assert(blocked.every((x,j)=>!j||x!==blocked[j-1]));
+  }
+  assert.deepEqual(g.diceCounts(0,6),[6,6,6,6,6,6]);
+  assert.deepEqual(g.diceCounts(1,6),[1,3,5,7,9,11]);
+  assert.deepEqual(g.diceCounts(2,6),[11,9,7,5,3,1]);
+  const match=g.payoffs(2,2);
+  assert(match.flat().every(([a,b])=>a+b===0));
+  const game=g.games[row(g,'dilemma').group];
+  assert.deepEqual(g.replay(game,[0,1,3],[1,0]).sum,[5,5]);
+}
+{
+  const {projectBox,mixChannel}=models.illustration;
+  for(let mode=0;mode<3;mode++){
+    const {project,horizon}=projectBox(mode,6,.45);
+    const [x0,y0]=project([0,0,0]),[x1]=project([0,1,0]);
+    if(mode<2)close(x0,x1);else assert(Math.abs(x0-x1)>1e-4);
+    close(project([0,0,1e8])[1],horizon,1e-4);
+    if(mode)close(project([1e8,0,0])[1],horizon,1e-4);
+    else close(project([1,0,0])[1],y0);
+  }
+  for(let i=0;i<=255;i++){
+    const x=i/255;
+    close(mixChannel(0,x,1),x);
+    close(mixChannel(1,x,0),x);
+    close(mixChannel(2,x,.5),x);
+  }
+}
+{
+  const q=window.qaModels,gaps=r=>r.rows.filter(a=>a[3]===false).length;
+  assert.equal(gaps(q.logic(0,0,0)),0);
+  assert.equal(gaps(q.logic(1,0,0)),3);
+  assert.equal(gaps(q.logic(1,0,1)),0);
+  assert.equal(gaps(q.logic(2,0,1)),1);
+  assert.equal(gaps(q.logic(1,1,1)),2);
+  assert.equal(gaps(q.logic(2,1,2)),0);
+  assert.deepEqual(q.trace(1,2,90).rows.map(r=>r[2]),['10','39 ms','120 ms',1]);
+  assert.deepEqual(q.trace(2,2,90).rows.map(r=>r[2]),['15 ms','8 ms','97 ms']);
+  for(const [fault,results] of [[0,[0,1,0]],[1,[1,0,1]],[2,[0,0,1]]]){
+    assert.deepEqual([0,1,2].map(m=>gaps(q.events(m,fault,5))),results);
+  }
+}
+console.log('Weaves, loads, ramps, timestamps, corrections, message recovery, scales, canon, draws, dice, payoffs, projection, blends, MC/DC, traces and analytics passed');

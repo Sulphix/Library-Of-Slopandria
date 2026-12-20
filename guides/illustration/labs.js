@@ -56,8 +56,8 @@
   let padMemory=validPad(window.guideState?.saved?.view);
   g.savedPractice=()=>padMemory;
   function pad(st){
-    const cv=st.canvas;
-    st.paths=sample();st.kind='Sample';st.progress=1;
+    const cv=st.canvas,fresh=st.item.padSample||sample;
+    st.paths=fresh();st.kind='Sample';st.progress=1;
     if(st.before)return {receive({paths,kind,progress}){st.paths=paths;st.kind=kind;st.progress=progress}};
     const abort=new AbortController(),listen=(name,fn)=>cv.addEventListener(name,fn,{signal:abort.signal});
     cv.classList.add('drawing');cv.tabIndex=0;
@@ -70,7 +70,7 @@
     };
     const undo=button('Undo stroke',()=>{cancel();if(st.kind!=='Sample')st.paths.pop();update()});
     const clear=button('Clear pad',()=>{cancel();st.paths=[];st.kind='Your drawing';update()});
-    button('Sample strokes',()=>{cancel();st.paths=sample();st.kind='Sample';update()});
+    button('Sample strokes',()=>{cancel();st.paths=fresh();st.kind='Sample';update()});
     const replay=button('Replay',()=>{
       if(raf){cancel();update();return}
       start=performance.now();
@@ -154,9 +154,9 @@
     restore(padMemory,true);
     return {
       comparison(open,peer){partner=open?peer:null;update()},
-      reset(){cancel();st.paths=sample();st.kind='Sample';update()},
+      reset(){cancel();st.paths=fresh();st.kind='Sample';update()},
       update,saveView:save,restoreView:restore,
-      promptSettings(){return 'Apply the brush settings to the project’s own paths. The practice strokes remain in the guide.'},
+      promptSettings(){return 'Apply these settings to the project’s own paths. The practice strokes remain in the guide.'},
       dispose(){
         padMemory=save();cancel();abort.abort();
         cv.style.removeProperty('touch-action');cv.style.removeProperty('cursor');cv.classList.remove('drawing');
@@ -164,6 +164,7 @@
       }
     };
   }
+  g.drawingPad=pad;
   const ink=['The Met · Ink','https://www.metmuseum.org/perspectives/materials-and-techniques-drawing-ink'];
   const wash=['The Met · Watercolor','https://www.metmuseum.org/perspectives/materials-and-techniques-drawing-watercolor'];
   const print=['V&A · What is print?','https://www.vam.ac.uk/articles/what-is-print'];
