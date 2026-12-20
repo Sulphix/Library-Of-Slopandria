@@ -3173,7 +3173,16 @@ window.referenceGuides=[
   ["multiple-views","Multiple interest regions","Remote cameras","One player can look at more than one place Why does the area around my character stop updating when I operate a drone?"],
   ["independent-interest","Independent attachment relevance","Attached network objects","The parent and its detail can have different update rules"],
   ["inherited-interest","Inherited carrier relevance","Attached network objects","The parent and its detail can have different update rules How can I see a character but lose the pack that travels with them?"],
-  ["detail-interest","Distance-gated network detail","Attached network objects","The parent and its detail can have different update rules"]
+  ["detail-interest","Distance-gated network detail","Attached network objects","The parent and its detail can have different update rules"],
+  ["break-before-make","Break-before-make handover","Network switching","A new default route and a usable game connection are different events network switching wifi to cellular mobile internet network change handoff Can I switch from Wi-Fi to mobile data without dropping out of a match?"],
+  ["make-before-break","Make-before-break handover","Network switching","A new default route and a usable game connection are different events seamless network switching switching networks wifi cellular handoff mobile data failover","network switching"],
+  ["connection-migration","QUIC connection migration","Network switching","A new default route and a usable game connection are different events network switching switch networks connection handoff IP address changes wifi mobile data seamless gameplay"],
+  ["unknown-unicast","Unknown unicast flooding","Ethernet switching","Learn the source port, then look up the destination ethernet switch network switching VLAN flooding Why does a switch send the same Ethernet frame to several ports?"],
+  ["mac-learning","MAC address learning","Ethernet switching","Learn the source port, then look up the destination network switching network switch layer 2 ethernet bridge MAC table forwarding learning LAN","network switch"],
+  ["mac-aging","MAC table aging","Ethernet switching","Learn the source port, then look up the destination network switch expiration aging ethernet learning"],
+  ["reserved-slots","Circuit switching and fixed slots","Packet switching","One link can serve only one of these equal packets per slot circuit switching time division multiplexing network switching Why does a short upload make the next game update wait?"],
+  ["packet-switching","Packet switching and shared queues","Packet switching","One link can serve only one of these equal packets per slot network switching packet switching statistical multiplexing congestion tail drop FIFO"],
+  ["slot-borrowing","Borrowing idle slots","Packet switching","One link can serve only one of these equal packets per slot network packet switching scheduling work conserving multiplexing"]
 ]},
 {"id":"music","label":"Music","title":"Music composition","items":[
   ["primary","Primary chords · I IV V I","Chord progressions","Read a chord as a vertical stack chord progressions harmony Roman numeral tonic dominant composition"],

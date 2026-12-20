@@ -162,4 +162,41 @@ equal(modes(3,i=>m.audience([i,6,6,2],5).total),[30,5,15]);
 equal(m.views([1,95,75,215],28).blind,0);
 assert(m.views([0,95,75,215],28).blind>0);
 equal(modes(3,i=>m.attached([i,125,60,55],26).count),[1,2,1]);
+// Network switching. One opportunity every 50 ms, with a half-open gap.
+equal(modes(3,i=>m.handover([i,650,225,150],26).gap),[525,75,0]);
+equal(modes(3,i=>m.handover([i,650,225,150],26).missing.length),[11,2,0]);
+for(let loss=300;loss<=800;loss+=25)for(const setup of [50,225,400])for(const rtt of [25,75,200]){
+  const modesAt=modes(3,i=>m.handover([i,loss,setup,rtt],loss/25));
+  assert(modesAt[2].gap<=modesAt[1].gap&&modesAt[1].gap<=modesAt[0].gap);
+  for(const [i,t] of modesAt.entries()){
+    const args=[i,loss,setup,rtt];
+    const missed=modes(32,n=>n).filter(n=>m.handover(args,2*n).path==='Waiting');
+    equal(t.missing,missed);
+    equal(m.handover(args,t.ready/25).path,'Cellular');
+    assert(t.ready<=1600);
+  }
+}
+for(let ports=3;ports<=6;ports++){
+  const flood=modes(ports-1,i=>i+2);
+  equal(m.ethernet([0,ports,3,6],6).outputs,flood);
+  equal(m.ethernet([1,ports,3,6],2).outputs,flood);
+  equal(m.ethernet([1,ports,3,6],3).outputs,[2]);
+  equal(m.ethernet([2,ports,3,6],8).outputs,[2]);
+  equal(m.ethernet([2,ports,3,6],9).outputs,flood);
+}
+for(let policy=0;policy<3;policy++)for(let burst=2;burst<=8;burst++)for(let period=2;period<=7;period++)for(let cap=2;cap<=12;cap++){
+  const r=m.multiplex([policy,burst,period,cap],23);
+  let queued=0;
+  for(const frame of r.trace){
+    queued+=frame.incoming.length;
+    equal(frame.drops,Math.max(0,queued-cap));
+    queued-=frame.drops;
+    if(policy===0&&frame.packet)equal(frame.packet.src,frame.turn);
+    if(policy>0)equal(!!frame.packet,queued>0);
+    queued-=Number(!!frame.packet);
+    equal(frame.waiting.length,queued);
+  }
+  equal(r.total,r.sent+r.lost+queued);
+}
+equal(modes(3,i=>m.multiplex([i,6,4,8],7).sent),[6,8,8]);
 console.log('Networking model checks passed for '+Object.keys(m).length+' registered models.');

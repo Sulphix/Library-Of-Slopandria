@@ -265,14 +265,232 @@
   const results = dialog.querySelector('.vr-results');
   const status = make('div','vr-status');
   status.setAttribute('role','status');
-  dialog.append(status);
   document.body.append(dialog);
   const topicLink = t => {
     const a = link(t.label,t.guide,t.id);
+    a.dataset.key=t.key;
     a.append(make('small','',t.guide.label+' · '+t.group));
     return a;
   };
+  // file:// cannot fetch a binary model. Load the local script pair on the
+  // first search that needs it, keeping the initial guide and direct hits fast.
+  const assets = document.currentScript.src;
+  let loading;
+  function loadSearch(){
+    if (window.referenceRelated) return Promise.resolve(window.referenceRelated);
+    const script = file => new Promise((resolve,reject)=>{
+      const node = document.createElement('script');
+      node.src = new URL(file,assets).href;
+      node.onload=()=>{node.remove();resolve()};
+      node.onerror=()=>{node.remove();reject(new Error(file))};
+      document.head.append(node);
+    });
+    return loading ??= (async()=>{
+      if (!window.referenceRank) await script('search-model.js');
+      await script('search-index.js');
+      if(!window.referenceRelated)throw Error('Missing local search index');
+      return window.referenceRelated;
+    })().catch(error=>{loading=null;throw error});
+  }
+
+  // A miss means there were no direct results in the chosen scope. Keep one
+  // record per phrase and scope, and never write raw input on each keystroke.
+  const missesKey='visual-references.missed.v1';
+  const privacyKey=missesKey+'.disabled';
+  const localInput=current&&document.getElementById('query');
+  const pending=new Map();
+  let reviewing=false,storageOK=true;
+  const footer=make('div','vr-search-footer');
+  const review=make('button','vr-review');
+  footer.append(status,review);
+  dialog.append(footer);
+  function recorded(){
+    try{
+      const data=JSON.parse(localStorage.getItem(missesKey)||'[]');
+      return Array.isArray(data)?data.filter(r=>r&&typeof r.query==='string'&&typeof r.scope==='string'&&Number.isInteger(r.count)).slice(0,100):[];
+    }catch{storageOK=false;return []}
+  }
+  function logging(){
+    try{return storageOK&&!localStorage.getItem(privacyKey)&&!new URLSearchParams(location.search).has('check')}
+    catch{storageOK=false;return false}
+  }
+  function updateReview(){
+    const n=recorded().length;
+    review.textContent=reviewing?'Back to search':'Missed searches'+(n?' · '+n:'');
+    review.setAttribute('aria-expanded',String(reviewing));
+  }
+  function storeMisses(rows){
+    try{
+      if(rows.length)localStorage.setItem(missesKey,JSON.stringify(rows.slice(0,100)));
+      else localStorage.removeItem(missesKey);
+    }catch{storageOK=false}
+    updateReview();
+  }
+  function markMiss(field,scope,missing){
+    const query=field.value.trim().replace(/\s+/g,' ');
+    pending.delete(field);
+    if(!missing||!logging()||query.length<3||query.length>160||!normalize(query)||
+       /@|:\/\/|\b(?:password|bearer|token|secret|api[_ -]?key)\b|\d{8,}/i.test(query))return;
+    pending.set(field,{query,scope});
+  }
+  function finish(field){
+    const row=pending.get(field);
+    pending.delete(field);
+    if(!row||!logging())return;
+    const rows=recorded();
+    const previous=rows.find(r=>r.scope===row.scope&&normalize(r.query)===normalize(row.query));
+    storeMisses([{...row,count:(previous?.count||0)+1,time:Date.now()},...rows.filter(r=>r!==previous)]);
+  }
+  for(const field of [input,localInput].filter(Boolean)){
+    field.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key==='Escape')finish(field)},true);
+    field.addEventListener('blur',()=>finish(field));
+  }
+  dialog.addEventListener('close',()=>finish(input));
+  window.addEventListener('pagehide',()=>{for(const field of pending.keys())finish(field)});
+  function showMisses(){
+    reviewing=true;
+    const rows=recorded();
+    updateReview();
+    const panel=make('section','vr-misses');
+    const info=make('p','',storageOK?'Searches with no direct results, even if a related topic appeared. Saved only in this browser when you submit or leave the field. Up to 100 recent searches.':'This browser does not allow local history here. Search still works.');
+    const tools=make('div','vr-miss-tools');
+    const toggle=make('button','',logging()?'Pause logging':'Resume logging');
+    toggle.disabled=!storageOK;
+    toggle.onclick=()=>{
+      pending.clear();
+      try{
+        if(logging())localStorage.setItem(privacyKey,'1');
+        else localStorage.removeItem(privacyKey);
+      }catch{storageOK=false}
+      showMisses();
+      results.querySelector('button').focus();
+    };
+    tools.append(toggle);
+    if(rows.length){
+      const clear=make('button','','Clear history');
+      clear.onclick=()=>{
+        pending.clear();storeMisses([]);showMisses();review.focus();
+      };
+      const save=make('button','','Export JSON');
+      save.onclick=()=>{
+        const a=make('a','');
+        a.href=URL.createObjectURL(new Blob([JSON.stringify(rows,null,2)],{type:'application/json'}));
+        a.download='missed-searches.json';
+        a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+      };
+      tools.append(save,clear);
+    }
+    panel.append(make('strong','','Missed searches'),info,tools);
+    for(const row of rows){
+      const item=make('button','vr-retry');
+      const scope=guides.find(g=>g.id===row.scope)?.label||'All guides';
+      const outcome=row.suggestions?.length?'Related':row.suggestions?'No match':'';
+      item.append(make('span','',row.query),make('small','',[scope,outcome,row.count+'×'].filter(Boolean).join(' · ')));
+      item.onclick=()=>{input.value=row.query;display();input.focus()};
+      panel.append(item);
+    }
+    results.replaceChildren(panel);
+    results.scrollTop=0;
+    status.textContent=rows.length+' saved · '+(logging()?'Logging on':'Logging off');
+  }
+  review.onclick=()=>{if(reviewing){display();input.focus()}else{showMisses();results.querySelector('button:enabled')?.focus()}};
+  updateReview();
+
+  // An old query may complete after a new one. Only update its own still-mounted
+  // placeholder. Filtering happens before ranking, including starred-only mode.
+  function suggest(host,raw,{scope,allowed,exclude=new Set(),empty=true}={}){
+    const box=make('section','vr-related');
+    box.setAttribute('aria-live','polite');
+    host.append(box);
+    if(empty)box.append(make('p','','Looking for related topics…'));
+    const finishSearch=async()=>{
+      if(!box.isConnected)return;
+      try{
+        const search=await loadSearch();
+        if(!box.isConnected)return;
+        const eligible=key=>!exclude.has(key)&&byKey.has(key)&&(!scope||key.startsWith(scope+'/'))&&(!allowed||allowed(key.slice(scope.length+1)));
+        const matches=search.scoped(raw,eligible);
+        box.replaceChildren();
+        const render=(list,label)=>{
+          if(!list.length)return;
+          box.append(make('strong','',label));
+          for(const row of list){
+            const t=byKey.get(row.key);
+            const a=topicLink(t);
+            if(scope&&scope===t.guide.id)a.dataset.localTopic=t.id;
+            box.append(a);
+          }
+        };
+        render(matches,'Related topics');
+        if(!matches.length&&scope&&!allowed){
+          render(search.scoped(raw,key=>byKey.has(key)&&!key.startsWith(scope+'/')),'In other guides');
+        }
+        const links=Array.from(box.querySelectorAll('a'));
+        if(empty){
+          const record=pending.get(scope?localInput:input);
+          if(record)record.suggestions=links.map(a=>a.dataset.key);
+          if(scope&&links.length){
+            // Preserve the host guide's count element and its next normal update.
+            const counter=document.getElementById('count').firstChild;
+            if(counter?.nodeType===3)counter.nodeValue=links.length+(matches.length?' related':' elsewhere');
+          }
+        }
+        if(!box.childElementCount&&empty)box.append(make('p','',allowed?'No matches in this filter.':'No close match. Try a shorter phrase or a different word.'));
+        if(!scope&&empty)status.textContent=matches.length?matches.length+' related · no direct results':'No direct results';
+        if(!box.childElementCount)box.remove();
+      }catch{
+        if(!box.isConnected)return;
+        if(!empty){box.remove();return}
+        box.replaceChildren(make('p','','Related search is unavailable. Try a shorter term or check the local search files.'));
+      }
+    };
+    setTimeout(finishSearch,100);
+  }
+  if(localInput){
+    const local=make('div','vr-local-suggestions');
+    document.querySelector('#library .search').after(local);
+    function refreshLocal(){
+      const raw=localInput.value.trim();
+      local.replaceChildren();
+      const styles=document.getElementById('families');
+      const area=styles||document.getElementById('matches')||document.getElementById('results');
+      const miss=!!normalize(raw)&&!area.querySelector(styles?'.style':'a');
+      const starred=document.getElementById('saved')?.getAttribute('aria-pressed')==='true';
+      const filtered=['spatial','renders','moving'].some(id=>document.getElementById(id)?.checked);
+      markMiss(localInput,current.id,miss&&!starred&&!filtered&&document.activeElement===localInput);
+      if(!miss)return;
+      const allowed=starred?id=>window.guideState.isStarred?.(id):filtered?id=>{
+        const anchor=document.querySelector('#topics a[href="#'+CSS.escape(id)+'"]');
+        return anchor&&!anchor.hidden;
+      }:null;
+      const old=styles?.querySelector('p')||document.getElementById('empty');
+      if(old)old.hidden=true;
+      if(area.id==='results')area.replaceChildren();
+      suggest(local,raw,{scope:current.id,allowed});
+      const all=make('button','vr-search-everywhere','Search all guides');
+      all.onclick=()=>{open();input.value=raw;display()};
+      local.append(all);
+    }
+    const count=document.getElementById('count');
+    new MutationObserver(refreshLocal).observe(count,{childList:true});
+    if(localInput.value)refreshLocal();
+    localInput.addEventListener('keydown',event=>{
+      if(event.key!=='Enter'||event.isComposing)return;
+      const first=local.querySelector('a');
+      if(first){event.preventDefault();event.stopImmediatePropagation();first.click()}
+    },true);
+    local.addEventListener('click',event=>{
+      const a=event.target.closest('a[data-local-topic]');
+      if(!a||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      localInput.value='';
+      localInput.dispatchEvent(new Event('input',{bubbles:true}));
+      if(a.hash===location.hash&&browse?.getAttribute('aria-expanded')==='true')browse.click();
+    });
+  }
   function display() {
+    reviewing=false;
+    updateReview();
+    pending.delete(input);
     const query = normalize(input.value);
     const words = query.split(' ');
     const fragment = document.createDocumentFragment();
@@ -326,8 +544,10 @@
         }
       }
       batch(fragment);
-      if (!hits.length && !matched.length) {
-        fragment.append(make('p','','No matches. Try a shorter term, or clear the search to browse all guides.'));
+      const empty=!hits.length&&!matched.length;
+      markMiss(input,'all',empty);
+      if(empty||(!matched.length&&hits.length<=8&&hits[0].score>=4)){
+        suggest(fragment,input.value,{empty,exclude:new Set(hits.map(h=>h.t.key))});
       }
       status.textContent = hits.length+' matching topic'+(hits.length===1?'':'s')+
         (matched.length ? ' · '+matched.length+' guide'+(matched.length===1?'':'s') : '');
@@ -381,13 +601,13 @@
   dialog.addEventListener('keydown',event=>{
     event.stopPropagation();
     if (event.key==='Escape') {event.preventDefault();dialog.close();return;}
-    if (event.key==='Enter' && event.target===input && input.value.trim()) {
+    if (event.key==='Enter' && !reviewing && event.target===input && input.value.trim()) {
       event.preventDefault();
       results.querySelector('a')?.click();
     }
-    if (!['ArrowDown','ArrowUp'].includes(event.key)) return;
+    if (!['ArrowDown','ArrowUp'].includes(event.key)||event.target===review) return;
     event.preventDefault();
-    const nodes=[input,...results.querySelectorAll('a,button')];
+    const nodes=[input,...results.querySelectorAll('a,button:enabled')];
     const next=nodes.indexOf(document.activeElement)+(event.key==='ArrowDown'?1:-1);
     nodes[(next+nodes.length)%nodes.length].focus();
   });

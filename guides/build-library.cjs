@@ -4,9 +4,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {catalog}=require('./catalog.cjs');
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 
-function generate(root=__dirname){
+const browser=require('./search/browser.cjs');
+function generate(root=__dirname,guides=catalog(root)){
   const home=read(path.join(root,'..','index.html'));
-  const guides=catalog(root);
   const blocks=guides.map(({id,label,title,html,topics})=>{
     if(html){
       const page=read(path.join(root,id,'index.html'));
@@ -25,11 +25,16 @@ function generate(root=__dirname){
 }
 
 function build(root=__dirname,check=false){
-  const dest=path.join(root,'library-data.js');
-  const output=generate(root);
-  const changed=!fs.existsSync(dest)||read(dest)!==output;
-  if(check)assert(!changed,'Run node guides/build-library.cjs to refresh browser search');
-  else if(changed)fs.writeFileSync(dest,output);
+  const guides=catalog(root);
+  const output=generate(root,guides);
+  let changed=false;
+  for(const [name,data] of [['search-model.js',browser.model()],['search-index.js',browser.index(guides)],['library-data.js',output]]){
+    const dest=path.join(root,name),body=data.replace(/\r\n/g,'\n');
+    if(fs.existsSync(dest)&&read(dest)===body)continue;
+    changed=true;
+    if(check)throw Error('Run node guides/build-library.cjs to refresh '+name);
+    fs.writeFileSync(dest,body);
+  }
   console.log((output.match(/^\{"id":/gm)||[]).length,'guides,',(output.match(/^  \[/gm)||[]).length,'topics',changed?'updated':'current');
 }
 
@@ -41,7 +46,8 @@ function watch(root=__dirname){
   function queue(){clearTimeout(timer);timer=setTimeout(refresh,250)}
   const watchers=[
     fs.watch(root,{recursive:true},(event,file)=>{
-      if(file!=='library-data.js'&&(!file||event==='rename'||/\.(html|js|md)$/i.test(file)))queue();
+      if(!['library-data.js','search-model.js','search-index.js'].includes(file)&&
+         (!file||event==='rename'||/\.(html|c?js|bin|md)$/i.test(file)))queue();
     }),
     fs.watch(path.dirname(root),(_,file)=>{if(file==='index.html')queue()})
   ];

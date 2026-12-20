@@ -5,9 +5,12 @@ const fs=require('node:fs'),path=require('node:path');
 let cached;
 function load(){
   if(cached)return cached;
-  const model=fs.readFileSync(path.join(__dirname,'potion.bin'));
-  const start=4+model.readUInt32LE(0);
-  const {dim,words}=JSON.parse(model.subarray(4,start));
+  return cached=createEncoder(fs.readFileSync(path.join(__dirname,'potion.bin')));
+}
+function createEncoder(model){
+  const view=new DataView(model.buffer,model.byteOffset,model.length);
+  const start=4+view.getUint32(0,true);
+  const {dim,words}=JSON.parse(new TextDecoder().decode(model.subarray(4,start)));
   if(dim!==256||start+(dim+4)*words.length!==model.length)throw Error('Bad embedding table');
   const ids=new Map(words.map((w,i)=>[w,i]));
   const bytes=new Int8Array(model.buffer,model.byteOffset,model.length);
@@ -24,7 +27,7 @@ function load(){
         end--;
       }
       if(id===undefined)break;
-      const p=start+id*(dim+4),scale=model.readFloatLE(p);
+      const p=start+id*(dim+4),scale=view.getFloat32(p,true);
       for(let j=0;j<dim;j++)vector[j]+=bytes[p+4+j]*scale;
       from=end;
     }
@@ -43,11 +46,11 @@ function load(){
     for(let j=0;j<dim;j++)vector[j]/=norm;
     return vector;
   }
-  return cached=encode;
+  return encode;
 }
 function similarity(a,b){
   let dot=0;
   for(let i=0;i<a.length;i++)dot+=a[i]*b[i];
   return dot;
 }
-module.exports={load,similarity};
+module.exports={load,similarity,createEncoder};

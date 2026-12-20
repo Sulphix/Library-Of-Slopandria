@@ -60,7 +60,9 @@ window.guideState = (() => {
       return [key,Math.abs(ticks-Math.round(ticks))<1e-6 ? n : base];
     }));
   }
+  let favorites;
   function restoreStyles(items, drafts, stars, art=false) {
+    favorites=stars;
     const resumeHere=resume(items,drafts);
     const values=(item,raw)=>item.fields.map((f,i)=>{
       const key=item.keys?.[i] ?? f[0];
@@ -157,5 +159,6 @@ window.guideState = (() => {
     document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
     save();
   }
-  return {saved,record,number,flag,mode,speed,sliders,setTopic,resume,restoreStyles,styles,bind};
+  return {saved,record,number,flag,mode,speed,sliders,setTopic,resume,restoreStyles,styles,bind,
+    isStarred:id=>favorites?.has(id)===true};
 })();

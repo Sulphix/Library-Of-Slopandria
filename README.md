@@ -1,10 +1,16 @@
 # Library Of Slopandria
 
-**[Open the searchable library](index.html)** · Search 7,679 topics in 44 guides.
+**[Open the searchable library](index.html)** · Search 7,688 topics in 44 guides.
 
-[Browse the 5,969 additions](index.html#whats-new) across all 44 guides. Filter by [new guides](index.html#guides/new) or pick a subject on the home page. See the [previous 249 topics](index.html#previous) for the earlier update. Try a [dolly zoom](guides/cinematography/index.html#dolly-zoom) to see the background change while the courier stays nearly the same size, or open [Calendar grid navigation](guides/ui-ux/index.html#calendar-grid) to test a leap year with the keyboard.
+[Browse the 5,978 additions](index.html#whats-new) across all 44 guides. Filter by [new guides](index.html#guides/new) or pick a subject on the home page. See the [previous 249 topics](index.html#previous) for the earlier update. Try a [dolly zoom](guides/cinematography/index.html#dolly-zoom) to see the background change while the courier stays nearly the same size, or open [Calendar grid navigation](guides/ui-ux/index.html#calendar-grid) to test a leap year with the keyboard.
 
 Select the stacked pages icon or **Library Of Slopandria** to return home. On smaller screens, tap the current guide name to switch guides and **Browse topics** to stay within the guide. The magnifying glass, **/** or **Ctrl+K** (**⌘K** on Mac) opens library search. Use the arrow keys and Enter to open a result, or Escape to close. Use the guide’s previous and next buttons to move between topics. Browser Back returns to the page you opened the guide from, and Forward reopens the last topic you viewed there. Open a guide in a new tab to keep a live comparison or skill draft in the original tab.
+
+### Find a topic without knowing its name
+
+Try **network switching** in the main search. Use **network switch** for the device or **changing from wifi to cellular** for a handover. Direct results appear first. When words differ, **Related topics** uses a local word-vector model, alternate spellings and word forms. Searches inside a guide can also suggest topics in other guides. Active filters restrict suggestions. The model and index load from two local files on demand, so keep the `guides` folder together.
+
+Open **Search all → Missed searches** to review phrases with no direct results. The list includes searches that returned suggestions. Retry a phrase, export JSON, pause logging or clear the history. It stores up to 100 entries in this browser when you submit or leave a search field. Browsers can isolate storage for individual local files. There is no central collection. If a friend wants to share missed searches, they can review and send their own export.
 
 ### Ask Codex with $slopandria
 
@@ -172,7 +178,9 @@ Compare pattern cuts, sleeve seams and historical garments. Inspect how four typ
 
 Rotate a 3D body, trace suspension travel and follow torque and power through the drivetrain. [3D body](guides/vehicles/index.html#tumblehome) · [Damping](guides/vehicles/index.html#critical) · [Gearing](guides/vehicles/index.html#gear-reduction) · [Breakover angle](guides/vehicles/index.html#breakover)
 
-**[Multiplayer & networking · 160 topics](guides/networking/index.html)**
+**[Multiplayer & networking · 169 topics](guides/networking/index.html)**
+
+In [Network switching](guides/networking/index.html#make-before-break), keep the Wi-Fi cutoff fixed and compare starting the new connection early with [moving an existing QUIC connection](guides/networking/index.html#connection-migration). The gap depends on how soon the replacement path is usable. The clocks are illustrative. In [Ethernet switching](guides/networking/index.html#mac-learning), a frame from B teaches the switch which port reaches B. In [Packet switching](guides/networking/index.html#packet-switching), watch a short upload delay a game update on a shared link.
 
 Scrub through packet arrivals, inspect rollback frame by frame and test a rewind limit. [Reconciliation](guides/networking/index.html#reconciliation) · [Rollback](guides/networking/index.html#rollback) · [Delivery](guides/networking/index.html#ordered) · [Clock offset](guides/networking/index.html#offset)
 

@@ -189,3 +189,29 @@ dialog.vr-dialog{position:fixed;width:min(610px,94vw);max-width:94vw;background:
   .vr-home #guides{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .vr-home #guides a{min-height:44px;text-align:center;padding:6px;line-height:1.2}
 }
+
+/* Keep the history controls outside the scrollable result list. */
+.vr-search-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-top:1px solid var(--vr-border)}
+.vr-search-footer .vr-status{border:0;padding:0;line-height:1.35}
+.vr-dialog .vr-review{flex-shrink:0;font-size:13px;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+.vr-results .vr-misses{grid-column:1/-1;min-width:0;padding:4px 6px}
+.vr-results .vr-misses p{margin:4px 12px 12px;font-size:14px;color:var(--vr-muted)}
+.vr-miss-tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 10px 14px}
+.vr-miss-tools button:disabled{opacity:.55}
+.vr-dialog .vr-retry{width:100%;display:flex;justify-content:space-between;text-align:left;padding-block:12px;border:0;border-bottom:1px solid var(--vr-border);border-radius:0}
+.vr-dialog .vr-retry span{overflow-wrap:anywhere;min-width:0}
+.vr-dialog .vr-retry small{flex-shrink:0;font-size:12px}
+#library .vr-local-suggestions:empty{display:none}
+#library .vr-local-suggestions{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 8px;line-height:1.4}
+.vr-local-suggestions strong{display:block;color:#894025;font:700 12px/1.5 "Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:1px;padding:2px 8px}
+#library .vr-local-suggestions a{display:block;color:var(--vr-green);padding:10px 8px;font:600 15px/1.35 "Segoe UI",sans-serif;overflow-wrap:anywhere;text-decoration:none;border-radius:6px}
+#library .vr-local-suggestions a:hover,#library .vr-local-suggestions a:focus-visible{background:#dcece3}
+.vr-local-suggestions small{display:block;font:400 13px/1.4 "Segoe UI",sans-serif;color:var(--vr-muted);margin-top:3px}
+#library .vr-search-everywhere{display:block;width:100%;padding:10px 8px;margin:10px auto 0;background:var(--vr-white);color:var(--vr-green);border:1px solid var(--vr-border);border-radius:7px;cursor:pointer;font:600 14px/1.4 "Segoe UI",sans-serif}
+#library .vr-related p{margin:6px 8px;font:400 14px/1.5 "Segoe UI",sans-serif}
+@media(max-width:440px){
+  .vr-search-footer{padding:7px 10px}
+  .vr-dialog .vr-review{padding:6px 4px;max-width:48%}
+  .vr-dialog .vr-retry{display:block}
+  .vr-dialog .vr-retry small{text-align:left;margin-top:3px}
+}

@@ -7,6 +7,15 @@ const {catalog,loadGuide}=require('./catalog.cjs');
 const {makeSearch,render}=require('./lookup.cjs');
 const {generate,watch}=require('./build-library.cjs');
 
+// Exercise generated classic scripts exactly as an offline browser would.
+function browserSearch(root){
+  const context=require('node:vm').createContext({window:{},atob,TextDecoder});
+  for(const name of ['library-data','search-model','search-index']){
+    const file=path.join(root,name+'.js');
+    require('node:vm').runInContext(fs.readFileSync(file,'utf8'),context,{filename:file});
+  }
+  return context.window.referenceRelated;
+}
 const all=catalog();
 const topics=all.flatMap(g=>g.topics);
 const keys=new Set();
@@ -52,6 +61,26 @@ const fixture=[{key:'test/car',title:'Car',id:'car',group:'Transport',why:'Drivi
 assert.deepEqual(makeSearch(fixture,{vectors:false})('automobile'),[]);
 assert.equal(makeSearch(fixture)('automobile')[0]?.key,'test/car','Semantic-only retrieval');
 for(const key of Object.keys(require('./search/vocabulary.cjs').descriptions))assert(keys.has(key),key);
+const related=browserSearch(__dirname);
+for(const [query,key] of require('../tests/search/regressions.cjs')){
+  assert(related(query).some(t=>t.key===key),'Browser search '+query);
+}
+for(const [query,key] of [
+  ['network switching','networking/make-before-break'],
+  ['network switches','networking/mac-learning'],
+  ['what is a network switch used for','networking/mac-learning'],
+  ['changing wifi to 4g','networking/break-before-make'],
+  ['kerinng','typography/kerning'],
+  ['stippled','illustration/stipple'],
+  ['grey colours','color/gray-luma']
+])assert.equal(related(query)[0]?.key,key,query);
+assert(related('automobile').some(t=>t.key.startsWith('vehicles/')));
+assert(!related('zzz-nonexistent-xyz').length);
+assert(!related.scoped('network switching',()=>false).length);
+for(const g of all){
+  const key=g.topics[0].key;
+  assert.equal(related.scoped(key,id=>id.startsWith(g.id+'/'))[0]?.key,key);
+}
 console.log(all.length,'guides,',keys.size,'cards,',examples,'code examples,',questions,'starter phrases and 12 search regressions passed');
 
 async function changes(){
@@ -91,12 +120,18 @@ async function changes(){
       assert.equal(results(),expected,'Watcher did not update');
     };
     await waitForUpdate();
+    const browser=browserSearch(root);
+    assert.equal(browser('new subject')[0]?.key,'new-guide/one');
+    assert.equal(browser('Later lesson')[0]?.key,'sample/next');
     write('new-guide/one.md',md.replace('New subject','Revised title'));
     write('sample/index.html',page);
     assert.equal(lookup()('revised title')[0].key,'new-guide/one');
     assert.equal(loadGuide('sample',root).topics.length,1);
     await waitForUpdate();
     assert(!results().includes('Later lesson'));
+    const rebuilt=browserSearch(root);
+    assert.equal(rebuilt('revised title')[0]?.key,'new-guide/one');
+    assert(!rebuilt('Later lesson').some(t=>t.key==='sample/next'));
     write('sample/topic.js','window.guide={items:'+JSON.stringify([item,item])+'}');
     assert.throws(()=>loadGuide('sample',root),/duplicate/);
     console.log('Live discovery, edits, removal, duplicate detection and browser watch passed');
