@@ -8,9 +8,9 @@ Why does a jump sometimes feel unresponsive? Why does a submenu close on the way
 
 ## Open the library
 
-1. [Download the ZIP](https://github.com/Sulphix/Library-Of-Slopandria/archive/refs/heads/main.zip) or choose **Code → Download ZIP** on GitHub. If you already cloned the repository, skip to step 3.
-2. Extract the entire ZIP. Keep the `guides` folder next to `index.html`.
-3. Double-click **`index.html`** in the top-level folder to open it in your browser. GitHub’s file viewer shows the code, so open the copy on your computer.
+1. **[Download the latest release](https://github.com/Sulphix/Library-Of-Slopandria/releases/latest/download/Library-Of-Slopandria.zip)** or [read the release notes](https://github.com/Sulphix/Library-Of-Slopandria/releases/latest).
+2. Extract the entire ZIP and open the **Library-Of-Slopandria** folder.
+3. Double-click **`index.html`** to open the library in your browser. Keep the `guides` folder next to it.
 
 You can explore all 7,688 topics offline without installing Codex, Node.js or a web server. External research links need an internet connection. Some 3D examples need a browser with WebGL 2.
 
